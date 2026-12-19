@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SWIMMING COMPETITION 2027 | निमंत्रित पनवेल तालुका जलतरण स्पर्धा</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root { --primary: #0284c7; --dark: #0f172a; --bg: #f1f5f9; --border: #cbd5e1; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--dark); padding: 16px; }
+    .container { max-width: 580px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(15,23,42,0.08); overflow: hidden; }
+    .hero { background: linear-gradient(135deg, #0369a1, #0284c7); color: #fff; padding: 24px 20px; text-align: center; }
+    .hero h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
+    .hero p { margin: 6px 0 0; font-size: 16px; opacity: 0.95; font-weight: 500; }
+    .content { padding: 22px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin: 12px 0 5px; }
+    input[type="text"], input[type="tel"], input[type="date"], input[type="number"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
+    }
+    .events-grid { display: grid; gap: 8px; margin-top: 8px; }
+    .event-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+    .event-item:hover { background: #f8fafc; }
+    .event-item input { margin-right: 10px; transform: scale(1.2); }
+    .fee-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; padding: 12px 16px; border-radius: 10px; margin-top: 18px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+    .btn { width: 100%; padding: 14px; margin-top: 16px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-dark { background: var(--dark); }
+    .poc-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-top: 18px; font-size: 13px; line-height: 1.5; }
+    .hidden { display: none; }
+
+    /* Pass Styles */
+    .pass-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+    .reg-code { font-size: 24px; font-weight: 800; letter-spacing: 1px; margin: 4px 0 12px; }
+    .pass-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+    .pass-table td { padding: 8px 4px; border-bottom: 1px solid #e2e8f0; }
+    .pass-table td:first-child { color: #64748b; font-weight: 600; width: 42%; }
+    .pass-table td:last-child { text-align: right; font-weight: 600; }
+    .info-card { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 14px; margin-top: 16px; font-size: 13.5px; line-height: 1.6; }
+    .info-card a { color: #0369a1; font-weight: 700; text-decoration: none; }
+    .qr-wrap { text-align: center; margin: 18px 0 8px; padding-top: 14px; border-top: 2px dashed #cbd5e1; }
+    @media print { body { background: #fff; padding: 0; } .container { box-shadow: none; border: 1px solid #cbd5e1; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hero">
+    <h1>SWIMMING COMPETITION 2027</h1>
+    <p>निमंत्रित पनवेल तालुका जलतरण स्पर्धा – २०२७</p>
+  </div>
+
+  <!-- STEP 1: REGISTRATION FORM -->
+  <div class="content" id="formSection">
+    <form id="regForm">
+      <label>Swimmer Full Name *</label>
+      <input type="text" id="fullName" required placeholder="Enter swimmer's full name">
+
+      <div class="grid-2">
+        <div>
+          <label>Date of Birth *</label>
+          <input type="date" id="dob" required onchange="calculateAge()">
+        </div>
+        <div>
+          <label>Age *</label>
+          <input type="number" id="age" required min="4" max="99" placeholder="Auto-filled">
+        </div>
+      </div>
+
+      <label>Gender *</label>
+      <select id="gender" required>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+
+      <label>School Name *</label>
+      <input type="text" id="school" required placeholder="Enter school / academy name">
+
+      <div class="grid-2">
+        <div>
+          <label>Coach Name *</label>
+          <input type="text" id="coach" required placeholder="Coach's name">
+        </div>
+        <div>
+          <label>Parent's Phone Number *</label>
+          <input type="tel" id="parentPhone" required pattern="[0-9]{10}" placeholder="10-digit number">
+        </div>
+      </div>
+
+      <label>Select Your Swimming Events (₹100 each) *</label>
+      <div class="events-grid">
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Freestyle" onchange="updateFee()"> 50m Freestyle</span><strong>₹100</strong></label>
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Backstroke" onchange="updateFee()"> 50m Backstroke</span><strong>₹100</strong></label>
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Breaststroke" onchange="updateFee()"> 50m Breaststroke</span><strong>₹100</strong></label>
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Butterfly" onchange="updateFee()"> 50m Butterfly</span><strong>₹100</strong></label>
+      </div>
+
+      <div class="fee-banner">
+        <span>Total Registration Fee</span>
+        <span id="feeDisplay">₹0</span>
+      </div>
+
+      <button type="submit" class="btn" id="payBtn">Pay & Complete Registration</button>
+    </form>
+
+    <div class="poc-box" id="pocDisplay"></div>
+  </div>
+
+  <!-- STEP 2: AUTOMATED OFFICIAL ENTRY PASS -->
+  <div class="content hidden" id="passSection">
+    <div style="text-align:center;">
+      <div class="pass-badge">✓ REGISTRATION & PAYMENT CONFIRMED</div>
+      <div class="reg-code" id="passCode">PNV-000000</div>
+    </div>
+
+    <table class="pass-table">
+      <tr><td>Swimmer Name</td><td id="pName"></td></tr>
+      <tr><td>Age / Category</td><td id="pAgeGroup"></td></tr>
+      <tr><td>Gender</td><td id="pGender"></td></tr>
+      <tr><td>School Name</td><td id="pSchool"></td></tr>
+      <tr><td>Coach Name</td><td id="pCoach"></td></tr>
+      <tr><td>Parent's Phone</td><td id="pPhone"></td></tr>
+      <tr><td>Selected Events</td><td id="pEvents"></td></tr>
+      <tr><td>Fee Paid</td><td id="pFee"></td></tr>
+      <tr><td>Payment Ref ID</td><td id="pPayId"></td></tr>
+    </table>
+
+    <div class="info-card" id="eventLogistics"></div>
+
+    <div class="qr-wrap">
+      <img id="passQr" width="135" height="135" alt="Check-in QR">
+      <div style="font-size:12px; color:#64748b; margin-top:6px;">Show this Entry Pass (or screenshot/PDF) at the reporting desk.</div>
+    </div>
+
+    <button class="btn btn-dark no-print" onclick="window.print()">Download / Print Entry Pass (PDF)</button>
+  </div>
+</div>
+
+<script>
+  // ====== UPDATE THESE DETAILS BEFORE GOING LIVE ======
+  const CONFIG = {
+    APPS_SCRIPT_URL: "YOUR_APPS_SCRIPT_WEB_APP_URL",
+    RAZORPAY_KEY_ID: "rzp_test_YOUR_KEY_ID", // Change to rzp_live_... after KYC
+    FEE_PER_EVENT: 100,
+    EVENT_DATE: "Sunday, January 2027 (Exact Date TBA)",
+    REPORTING_TIME: "7:00 AM (Check-in closes 30 mins before heat)",
+    VENUE_NAME: "Panvel Taluka Swimming Pool Complex",
+    GOOGLE_MAPS_URL: "https://maps.google.com/?q=Panvel+Swimming+Pool",
+    WHAT_TO_BRING: "School ID / Birth Certificate, Entry Pass (PDF/Screenshot), Swimwear, Goggles, Swim Cap, Towel & Water Bottle",
+    POC_NAME: "Sasi Rokkam",
+    POC_PHONE: "+91 XXXXXXXXXX"
+  };
+
+  document.getElementById("pocDisplay").innerHTML =
+    `<strong>Event Coordinator (Point of Contact):</strong> ${CONFIG.POC_NAME} | <a href="tel:${CONFIG.POC_PHONE}">${CONFIG.POC_PHONE}</a><br>` +
+    `<strong>Venue:</strong> ${CONFIG.VENUE_NAME} (<a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank">Google Maps</a>)`;
+
+  function calculateAge() {
+    const dobVal = document.getElementById("dob").value;
+    if (!dobVal) return;
+    const dob = new Date(dobVal);
+    const today = new Date();
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+    document.getElementById("age").value = age > 0 ? age : "";
+  }
+
+  function getSelectedEvents() {
+    return Array.from(document.querySelectorAll('input[name="event"]:checked')).map(c => c.value);
+  }
+
+  function updateFee() {
+    const total = getSelectedEvents().length * CONFIG.FEE_PER_EVENT;
+    document.getElementById("feeDisplay").innerText = `₹${total}`;
+  }
+
+  document.getElementById("regForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const events = getSelectedEvents();
+    if (events.length === 0) return alert("Please select at least one 50m event.");
+
+    const formData = {
+      action: "register",
+      fullName: document.getElementById("fullName").value.trim(),
+      dob: document.getElementById("dob").value,
+      age: document.getElementById("age").value,
+      gender: document.getElementById("gender").value,
+      school: document.getElementById("school").value.trim(),
+      coach: document.getElementById("coach").value.trim(),
+      parentPhone: document.getElementById("parentPhone").value.trim(),
+      events
+    };
+
+    const totalAmount = events.length * CONFIG.FEE_PER_EVENT;
+    const btn = document.getElementById("payBtn");
+    btn.disabled = true;
+    btn.innerText = "Opening Payment...";
+
+    const rzp = new Razorpay({
+      key: CONFIG.RAZORPAY_KEY_ID,
+      amount: totalAmount * 100,
+      currency: "INR",
+      name: "SWIMMING COMPETITION 2027",
+      description: `${events.length} Event(s): ${events.join(", ")}`,
+      prefill: { name: formData.fullName, contact: formData.parentPhone },
+      handler: async function(response) {
+        btn.innerText = "Saving Registration...";
+        formData.paymentId = response.razorpay_payment_id;
+        try {
+          const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify(formData)
+          });
+          const result = await res.json();
+          if (!result.success) throw new Error(result.error);
+          showEntryPass(formData, result);
+        } catch (err) {
+          alert("Payment received (" + formData.paymentId + "), save issue: " + err.message);
+          btn.disabled = false;
+          btn.innerText = "Pay & Complete Registration";
+        }
+      },
+      modal: {
+        ondismiss: function() {
+          btn.disabled = false;
+          btn.innerText = "Pay & Complete Registration";
+        }
+      }
+    });
+    rzp.open();
+  });
+
+  function showEntryPass(d, r) {
+    document.getElementById("passCode").innerText = r.regCode;
+    document.getElementById("pName").innerText = d.fullName;
+    document.getElementById("pAgeGroup").innerText = `${d.age} yrs (${r.ageGroup})`;
+    document.getElementById("pGender").innerText = d.gender;
+    document.getElementById("pSchool").innerText = d.school;
+    document.getElementById("pCoach").innerText = d.coach;
+    document.getElementById("pPhone").innerText = d.parentPhone;
+    document.getElementById("pEvents").innerText = d.events.join(", ");
+    document.getElementById("pFee").innerText = `₹${r.totalFee} (PAID)`;
+    document.getElementById("pPayId").innerText = d.paymentId;
+
+    document.getElementById("eventLogistics").innerHTML =
+      `<strong>📅 Date:</strong> ${CONFIG.EVENT_DATE}<br>` +
+      `<strong>⏰ Reporting Time:</strong> ${CONFIG.REPORTING_TIME}<br>` +
+      `<strong>📍 Venue:</strong> ${CONFIG.VENUE_NAME} — <a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank">Open in Google Maps</a><br>` +
+      `<strong>🎒 What to Bring:</strong> ${CONFIG.WHAT_TO_BRING}<br>` +
+      `<strong>📞 Point of Contact:</strong> ${CONFIG.POC_NAME} (${CONFIG.POC_PHONE})`;
+
+    const qrText = encodeURIComponent(`${r.regCode} | ${d.fullName} | ${r.ageGroup} | ${d.events.join(", ")}`);
+    document.getElementById("passQr").src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${qrText}`;
+
+    document.getElementById("formSection").classList.add("hidden");
+    document.getElementById("passSection").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

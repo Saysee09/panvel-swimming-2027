@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizer Dashboard | Panvel Swimming 2027</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
+    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #fff; padding: 16px; border-radius: 12px; border-left: 4px solid #0284c7; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .stat h3 { margin: 0; font-size: 24px; color: #0f172a; }
+    .stat p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
+    input, select, button { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    button { background: #0284c7; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; }
+    .time-in { width: 78px; padding: 5px; }
+    .rank-1 { background: #fef9c3; font-weight: 700; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div id="loginBox" class="card" style="max-width:360px; margin:80px auto; text-align:center;">
+  <h2 style="margin-top:0;">Organizer Dashboard</h2>
+  <p style="font-size:13px; color:#64748b;">Enter your admin PIN to view swimmers & rankings.</p>
+  <input type="password" id="pinInput" placeholder="Admin PIN" style="width:100%; margin-bottom:12px;">
+  <button onclick="loadDashboard()" style="width:100%;">Unlock Dashboard</button>
+</div>
+
+<div id="dashApp" class="hidden">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <h2 style="margin:0;">Panvel Swimming 2027 — Control Panel</h2>
+    <div>
+      <button onclick="showTab('roster')">Roster & Timings</button>
+      <button onclick="showTab('rankings')" style="background:#0f172a;">Rankings (Next Round)</button>
+      <button onclick="loadDashboard()" style="background:#475569;">Refresh</button>
+    </div>
+  </div>
+
+  <div class="stats" id="kpiGrid"></div>
+
+  <!-- TAB 1: ROSTER & TIME ENTRY -->
+  <div id="rosterTab" class="card">
+    <div class="controls">
+      <input type="text" id="searchBox" placeholder="Search name, code, school..." oninput="renderRoster()">
+      <select id="filterAge" onchange="renderRoster()">
+        <option value="">All Age Groups</option>
+        <option value="Under-10">Under-10</option>
+        <option value="Under-12">Under-12</option>
+        <option value="Under-14">Under-14</option>
+        <option value="Under-17">Under-17</option>
+        <option value="Open">Open</option>
+      </select>
+      <select id="filterEvent" onchange="renderRoster()">
+        <option value="">All Events</option>
+        <option value="50m Freestyle">50m Freestyle</option>
+        <option value="50m Backstroke">50m Backstroke</option>
+        <option value="50m Breaststroke">50m Breaststroke</option>
+        <option value="50m Butterfly">50m Butterfly</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th><th>Swimmer</th><th>Age/Grp</th><th>Gender</th><th>School / Coach</th>
+            <th>Phone</th><th>Events</th><th>Check-in</th>
+            <th>Free (s)</th><th>Back (s)</th><th>Breast (s)</th><th>Fly (s)</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: AUTOMATIC RANKINGS -->
+  <div id="rankingsTab" class="card hidden">
+    <div class="controls">
+      <select id="rankEvent" onchange="renderRankings()">
+        <option value="Time_Freestyle">50m Freestyle</option>
+        <option value="Time_Backstroke">50m Backstroke</option>
+        <option value="Time_Breaststroke">50m Breaststroke</option>
+        <option value="Time_Butterfly">50m Butterfly</option>
+      </select>
+      <select id="rankAge" onchange="renderRankings()">
+        <option value="Under-10">Under-10</option>
+        <option value="Under-12">Under-12</option>
+        <option value="Under-14">Under-14</option>
+        <option value="Under-17">Under-17</option>
+        <option value="Open">Open</option>
+      </select>
+      <select id="rankGender" onchange="renderRankings()">
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rank</th><th>Code</th><th>Swimmer Name</th><th>School</th><th>Recorded Time (sec)</th></tr></thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const APPS_SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
+  let allRecords = [];
+  let adminPin = "";
+
+  async function loadDashboard() {
+    adminPin = document.getElementById("pinInput").value || adminPin;
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "getDashboard", pin: adminPin })
+    });
+    const data = await res.json();
+    if (!data.success) return alert(data.error || "Access denied");
+
+    allRecords = data.records;
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("dashApp").classList.remove("hidden");
+    renderKPIs();
+    renderRoster();
+    renderRankings();
+  }
+
+  function renderKPIs() {
+    const total = allRecords.length;
+    const revenue = allRecords.reduce((s, r) => s + Number(r.TotalFee || 0), 0);
+    const checkedIn = allRecords.filter(r => r.CheckedIn === "Yes").length;
+    const boys = allRecords.filter(r => r.Gender === "Male").length;
+    const girls = allRecords.filter(r => r.Gender === "Female").length;
+
+    document.getElementById("kpiGrid").innerHTML = `
+      <div class="stat"><h3>${total}</h3><p>Total Swimmers</p></div>
+      <div class="stat"><h3>₹${revenue.toLocaleString("en-IN")}</h3><p>Total Fees Collected</p></div>
+      <div class="stat"><h3>${checkedIn} / ${total}</h3><p>Checked In</p></div>
+      <div class="stat"><h3>${boys} M / ${girls} F</h3><p>Gender Split</p></div>
+    `;
+  }
+
+  function renderRoster() {
+    const q = document.getElementById("searchBox").value.toLowerCase();
+    const age = document.getElementById("filterAge").value;
+    const ev = document.getElementById("filterEvent").value;
+
+    const filtered = allRecords.filter(r => {
+      const textMatch = `${r.RegCode} ${r.FullName} ${r.School} ${r.Coach}`.toLowerCase().includes(q);
+      const ageMatch = !age || r.AgeGroup === age;
+      const evMatch = !ev || String(r.Events).includes(ev);
+      return textMatch && ageMatch && evMatch;
+    });
+
+    document.getElementById("rosterBody").innerHTML = filtered.map(r => `
+      <tr>
+        <td><strong>${r.RegCode}</strong></td>
+        <td>${r.FullName}</td>
+        <td>${r.Age} (${r.AgeGroup})</td>
+        <td>${r.Gender}</td>
+        <td>${r.School}<br><small>${r.Coach}</small></td>
+        <td>${r.ParentPhone}</td>
+        <td>${r.Events}</td>
+        <td><select id="chk_${r.rowIndex}"><option value="No" ${r.CheckedIn==="No"?"selected":""}>No</option><option value="Yes" ${r.CheckedIn==="Yes"?"selected":""}>Yes</option></select></td>
+        <td><input class="time-in" id="f_${r.rowIndex}" value="${r.Time_Freestyle||""}"></td>
+        <td><input class="time-in" id="b_${r.rowIndex}" value="${r.Time_Backstroke||""}"></td>
+        <td><input class="time-in" id="br_${r.rowIndex}" value="${r.Time_Breaststroke||""}"></td>
+        <td><input class="time-in" id="fl_${r.rowIndex}" value="${r.Time_Butterfly||""}"></td>
+        <td><button onclick="saveRow(${r.rowIndex})">Save</button></td>
+      </tr>
+    `).join("");
+  }
+
+  async function saveRow(rowIndex) {
+    const payload = {
+      action: "updateRecord",
+      pin: adminPin,
+      rowIndex,
+      checkedIn: document.getElementById(`chk_${rowIndex}`).value,
+      Time_Freestyle: document.getElementById(`f_${rowIndex}`).value.trim(),
+      Time_Backstroke: document.getElementById(`b_${rowIndex}`).value.trim(),
+      Time_Breaststroke: document.getElementById(`br_${rowIndex}`).value.trim(),
+      Time_Butterfly: document.getElementById(`fl_${rowIndex}`).value.trim()
+    };
+    const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (data.success) {
+      alert("Saved!");
+      loadDashboard();
+    } else alert(data.error);
+  }
+
+  function renderRankings() {
+    const col = document.getElementById("rankEvent").value;
+    const age = document.getElementById("rankAge").value;
+    const gender = document.getElementById("rankGender").value;
+
+    const ranked = allRecords
+      .filter(r => r.AgeGroup === age && r.Gender === gender && r[col] !== "" && !isNaN(parseFloat(r[col])))
+      .sort((a, b) => parseFloat(a[col]) - parseFloat(b[col]));
+
+    document.getElementById("rankBody").innerHTML = ranked.length
+      ? ranked.map((r, i) => `
+          <tr class="${i < 3 ? 'rank-1' : ''}">
+            <td>#${i + 1}</td>
+            <td>${r.RegCode}</td>
+            <td>${r.FullName}</td>
+            <td>${r.School}</td>
+            <td><strong>${r[col]} s</strong></td>
+          </tr>`).join("")
+      : `<tr><td colspan="5" style="text-align:center; color:#64748b;">No recorded times yet for this category.</td></tr>`;
+  }
+
+  function showTab(tab) {
+    document.getElementById("rosterTab").classList.toggle("hidden", tab !== "roster");
+    document.getElementById("rankingsTab").classList.toggle("hidden", tab !== "rankings");
+  }
+</script>
+</body>
+</html>
