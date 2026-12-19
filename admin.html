@@ -9,11 +9,11 @@
     body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
     .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 16px; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat { background: #fff; padding: 16px; border-radius: 12px; border-left: 4px solid #0284c7; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .stat { background: #fff; padding: 16px; border-radius: 12px; border-left: 4px solid #0369a1; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
     .stat h3 { margin: 0; font-size: 24px; color: #0f172a; }
     .stat p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
     input, select, button { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-    button { background: #0284c7; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button { background: #0369a1; color: #fff; border: none; font-weight: 600; cursor: pointer; }
     .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -22,13 +22,14 @@
     .time-in { width: 78px; padding: 5px; }
     .rank-1 { background: #fef9c3; font-weight: 700; }
     .hidden { display: none; }
+    a { color: #0369a1; font-weight: 600; text-decoration: none; }
   </style>
 </head>
 <body>
 
 <div id="loginBox" class="card" style="max-width:360px; margin:80px auto; text-align:center;">
   <h2 style="margin-top:0;">Organizer Dashboard</h2>
-  <p style="font-size:13px; color:#64748b;">Enter your admin PIN to view swimmers & rankings.</p>
+  <p style="font-size:13px; color:#64748b;">Panvel Taluka Swimming Competition 2027 — Hasan Abu Shaikh</p>
   <input type="password" id="pinInput" placeholder="Admin PIN" style="width:100%; margin-bottom:12px;">
   <button onclick="loadDashboard()" style="width:100%;">Unlock Dashboard</button>
 </div>
@@ -37,7 +38,7 @@
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
     <h2 style="margin:0;">Panvel Swimming 2027 — Control Panel</h2>
     <div>
-      <button onclick="showTab('roster')">Roster & Timings</button>
+      <button onclick="showTab('roster')">Roster &amp; Timings</button>
       <button onclick="showTab('rankings')" style="background:#0f172a;">Rankings (Next Round)</button>
       <button onclick="loadDashboard()" style="background:#475569;">Refresh</button>
     </div>
@@ -45,32 +46,31 @@
 
   <div class="stats" id="kpiGrid"></div>
 
-  <!-- TAB 1: ROSTER & TIME ENTRY -->
   <div id="rosterTab" class="card">
     <div class="controls">
       <input type="text" id="searchBox" placeholder="Search name, code, school..." oninput="renderRoster()">
       <select id="filterAge" onchange="renderRoster()">
         <option value="">All Age Groups</option>
+        <option value="Under-6">Under-6</option>
+        <option value="Under-8">Under-8</option>
         <option value="Under-10">Under-10</option>
         <option value="Under-12">Under-12</option>
         <option value="Under-14">Under-14</option>
-        <option value="Under-17">Under-17</option>
-        <option value="Open">Open</option>
       </select>
       <select id="filterEvent" onchange="renderRoster()">
         <option value="">All Events</option>
-        <option value="50m Freestyle">50m Freestyle</option>
-        <option value="50m Backstroke">50m Backstroke</option>
-        <option value="50m Breaststroke">50m Breaststroke</option>
-        <option value="50m Butterfly">50m Butterfly</option>
+        <option value="Freestyle">Freestyle</option>
+        <option value="Backstroke">Backstroke</option>
+        <option value="Breaststroke">Breaststroke</option>
+        <option value="Butterfly">Butterfly</option>
       </select>
     </div>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Code</th><th>Swimmer</th><th>Age/Grp</th><th>Gender</th><th>School / Coach</th>
-            <th>Phone</th><th>Events</th><th>Check-in</th>
+            <th>Code</th><th>Swimmer</th><th>Base / Entered</th><th>Gender</th><th>School / Coach</th>
+            <th>Phone</th><th>Events</th><th>Aadhaar</th><th>Check-in</th>
             <th>Free (s)</th><th>Back (s)</th><th>Breast (s)</th><th>Fly (s)</th><th>Action</th>
           </tr>
         </thead>
@@ -79,21 +79,20 @@
     </div>
   </div>
 
-  <!-- TAB 2: AUTOMATIC RANKINGS -->
   <div id="rankingsTab" class="card hidden">
     <div class="controls">
       <select id="rankEvent" onchange="renderRankings()">
-        <option value="Time_Freestyle">50m Freestyle</option>
-        <option value="Time_Backstroke">50m Backstroke</option>
-        <option value="Time_Breaststroke">50m Breaststroke</option>
-        <option value="Time_Butterfly">50m Butterfly</option>
+        <option value="Time_Freestyle">Freestyle</option>
+        <option value="Time_Backstroke">Backstroke</option>
+        <option value="Time_Breaststroke">Breaststroke</option>
+        <option value="Time_Butterfly">Butterfly</option>
       </select>
       <select id="rankAge" onchange="renderRankings()">
+        <option value="Under-6">Under-6</option>
+        <option value="Under-8">Under-8</option>
         <option value="Under-10">Under-10</option>
         <option value="Under-12">Under-12</option>
         <option value="Under-14">Under-14</option>
-        <option value="Under-17">Under-17</option>
-        <option value="Open">Open</option>
       </select>
       <select id="rankGender" onchange="renderRankings()">
         <option value="Male">Male</option>
@@ -153,7 +152,7 @@
 
     const filtered = allRecords.filter(r => {
       const textMatch = `${r.RegCode} ${r.FullName} ${r.School} ${r.Coach}`.toLowerCase().includes(q);
-      const ageMatch = !age || r.AgeGroup === age;
+      const ageMatch = !age || r.AgeGroup === age || String(r.EnteredAgeGroups || "").includes(age);
       const evMatch = !ev || String(r.Events).includes(ev);
       return textMatch && ageMatch && evMatch;
     });
@@ -162,11 +161,12 @@
       <tr>
         <td><strong>${r.RegCode}</strong></td>
         <td>${r.FullName}</td>
-        <td>${r.Age} (${r.AgeGroup})</td>
+        <td>${r.AgeGroup}<br><small>${r.EnteredAgeGroups || r.AgeGroup}</small></td>
         <td>${r.Gender}</td>
         <td>${r.School}<br><small>${r.Coach}</small></td>
-        <td>${r.ParentPhone}</td>
+        <td><a href="tel:${r.ParentPhone}">${r.ParentPhone}</a></td>
         <td>${r.Events}</td>
+        <td>${r.AadhaarURL ? `<a href="${r.AadhaarURL}" target="_blank">View File</a>` : "Physical"}</td>
         <td><select id="chk_${r.rowIndex}"><option value="No" ${r.CheckedIn==="No"?"selected":""}>No</option><option value="Yes" ${r.CheckedIn==="Yes"?"selected":""}>Yes</option></select></td>
         <td><input class="time-in" id="f_${r.rowIndex}" value="${r.Time_Freestyle||""}"></td>
         <td><input class="time-in" id="b_${r.rowIndex}" value="${r.Time_Backstroke||""}"></td>
@@ -202,7 +202,7 @@
     const gender = document.getElementById("rankGender").value;
 
     const ranked = allRecords
-      .filter(r => r.AgeGroup === age && r.Gender === gender && r[col] !== "" && !isNaN(parseFloat(r[col])))
+      .filter(r => (r.AgeGroup === age || String(r.EnteredAgeGroups || "").includes(age)) && r.Gender === gender && r[col] !== "" && !isNaN(parseFloat(r[col])))
       .sort((a, b) => parseFloat(a[col]) - parseFloat(b[col]));
 
     document.getElementById("rankBody").innerHTML = ranked.length
