@@ -7,12 +7,15 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     :root { --primary: #0284c7; --dark: #0f172a; --bg: #f1f5f9; --border: #cbd5e1; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Noto Sans Devanagari", sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--dark); padding: 16px; }
     .container { max-width: 580px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(15,23,42,0.08); overflow: hidden; }
-    .hero { background: linear-gradient(135deg, #0369a1, #0284c7); color: #fff; padding: 24px 20px; text-align: center; }
+    .hero { background: linear-gradient(135deg, #0369a1, #0284c7); color: #fff; padding: 22px 20px; text-align: center; position: relative; }
     .hero h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
-    .hero p { margin: 6px 0 0; font-size: 16px; opacity: 0.95; font-weight: 500; }
+    .hero p { margin: 6px 0 0; font-size: 15px; opacity: 0.95; font-weight: 500; }
+    .lang-bar { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .lang-btn { border: 1px solid rgba(255,255,255,0.55); background: rgba(255,255,255,0.14); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .lang-btn.active { background: #fff; color: #0369a1; border-color: #fff; }
     .content { padding: 22px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
@@ -20,6 +23,13 @@
     input[type="text"], input[type="tel"], input[type="date"], input[type="number"], select {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px;
     }
+    input[readonly] {
+      background-color: #e2e8f0;
+      color: #475569;
+      cursor: not-allowed;
+    }
+    input.invalid { border-color: #dc2626; background: #fef2f2; }
+    .field-hint { font-size: 12px; color: #64748b; margin-top: 4px; }
     .events-grid { display: grid; gap: 8px; margin-top: 8px; }
     .event-item { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
     .event-item:hover { background: #f8fafc; }
@@ -48,57 +58,71 @@
 
 <div class="container">
   <div class="hero">
-    <h1>SWIMMING COMPETITION 2027</h1>
-    <p>निमंत्रित पनवेल तालुका जलतरण स्पर्धा – २०२७</p>
+    <h1 id="heroTitle">SWIMMING COMPETITION 2027</h1>
+    <p id="heroSubtitle">निमंत्रित पनवेल तालुका जलतरण स्पर्धा – २०२७</p>
+    <div class="lang-bar" role="group" aria-label="Language selector">
+      <button type="button" class="lang-btn active" data-lang="en" onclick="setLanguage('en')">English</button>
+      <button type="button" class="lang-btn" data-lang="mr" onclick="setLanguage('mr')">मराठी</button>
+      <button type="button" class="lang-btn" data-lang="hi" onclick="setLanguage('hi')">हिन्दी</button>
+    </div>
   </div>
 
   <!-- STEP 1: REGISTRATION FORM -->
   <div class="content" id="formSection">
-    <form id="regForm">
-      <label>Swimmer Full Name *</label>
+    <form id="regForm" novalidate>
+      <label id="lblFullName" for="fullName">Swimmer Full Name *</label>
       <input type="text" id="fullName" required placeholder="Enter swimmer's full name">
 
       <div class="grid-2">
         <div>
-          <label>Date of Birth *</label>
-          <input type="date" id="dob" required onchange="calculateAge()">
+          <label id="lblDob" for="dob">Date of Birth *</label>
+          <input type="date" id="dob" required oninput="calculateAge()" onchange="calculateAge()">
         </div>
         <div>
-          <label>Age *</label>
-          <input type="number" id="age" required min="4" max="99" placeholder="Auto-filled">
+          <label id="lblAge" for="age">Age *</label>
+          <input type="number" id="age" required readonly tabindex="-1" placeholder="Auto-calculated">
         </div>
       </div>
 
-      <label>Gender *</label>
+      <label id="lblGender" for="gender">Gender *</label>
       <select id="gender" required>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
+        <option value="Male" id="optMale">Male</option>
+        <option value="Female" id="optFemale">Female</option>
       </select>
 
-      <label>School Name *</label>
+      <label id="lblSchool" for="school">School Name *</label>
       <input type="text" id="school" required placeholder="Enter school / academy name">
 
       <div class="grid-2">
         <div>
-          <label>Coach Name *</label>
+          <label id="lblCoach" for="coach">Coach Name *</label>
           <input type="text" id="coach" required placeholder="Coach's name">
         </div>
         <div>
-          <label>Parent's Phone Number *</label>
-          <input type="tel" id="parentPhone" required pattern="[0-9]{10}" placeholder="10-digit number">
+          <label id="lblPhone" for="parentPhone">Parent's Phone Number *</label>
+          <input
+            type="tel"
+            id="parentPhone"
+            required
+            inputmode="numeric"
+            autocomplete="tel-national"
+            maxlength="10"
+            placeholder="10-digit number (0-9 only)"
+          >
+          <div class="field-hint" id="phoneHint">Digits only (0–9), max 10 digits.</div>
         </div>
       </div>
 
-      <label>Select Your Swimming Events (₹100 each) *</label>
+      <label id="lblEvents">Select Your Swimming Events (₹100 each) *</label>
       <div class="events-grid">
-        <label class="event-item"><span><input type="checkbox" name="event" value="50m Freestyle" onchange="updateFee()"> 50m Freestyle</span><strong>₹100</strong></label>
-        <label class="event-item"><span><input type="checkbox" name="event" value="50m Backstroke" onchange="updateFee()"> 50m Backstroke</span><strong>₹100</strong></label>
-        <label class="event-item"><span><input type="checkbox" name="event" value="50m Breaststroke" onchange="updateFee()"> 50m Breaststroke</span><strong>₹100</strong></label>
-        <label class="event-item"><span><input type="checkbox" name="event" value="50m Butterfly" onchange="updateFee()"> 50m Butterfly</span><strong>₹100</strong></label>
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Freestyle" onchange="updateFee()"> <span class="ev-label" data-ev="freestyle">50m Freestyle</span></span><strong>₹100</strong></label>
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Backstroke" onchange="updateFee()"> <span class="ev-label" data-ev="backstroke">50m Backstroke</span></span><strong>₹100</strong></label>
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Breaststroke" onchange="updateFee()"> <span class="ev-label" data-ev="breaststroke">50m Breaststroke</span></span><strong>₹100</strong></label>
+        <label class="event-item"><span><input type="checkbox" name="event" value="50m Butterfly" onchange="updateFee()"> <span class="ev-label" data-ev="butterfly">50m Butterfly</span></span><strong>₹100</strong></label>
       </div>
 
       <div class="fee-banner">
-        <span>Total Registration Fee</span>
+        <span id="lblTotalFee">Total Registration Fee</span>
         <span id="feeDisplay">₹0</span>
       </div>
 
@@ -111,38 +135,37 @@
   <!-- STEP 2: AUTOMATED OFFICIAL ENTRY PASS -->
   <div class="content hidden" id="passSection">
     <div style="text-align:center;">
-      <div class="pass-badge">✓ REGISTRATION & PAYMENT CONFIRMED</div>
+      <div class="pass-badge" id="passBadge">✓ REGISTRATION & PAYMENT CONFIRMED</div>
       <div class="reg-code" id="passCode">PNV-000000</div>
     </div>
 
     <table class="pass-table">
-      <tr><td>Swimmer Name</td><td id="pName"></td></tr>
-      <tr><td>Age / Category</td><td id="pAgeGroup"></td></tr>
-      <tr><td>Gender</td><td id="pGender"></td></tr>
-      <tr><td>School Name</td><td id="pSchool"></td></tr>
-      <tr><td>Coach Name</td><td id="pCoach"></td></tr>
-      <tr><td>Parent's Phone</td><td id="pPhone"></td></tr>
-      <tr><td>Selected Events</td><td id="pEvents"></td></tr>
-      <tr><td>Fee Paid</td><td id="pFee"></td></tr>
-      <tr><td>Payment Ref ID</td><td id="pPayId"></td></tr>
+      <tr><td id="pLblName">Swimmer Name</td><td id="pName"></td></tr>
+      <tr><td id="pLblAgeGroup">Age / Category</td><td id="pAgeGroup"></td></tr>
+      <tr><td id="pLblGender">Gender</td><td id="pGender"></td></tr>
+      <tr><td id="pLblSchool">School Name</td><td id="pSchool"></td></tr>
+      <tr><td id="pLblCoach">Coach Name</td><td id="pCoach"></td></tr>
+      <tr><td id="pLblPhone">Parent's Phone</td><td id="pPhone"></td></tr>
+      <tr><td id="pLblEvents">Selected Events</td><td id="pEvents"></td></tr>
+      <tr><td id="pLblFee">Fee Paid</td><td id="pFee"></td></tr>
+      <tr><td id="pLblPayId">Payment Ref ID</td><td id="pPayId"></td></tr>
     </table>
 
     <div class="info-card" id="eventLogistics"></div>
 
     <div class="qr-wrap">
       <img id="passQr" width="135" height="135" alt="Check-in QR">
-      <div style="font-size:12px; color:#64748b; margin-top:6px;">Show this Entry Pass (or screenshot/PDF) at the reporting desk.</div>
+      <div id="qrNote" style="font-size:12px; color:#64748b; margin-top:6px;">Show this Entry Pass (or screenshot/PDF) at the reporting desk.</div>
     </div>
 
-    <button class="btn btn-dark no-print" onclick="window.print()">Download / Print Entry Pass (PDF)</button>
+    <button type="button" class="btn btn-dark no-print" id="printBtn" onclick="window.print()">Download / Print Entry Pass (PDF)</button>
   </div>
 </div>
 
 <script>
-  // ====== UPDATE THESE DETAILS BEFORE GOING LIVE ======
   const CONFIG = {
     APPS_SCRIPT_URL: "YOUR_APPS_SCRIPT_WEB_APP_URL",
-    RAZORPAY_KEY_ID: "rzp_test_YOUR_KEY_ID", // Change to rzp_live_... after KYC
+    RAZORPAY_KEY_ID: "rzp_test_YOUR_KEY_ID",
     FEE_PER_EVENT: 100,
     EVENT_DATE: "Sunday, January 2027 (Exact Date TBA)",
     REPORTING_TIME: "7:00 AM (Check-in closes 30 mins before heat)",
@@ -153,19 +176,268 @@
     POC_PHONE: "+91 XXXXXXXXXX"
   };
 
-  document.getElementById("pocDisplay").innerHTML =
-    `<strong>Event Coordinator (Point of Contact):</strong> ${CONFIG.POC_NAME} | <a href="tel:${CONFIG.POC_PHONE}">${CONFIG.POC_PHONE}</a><br>` +
-    `<strong>Venue:</strong> ${CONFIG.VENUE_NAME} (<a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank">Google Maps</a>)`;
+  const I18N = {
+    en: {
+      htmlLang: "en",
+      heroTitle: "SWIMMING COMPETITION 2027",
+      heroSubtitle: "निमंत्रित पनवेल तालुका जलतरण स्पर्धा – २०२७",
+      lblFullName: "Swimmer Full Name *",
+      phFullName: "Enter swimmer's full name",
+      lblDob: "Date of Birth *",
+      lblAge: "Age *",
+      phAge: "Auto-calculated",
+      lblGender: "Gender *",
+      optMale: "Male",
+      optFemale: "Female",
+      lblSchool: "School Name *",
+      phSchool: "Enter school / academy name",
+      lblCoach: "Coach Name *",
+      phCoach: "Coach's name",
+      lblPhone: "Parent's Phone Number *",
+      phPhone: "10-digit number (0-9 only)",
+      phoneHint: "Digits only (0–9), max 10 digits.",
+      lblEvents: "Select Your Swimming Events (₹100 each) *",
+      freestyle: "50m Freestyle",
+      backstroke: "50m Backstroke",
+      breaststroke: "50m Breaststroke",
+      butterfly: "50m Butterfly",
+      lblTotalFee: "Total Registration Fee",
+      payBtn: "Pay & Complete Registration",
+      openingPay: "Opening Payment...",
+      savingReg: "Saving Registration...",
+      pocLabel: "Event Coordinator (Point of Contact)",
+      venueLabel: "Venue",
+      openMaps: "Google Maps",
+      passBadge: "✓ REGISTRATION & PAYMENT CONFIRMED",
+      pLblName: "Swimmer Name",
+      pLblAgeGroup: "Age / Category",
+      pLblGender: "Gender",
+      pLblSchool: "School Name",
+      pLblCoach: "Coach Name",
+      pLblPhone: "Parent's Phone",
+      pLblEvents: "Selected Events",
+      pLblFee: "Fee Paid",
+      pLblPayId: "Payment Ref ID",
+      qrNote: "Show this Entry Pass (or screenshot/PDF) at the reporting desk.",
+      printBtn: "Download / Print Entry Pass (PDF)",
+      dateLbl: "Date",
+      reportLbl: "Reporting Time",
+      bringLbl: "What to Bring",
+      pocPassLbl: "Point of Contact",
+      paidSuffix: "PAID",
+      yrsSuffix: "yrs",
+      errRequired: "Please fill all required fields accurately.",
+      errPhone: "Parent's phone number must be exactly 10 digits (0–9 only).",
+      errEvent: "Please select at least one 50m event.",
+      saveErr: "Payment received ({payId}), save issue: {err}"
+    },
+    mr: {
+      htmlLang: "mr",
+      heroTitle: "निमंत्रित पनवेल तालुका जलतरण स्पर्धा – २०२७",
+      heroSubtitle: "SWIMMING COMPETITION 2027",
+      lblFullName: "जलतरणपटूचे पूर्ण नाव *",
+      phFullName: "पूर्ण नाव टाका",
+      lblDob: "जन्म तारीख *",
+      lblAge: "वय *",
+      phAge: "आपोआप भरले जाईल",
+      lblGender: "लिंग *",
+      optMale: "पुरुष",
+      optFemale: "स्त्री",
+      lblSchool: "शाळेचे / अकॅडमीचे नाव *",
+      phSchool: "शाळेचे नाव टाका",
+      lblCoach: "प्रशिक्षकाचे नाव *",
+      phCoach: "प्रशिक्षकाचे नाव",
+      lblPhone: "पालकांचा मोबाईल क्रमांक *",
+      phPhone: "१० अंकी क्रमांक (फक्त ०-९)",
+      phoneHint: "फक्त अंक (०–९), कमाल १० अंक.",
+      lblEvents: "जलतरण प्रकार निवडा (प्रत्येकी ₹१००) *",
+      freestyle: "५० मी. फ्रीस्टाइल",
+      backstroke: "५० मी. बॅकस्ट्रोक",
+      breaststroke: "५० मी. ब्रेस्टस्ट्रोक",
+      butterfly: "५० मी. बटरफ्लाय",
+      lblTotalFee: "एकूण नोंदणी शुल्क",
+      payBtn: "पेमेंट करा आणि नोंदणी पूर्ण करा",
+      openingPay: "पेमेंट उघडत आहे...",
+      savingReg: "नोंदणी जतन होत आहे...",
+      pocLabel: "संपर्क अधिकारी (POC)",
+      venueLabel: "ठिकाण",
+      openMaps: "गुगल मॅप्स",
+      passBadge: "✓ नोंदणी आणि पेमेंट यशस्वी",
+      pLblName: "जलतरणपटूचे नाव",
+      pLblAgeGroup: "वय / गट",
+      pLblGender: "लिंग",
+      pLblSchool: "शाळेचे नाव",
+      pLblCoach: "प्रशिक्षकाचे नाव",
+      pLblPhone: "पालकांचा क्रमांक",
+      pLblEvents: "निवडलेले प्रकार",
+      pLblFee: "भरलेले शुल्क",
+      pLblPayId: "पेमेंट संदर्भ क्रमांक",
+      qrNote: "रिपोर्टिंग डेस्कवर हा प्रवेश पास (PDF / स्क्रीनशॉट) दाखवा.",
+      printBtn: "प्रवेश पास डाउनलोड / प्रिंट करा (PDF)",
+      dateLbl: "तारीख",
+      reportLbl: "हजर राहण्याची वेळ",
+      bringLbl: "काय सोबत आणावे",
+      pocPassLbl: "संपर्क अधिकारी",
+      paidSuffix: "भरले",
+      yrsSuffix: "वर्षे",
+      errRequired: "कृपया सर्व आवश्यक माहिती अचूक भरा.",
+      errPhone: "पालकांचा मोबाईल क्रमांक फक्त १० अंकांचा (०-९) असावा.",
+      errEvent: "कृपया किमान एक ५० मी. प्रकार निवडा.",
+      saveErr: "पेमेंट प्राप्त झाले ({payId}), जतन करताना त्रुटी: {err}"
+    },
+    hi: {
+      htmlLang: "hi",
+      heroTitle: "आमंत्रित पनवेल तालुका तैराकी प्रतियोगिता – २०२७",
+      heroSubtitle: "SWIMMING COMPETITION 2027",
+      lblFullName: "तैराक का पूरा नाम *",
+      phFullName: "पूरा नाम लिखें",
+      lblDob: "जन्म तिथि *",
+      lblAge: "आयु *",
+      phAge: "स्वतः भरेगा",
+      lblGender: "लिंग *",
+      optMale: "पुरुष",
+      optFemale: "महिला",
+      lblSchool: "स्कूल / अकादमी का नाम *",
+      phSchool: "स्कूल का नाम लिखें",
+      lblCoach: "कोच का नाम *",
+      phCoach: "कोच का नाम",
+      lblPhone: "अभिभावक का फ़ोन नंबर *",
+      phPhone: "10 अंकों का नंबर (केवल 0-9)",
+      phoneHint: "केवल अंक (0–9), अधिकतम 10 अंक।",
+      lblEvents: "तैराकी स्पर्धा चुनें (प्रत्येक ₹100) *",
+      freestyle: "50 मी. फ़्रीस्टाइल",
+      backstroke: "50 मी. बैकस्ट्रोक",
+      breaststroke: "50 मी. ब्रेस्टस्ट्रोक",
+      butterfly: "50 मी. बटरफ्लाई",
+      lblTotalFee: "कुल पंजीकरण शुल्क",
+      payBtn: "भुगतान करें और पंजीकरण पूरा करें",
+      openingPay: "भुगतान खुल रहा है...",
+      savingReg: "पंजीकरण सहेजा जा रहा है...",
+      pocLabel: "संपर्क व्यक्ति (POC)",
+      venueLabel: "स्थान",
+      openMaps: "गूगल मैप्स",
+      passBadge: "✓ पंजीकरण और भुगतान सफल",
+      pLblName: "तैराक का नाम",
+      pLblAgeGroup: "आयु / वर्ग",
+      pLblGender: "लिंग",
+      pLblSchool: "स्कूल का नाम",
+      pLblCoach: "कोच का नाम",
+      pLblPhone: "अभिभावक का फ़ोन",
+      pLblEvents: "चुनी गई स्पर्धाएं",
+      pLblFee: "भुगतान राशि",
+      pLblPayId: "भुगतान संदर्भ ID",
+      qrNote: "रिपोर्टिंग डेस्क पर यह प्रवेश पास (PDF / स्क्रीनशॉट) दिखाएं।",
+      printBtn: "प्रवेश पास डाउनलोड / प्रिंट करें (PDF)",
+      dateLbl: "तिथि",
+      reportLbl: "रिपोर्टिंग समय",
+      bringLbl: "क्या साथ लाएं",
+      pocPassLbl: "संपर्क व्यक्ति",
+      paidSuffix: "भुगतान पूर्ण",
+      yrsSuffix: "वर्ष",
+      errRequired: "कृपया सभी आवश्यक जानकारी सही से भरें।",
+      errPhone: "अभिभावक का फ़ोन नंबर ठीक 10 अंकों का (0-9) होना चाहिए।",
+      errEvent: "कृपया कम से कम एक 50 मी. स्पर्धा चुनें।",
+      saveErr: "भुगतान प्राप्त हुआ ({payId}), सहेजने में त्रुटि: {err}"
+    }
+  };
+
+  let currentLang = "en";
+  let lastPassState = null;
+
+  function setLanguage(lang) {
+    currentLang = I18N[lang] ? lang : "en";
+    const t = I18N[currentLang];
+    document.documentElement.lang = t.htmlLang;
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === currentLang);
+    });
+
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+    setText("heroTitle", t.heroTitle);
+    setText("heroSubtitle", t.heroSubtitle);
+    setText("lblFullName", t.lblFullName);
+    setPh("fullName", t.phFullName);
+    setText("lblDob", t.lblDob);
+    setText("lblAge", t.lblAge);
+    setPh("age", t.phAge);
+    setText("lblGender", t.lblGender);
+    setText("optMale", t.optMale);
+    setText("optFemale", t.optFemale);
+    setText("lblSchool", t.lblSchool);
+    setPh("school", t.phSchool);
+    setText("lblCoach", t.lblCoach);
+    setPh("coach", t.phCoach);
+    setText("lblPhone", t.lblPhone);
+    setPh("parentPhone", t.phPhone);
+    setText("phoneHint", t.phoneHint);
+    setText("lblEvents", t.lblEvents);
+    setText("lblTotalFee", t.lblTotalFee);
+    setText("payBtn", t.payBtn);
+    setText("passBadge", t.passBadge);
+    setText("pLblName", t.pLblName);
+    setText("pLblAgeGroup", t.pLblAgeGroup);
+    setText("pLblGender", t.pLblGender);
+    setText("pLblSchool", t.pLblSchool);
+    setText("pLblCoach", t.pLblCoach);
+    setText("pLblPhone", t.pLblPhone);
+    setText("pLblEvents", t.pLblEvents);
+    setText("pLblFee", t.pLblFee);
+    setText("pLblPayId", t.pLblPayId);
+    setText("qrNote", t.qrNote);
+    setText("printBtn", t.printBtn);
+
+    document.querySelectorAll(".ev-label").forEach(el => {
+      const key = el.dataset.ev;
+      if (t[key]) el.textContent = t[key];
+    });
+
+    renderPocBox();
+    if (lastPassState) renderPassLogistics(lastPassState.data, lastPassState.result);
+  }
+
+  function renderPocBox() {
+    const t = I18N[currentLang];
+    document.getElementById("pocDisplay").innerHTML =
+      `<strong>${t.pocLabel}:</strong> ${CONFIG.POC_NAME} | <a href="tel:${CONFIG.POC_PHONE}">${CONFIG.POC_PHONE}</a><br>` +
+      `<strong>${t.venueLabel}:</strong> ${CONFIG.VENUE_NAME} (<a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank">${t.openMaps}</a>)`;
+  }
+
+  // Strict digits-only enforcement for Parent's Phone Number
+  const phoneInput = document.getElementById("parentPhone");
+  phoneInput.addEventListener("beforeinput", function(e) {
+    if (e.inputType && e.inputType.startsWith("insert") && e.data && /[^0-9]/.test(e.data)) {
+      e.preventDefault();
+    }
+  });
+  phoneInput.addEventListener("input", function() {
+    const cleaned = this.value.replace(/\D/g, "").slice(0, 10);
+    if (this.value !== cleaned) this.value = cleaned;
+    this.classList.toggle("invalid", this.value.length > 0 && this.value.length < 10);
+  });
+  phoneInput.addEventListener("paste", function(e) {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData).getData("text") || "";
+    const cleaned = (this.value + pasted).replace(/\D/g, "").slice(0, 10);
+    this.value = cleaned;
+    this.classList.toggle("invalid", this.value.length > 0 && this.value.length < 10);
+  });
 
   function calculateAge() {
     const dobVal = document.getElementById("dob").value;
-    if (!dobVal) return;
+    const ageInput = document.getElementById("age");
+    if (!dobVal) {
+      ageInput.value = "";
+      return;
+    }
     const dob = new Date(dobVal);
     const today = new Date();
     let age = today.getFullYear() - dob.getFullYear();
     const m = today.getMonth() - dob.getMonth();
     if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
-    document.getElementById("age").value = age > 0 ? age : "";
+    ageInput.value = age >= 0 ? age : "";
   }
 
   function getSelectedEvents() {
@@ -174,30 +446,52 @@
 
   function updateFee() {
     const total = getSelectedEvents().length * CONFIG.FEE_PER_EVENT;
-    document.getElementById("feeDisplay").innerText = `₹${total}`;
+    document.getElementById("feeDisplay").textContent = `₹${total}`;
   }
 
   document.getElementById("regForm").addEventListener("submit", function(e) {
     e.preventDefault();
+    const t = I18N[currentLang];
     const events = getSelectedEvents();
-    if (events.length === 0) return alert("Please select at least one 50m event.");
+
+    const fullName = document.getElementById("fullName").value.trim();
+    const dob = document.getElementById("dob").value;
+    const age = document.getElementById("age").value.trim();
+    const gender = document.getElementById("gender").value;
+    const school = document.getElementById("school").value.trim();
+    const coach = document.getElementById("coach").value.trim();
+    const parentPhone = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+    phoneInput.value = parentPhone;
+
+    if (!fullName || !dob || !age || !school || !coach) {
+      return alert(t.errRequired);
+    }
+    if (!/^[0-9]{10}$/.test(parentPhone)) {
+      phoneInput.classList.add("invalid");
+      phoneInput.focus();
+      return alert(t.errPhone);
+    }
+    if (events.length === 0) {
+      return alert(t.errEvent);
+    }
 
     const formData = {
       action: "register",
-      fullName: document.getElementById("fullName").value.trim(),
-      dob: document.getElementById("dob").value,
-      age: document.getElementById("age").value,
-      gender: document.getElementById("gender").value,
-      school: document.getElementById("school").value.trim(),
-      coach: document.getElementById("coach").value.trim(),
-      parentPhone: document.getElementById("parentPhone").value.trim(),
+      language: currentLang,
+      fullName,
+      dob,
+      age,
+      gender,
+      school,
+      coach,
+      parentPhone,
       events
     };
 
     const totalAmount = events.length * CONFIG.FEE_PER_EVENT;
     const btn = document.getElementById("payBtn");
     btn.disabled = true;
-    btn.innerText = "Opening Payment...";
+    btn.textContent = t.openingPay;
 
     const rzp = new Razorpay({
       key: CONFIG.RAZORPAY_KEY_ID,
@@ -207,7 +501,7 @@
       description: `${events.length} Event(s): ${events.join(", ")}`,
       prefill: { name: formData.fullName, contact: formData.parentPhone },
       handler: async function(response) {
-        btn.innerText = "Saving Registration...";
+        btn.textContent = t.savingReg;
         formData.paymentId = response.razorpay_payment_id;
         try {
           const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
@@ -218,39 +512,47 @@
           if (!result.success) throw new Error(result.error);
           showEntryPass(formData, result);
         } catch (err) {
-          alert("Payment received (" + formData.paymentId + "), save issue: " + err.message);
+          alert(t.saveErr.replace("{payId}", formData.paymentId).replace("{err}", err.message));
           btn.disabled = false;
-          btn.innerText = "Pay & Complete Registration";
+          btn.textContent = t.payBtn;
         }
       },
       modal: {
         ondismiss: function() {
           btn.disabled = false;
-          btn.innerText = "Pay & Complete Registration";
+          btn.textContent = t.payBtn;
         }
       }
     });
     rzp.open();
   });
 
-  function showEntryPass(d, r) {
-    document.getElementById("passCode").innerText = r.regCode;
-    document.getElementById("pName").innerText = d.fullName;
-    document.getElementById("pAgeGroup").innerText = `${d.age} yrs (${r.ageGroup})`;
-    document.getElementById("pGender").innerText = d.gender;
-    document.getElementById("pSchool").innerText = d.school;
-    document.getElementById("pCoach").innerText = d.coach;
-    document.getElementById("pPhone").innerText = d.parentPhone;
-    document.getElementById("pEvents").innerText = d.events.join(", ");
-    document.getElementById("pFee").innerText = `₹${r.totalFee} (PAID)`;
-    document.getElementById("pPayId").innerText = d.paymentId;
+  function renderPassLogistics(d, r) {
+    const t = I18N[currentLang];
+    const genderText = d.gender === "Male" ? t.optMale : t.optFemale;
+
+    document.getElementById("passCode").textContent = r.regCode;
+    document.getElementById("pName").textContent = d.fullName;
+    document.getElementById("pAgeGroup").textContent = `${d.age} ${t.yrsSuffix} (${r.ageGroup})`;
+    document.getElementById("pGender").textContent = genderText;
+    document.getElementById("pSchool").textContent = d.school;
+    document.getElementById("pCoach").textContent = d.coach;
+    document.getElementById("pPhone").textContent = d.parentPhone;
+    document.getElementById("pEvents").textContent = d.events.join(", ");
+    document.getElementById("pFee").textContent = `₹${r.totalFee} (${t.paidSuffix})`;
+    document.getElementById("pPayId").textContent = d.paymentId;
 
     document.getElementById("eventLogistics").innerHTML =
-      `<strong>📅 Date:</strong> ${CONFIG.EVENT_DATE}<br>` +
-      `<strong>⏰ Reporting Time:</strong> ${CONFIG.REPORTING_TIME}<br>` +
-      `<strong>📍 Venue:</strong> ${CONFIG.VENUE_NAME} — <a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank">Open in Google Maps</a><br>` +
-      `<strong>🎒 What to Bring:</strong> ${CONFIG.WHAT_TO_BRING}<br>` +
-      `<strong>📞 Point of Contact:</strong> ${CONFIG.POC_NAME} (${CONFIG.POC_PHONE})`;
+      `<strong>📅 ${t.dateLbl}:</strong> ${CONFIG.EVENT_DATE}<br>` +
+      `<strong>⏰ ${t.reportLbl}:</strong> ${CONFIG.REPORTING_TIME}<br>` +
+      `<strong>📍 ${t.venueLabel}:</strong> ${CONFIG.VENUE_NAME} — <a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank">${t.openMaps}</a><br>` +
+      `<strong>🎒 ${t.bringLbl}:</strong> ${CONFIG.WHAT_TO_BRING}<br>` +
+      `<strong>📞 ${t.pocPassLbl}:</strong> ${CONFIG.POC_NAME} (${CONFIG.POC_PHONE})`;
+  }
+
+  function showEntryPass(d, r) {
+    lastPassState = { data: d, result: r };
+    renderPassLogistics(d, r);
 
     const qrText = encodeURIComponent(`${r.regCode} | ${d.fullName} | ${r.ageGroup} | ${d.events.join(", ")}`);
     document.getElementById("passQr").src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${qrText}`;
@@ -259,6 +561,8 @@
     document.getElementById("passSection").classList.remove("hidden");
     window.scrollTo(0, 0);
   }
+
+  setLanguage("en");
 </script>
 </body>
 </html>
