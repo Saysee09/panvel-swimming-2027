@@ -388,9 +388,9 @@
         </div>
       </div>
 
-      <label id="lblAadhaar" for="aadhaarFile">Aadhaar Card / Age Proof (Optional)</label>
+      <label id="lblAadhaar" for="aadhaarFile">Aadhaar Card / Age Proof (Physical Copy Mandatory)</label>
       <input type="file" id="aadhaarFile" accept="image/*,.pdf" onchange="handleAadhaarSelect(this)">
-      <div class="field-hint" id="aadhaarHint">Optional (Image or PDF, max 3 MB). Stored securely in the organizer's Google Drive. Please also carry a physical copy on event day.</div>
+      <div class="field-hint" id="aadhaarHint">Mandatory physical Aadhaar Card on event day. Optional digital upload (Image or PDF, max 3 MB) is saved to the organizer's Google Drive.</div>
 
       <label id="lblEvents">Select Events Across Eligible Age Groups (₹100 each) *</label>
       <div class="group-tabs" id="ageGroupTabs" role="tablist"></div>
@@ -487,7 +487,7 @@
     REPORTING_TIME: "7:00 AM (Check-in closes 30 minutes before your heat)",
     VENUE_NAME: "Patil Hospital Health Club, Panvel Swimming Pool (Opposite Birmole Hospital)",
     GOOGLE_MAPS_URL: "https://share.google/QacQvpGEA9kohGsNi",
-    WHAT_TO_BRING: "Aadhaar Card / Birth Certificate (physical copy), Entry Pass (PDF/Screenshot), Swimwear, Goggles, Swim Cap, Towel & Water Bottle",
+    WHAT_TO_BRING: "Physical Aadhaar Card (mandatory), Entry Pass (PDF/Screenshot), Swimwear, Goggles, Swim Cap, Towel & Water Bottle",
     POC_NAME: "Hasan Shaikh",
     POC_PHONE_DISPLAY: "+91 877 932 4776",
     POC_PHONE_TEL: "+918779324776",
@@ -560,7 +560,7 @@
       title: "Privacy Policy",
       html: `<ul>
         <li>We collect swimmer details, parent/emergency contact numbers, and optional Aadhaar Card age proof solely for tournament registration, age verification, heat scheduling, and emergency contact.</li>
-        <li>Optional Aadhaar files are stored privately in the organizer's Google Drive and are not publicly shared.</li>
+        <li>Physical Aadhaar Card is mandatory at check-in; optional uploaded copies are stored privately in the organizer's Google Drive and are not publicly shared.</li>
         <li>Online payments are processed securely by Razorpay; we do not store card, UPI PIN, or bank account details.</li>
       </ul>`
     }
@@ -589,7 +589,7 @@
       lblPhone: "Parent / Guardian Phone Number *",
       lblEmergName: "Emergency Contact Name (Parent/Relative) *",
       lblEmergPhone: "Emergency Contact Number *",
-      lblAadhaar: "Aadhaar Card / Age Proof (Optional)",
+      lblAadhaar: "Aadhaar Card / Age Proof (Physical Copy Mandatory)",
       lblEvents: "Select Eligible Events (₹100 each) *",
       lblTotalFee: "Total Registration Fee",
       payBtn: "Pay & Complete Registration",
@@ -616,7 +616,7 @@
       lblPhone: "पालकांचा मोबाईल क्रमांक *",
       lblEmergName: "आपत्कालीन संपर्क नाव (पालक/नातेवाईक) *",
       lblEmergPhone: "आपत्कालीन संपर्क क्रमांक *",
-      lblAadhaar: "आधार कार्ड / वयाचा पुरावा (ऐच्छिक)",
+      lblAadhaar: "आधार कार्ड / वयाचा पुरावा (मूळ प्रत अनिवार्य)",
       lblEvents: "पात्र स्पर्धा निवडा (प्रत्येकी ₹१००) *",
       lblTotalFee: "एकूण नोंदणी शुल्क",
       payBtn: "पेमेंट करा आणि नोंदणी पूर्ण करा",
@@ -643,7 +643,7 @@
       lblPhone: "अभिभावक का फ़ोन नंबर *",
       lblEmergName: "आपातकालीन संपर्क नाम (अभिभावक/रिश्तेदार) *",
       lblEmergPhone: "आपातकालीन संपर्क नंबर *",
-      lblAadhaar: "आधार कार्ड / आयु प्रमाण (वैकल्पिक)",
+      lblAadhaar: "आधार कार्ड / आयु प्रमाण (मूल प्रति अनिवार्य)",
       lblEvents: "पात्र स्पर्धाएं चुनें (प्रत्येक ₹100) *",
       lblTotalFee: "कुल पंजीकरण शुल्क",
       payBtn: "भुगतान करें और पंजीकरण पूरा करें",
@@ -742,9 +742,7 @@
       return g && g.rank >= group.rank;
     });
 
-    if (!activeTabId || AGE_GROUPS.find(x => x.id === activeTabId)?.rank < group.rank) {
-      activeTabId = group.id;
-    }
+    activeTabId = group.id;
 
     banner.className = "age-group-pill";
     banner.textContent = `Base Category: ${group.label} — Lower groups locked; ${group.shortLabel} and above unlocked.`;
@@ -853,6 +851,7 @@
       if (d.parentPhone) document.getElementById("parentPhone").value = d.parentPhone;
       if (d.dob) {
         if (Array.isArray(d.entries)) selectedEntries = d.entries;
+        activeTabId = null;
         document.getElementById("dob").value = d.dob;
         handleDobChange();
       }
@@ -951,7 +950,7 @@
     document.getElementById("pCoach").textContent = d.coach;
     document.getElementById("pPhone").innerHTML = `<a href="tel:${d.parentPhone}">${d.parentPhone}</a>`;
     document.getElementById("pEvents").textContent = d.events.join(", ");
-    document.getElementById("pAadhaar").textContent = r.aadhaarUrl ? "Uploaded & Saved" : "Bring Physical Copy";
+    document.getElementById("pAadhaar").textContent = r.aadhaarUrl ? "Uploaded + Physical Mandatory" : "Physical Mandatory";
     document.getElementById("pFee").textContent = `₹${r.totalFee} (Paid — Non-Refundable)`;
     document.getElementById("pPayId").textContent = d.paymentId;
 
