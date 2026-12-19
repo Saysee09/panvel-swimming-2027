@@ -397,7 +397,7 @@
       <label class="policy-check">
         <input type="checkbox" id="acceptPolicy" required>
         <span id="policyText">
-          I agree to the <a onclick="openPolicyModal('terms')">Terms &amp; Conditions</a>, <a onclick="openPolicyModal('privacy')">Privacy Policy</a>, and understand that <a onclick="openPolicyModal('refund')">entry fees are strictly non-refundable &amp; non-cancellable</a> once registered.
+          I agree to the <a onclick="openPolicyModal('terms', event); return false;">Terms &amp; Conditions</a>, <a onclick="openPolicyModal('privacy', event); return false;">Privacy Policy</a>, and understand that <a onclick="openPolicyModal('refund', event); return false;">entry fees are strictly non-refundable &amp; non-cancellable</a> once registered.
         </span>
       </label>
 
@@ -420,9 +420,9 @@
       </div>
 
       <div class="policy-links">
-        <a onclick="openPolicyModal('terms')">Terms &amp; Conditions</a> |
-        <a onclick="openPolicyModal('privacy')">Privacy Policy</a> |
-        <a onclick="openPolicyModal('refund')">No-Refund Policy</a>
+        <a onclick="openPolicyModal('terms', event); return false;">Terms &amp; Conditions</a> |
+        <a onclick="openPolicyModal('privacy', event); return false;">Privacy Policy</a> |
+        <a onclick="openPolicyModal('refund', event); return false;">No-Refund Policy</a>
       </div>
     </div>
   </div>
@@ -460,7 +460,7 @@
 </div>
 
 <!-- POLICY MODAL (For Razorpay Compliance & Clarity) -->
-<div class="modal-backdrop hidden no-print" id="policyModal" onclick="if(event.target===this)closePolicyModal()">
+<div class="modal-backdrop no-print" id="policyModal" style="display:none;" onclick="if(event.target===this)closePolicyModal()">
   <div class="modal-box">
     <h3 id="modalTitle">Policy</h3>
     <div id="modalBody"></div>
@@ -786,14 +786,18 @@
     } catch (_) {}
   }
 
-  function openPolicyModal(type) {
-    const p = POLICIES[type];
+  function openPolicyModal(type, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const p = POLICIES[type] || POLICIES.terms;
     document.getElementById("modalTitle").textContent = p.title;
     document.getElementById("modalBody").innerHTML = p.html;
-    document.getElementById("policyModal").classList.remove("hidden");
+    const m = document.getElementById("policyModal"); m.classList.remove("hidden"); m.style.display = "flex";
   }
   function closePolicyModal() {
-    document.getElementById("policyModal").classList.add("hidden");
+    const m = document.getElementById("policyModal"); m.classList.add("hidden"); m.style.display = "none";
   }
 
   document.getElementById("regForm").addEventListener("submit", function(e) {
@@ -900,6 +904,7 @@
     window.scrollTo(0, 0);
   }
 
+  closePolicyModal();
   setLanguage("en");
   restoreDraft();
 </script>
