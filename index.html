@@ -134,7 +134,26 @@
       color: #991b1b;
     }
 
-    .events-grid { display: grid; gap: 9px; margin-top: 8px; }
+    .group-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .group-tab {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--dark);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .group-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .group-tab.locked {
+      background: #e2e8f0;
+      color: #94a3b8;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+    .events-grid { display: grid; gap: 9px; margin-top: 10px; }
     .event-item {
       display: flex;
       align-items: center;
@@ -359,24 +378,13 @@
 
       <div class="grid-2">
         <div>
-          <label id="lblCoach" for="coach">Coach Name *</label>
-          <input type="text" id="coach" required placeholder="Enter coach's name" oninput="saveDraft()">
+          <label id="lblCoach" for="coach">Coach / Guardian Name *</label>
+          <input type="text" id="coach" required placeholder="Enter coach or guardian name" oninput="saveDraft()">
         </div>
         <div>
-          <label id="lblPhone" for="parentPhone">Parent's Phone Number *</label>
+          <label id="lblPhone" for="parentPhone">Parent / Guardian Phone Number *</label>
           <input type="tel" id="parentPhone" required inputmode="numeric" maxlength="10" placeholder="10-digit number (0–9 only)">
           <div class="field-hint" id="phoneHint">Digits only (0–9), 10 digits.</div>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div>
-          <label id="lblEmergName" for="emergencyName">Emergency Contact Name (Parent/Relative) *</label>
-          <input type="text" id="emergencyName" required placeholder="e.g., Mother / Father / Uncle" oninput="saveDraft()">
-        </div>
-        <div>
-          <label id="lblEmergPhone" for="emergencyPhone">Emergency Contact Number *</label>
-          <input type="tel" id="emergencyPhone" required inputmode="numeric" maxlength="10" placeholder="10-digit number (0–9 only)">
         </div>
       </div>
 
@@ -384,9 +392,11 @@
       <input type="file" id="aadhaarFile" accept="image/*,.pdf" onchange="handleAadhaarSelect(this)">
       <div class="field-hint" id="aadhaarHint">Optional (Image or PDF, max 3 MB). Stored securely in the organizer's Google Drive. Please also carry a physical copy on event day.</div>
 
-      <label id="lblEvents">Select Eligible Events (₹100 each) *</label>
+      <label id="lblEvents">Select Events Across Eligible Age Groups (₹100 each) *</label>
+      <div class="group-tabs" id="ageGroupTabs" role="tablist"></div>
+      <div class="field-hint" id="tabHint">Lower age groups are grayed out; you can switch tabs to pick events in your age group or higher age groups.</div>
       <div class="events-grid" id="eventsContainer">
-        <div class="field-hint" id="eventsPlaceholder">Enter Date of Birth above to load eligible events for your age group.</div>
+        <div class="field-hint" id="eventsPlaceholder">Enter Date of Birth above to unlock eligible age-group tabs.</div>
       </div>
 
       <div class="fee-banner">
@@ -441,7 +451,6 @@
       <tr><td id="pLblSchool">School / Academy</td><td id="pSchool"></td></tr>
       <tr><td id="pLblCoach">Coach Name</td><td id="pCoach"></td></tr>
       <tr><td id="pLblPhone">Parent's Phone</td><td id="pPhone"></td></tr>
-      <tr><td id="pLblEmerg">Emergency Contact</td><td id="pEmerg"></td></tr>
       <tr><td id="pLblEvents">Selected Events</td><td id="pEvents"></td></tr>
       <tr><td id="pLblAadhaar">Age Proof Upload</td><td id="pAadhaar"></td></tr>
       <tr><td id="pLblFee">Fee Paid</td><td id="pFee"></td></tr>
@@ -485,34 +494,44 @@
     WHATSAPP_NUMBER: "918779324776"
   };
 
-  // Age groups strictly aligned with the poster
+  // Age groups ordered lowest to highest (rank 0..4)
   const AGE_GROUPS = [
     {
+      rank: 0,
       id: "Under-6",
+      shortLabel: "U-6",
       label: "Under 6 Years (Born in 2021 & Below)",
       match: year => year >= 2021,
       events: ["25m Freestyle", "25m Breaststroke"]
     },
     {
+      rank: 1,
       id: "Under-8",
+      shortLabel: "U-8",
       label: "Under 8 Years (Born in 2019 & 2020)",
       match: year => year === 2019 || year === 2020,
       events: ["25m Freestyle", "25m Backstroke", "25m Breaststroke", "25m Butterfly"]
     },
     {
+      rank: 2,
       id: "Under-10",
+      shortLabel: "U-10",
       label: "Under 10 Years (Born in 2017 & 2018)",
       match: year => year === 2017 || year === 2018,
       events: ["50m Freestyle", "50m Backstroke", "50m Breaststroke", "50m Butterfly"]
     },
     {
+      rank: 3,
       id: "Under-12",
+      shortLabel: "U-12",
       label: "Under 12 Years (Born in 2015 & 2016)",
       match: year => year === 2015 || year === 2016,
       events: ["50m Freestyle", "50m Backstroke", "50m Breaststroke", "50m Butterfly"]
     },
     {
+      rank: 4,
       id: "Under-14",
+      shortLabel: "U-14",
       label: "Under 14 Years (Born in 2013 & 2014)",
       match: year => year === 2013 || year === 2014,
       events: ["50m Freestyle", "50m Backstroke", "50m Breaststroke", "50m Butterfly"]
@@ -549,6 +568,8 @@
 
   let currentLang = "en";
   let currentAgeGroup = null;
+  let activeTabId = null;
+  let selectedEntries = []; // [{ groupId, shortLabel, event }]
   let aadhaarPayload = null;
   let lastPassState = null;
 
@@ -564,8 +585,8 @@
       lblAge: "Age *",
       lblGender: "Gender *",
       lblSchool: "School / Academy Name *",
-      lblCoach: "Coach Name *",
-      lblPhone: "Parent's Phone Number *",
+      lblCoach: "Coach / Guardian Name *",
+      lblPhone: "Parent / Guardian Phone Number *",
       lblEmergName: "Emergency Contact Name (Parent/Relative) *",
       lblEmergPhone: "Emergency Contact Number *",
       lblAadhaar: "Aadhaar Card / Age Proof (Optional)",
@@ -671,20 +692,23 @@
     });
   }
   attachDigitsOnly(document.getElementById("parentPhone"));
-  attachDigitsOnly(document.getElementById("emergencyPhone"));
 
   function handleDobChange() {
     const dobVal = document.getElementById("dob").value;
     const ageInput = document.getElementById("age");
     const banner = document.getElementById("ageGroupBanner");
+    const tabsEl = document.getElementById("ageGroupTabs");
     const container = document.getElementById("eventsContainer");
 
     if (!dobVal) {
       ageInput.value = "";
       currentAgeGroup = null;
+      activeTabId = null;
+      selectedEntries = [];
+      tabsEl.innerHTML = "";
       banner.className = "age-group-pill";
       banner.textContent = "Select Date of Birth to automatically assign Age Group & eligible events.";
-      container.innerHTML = `<div class="field-hint">Enter Date of Birth above to load eligible events for your age group.</div>`;
+      container.innerHTML = `<div class="field-hint">Enter Date of Birth above to unlock eligible age-group tabs.</div>`;
       updateFee();
       return;
     }
@@ -701,16 +725,75 @@
     currentAgeGroup = group || null;
 
     if (!group) {
+      activeTabId = null;
+      selectedEntries = [];
+      tabsEl.innerHTML = "";
       banner.className = "age-group-pill warn";
       banner.textContent = `Birth year ${birthYear} is outside the eligible categories (Born 2013 or later).`;
-      container.innerHTML = `<div class="field-hint" style="color:#991b1b;">No eligible events found for this birth year. Contact Hasan Shaikh if you have questions.</div>`;
-    } else {
-      banner.className = "age-group-pill";
-      banner.textContent = `Assigned Category: ${group.label}`;
-      container.innerHTML = group.events.map(ev =>
-        `<label class="event-item"><span><input type="checkbox" name="event" value="${ev}" onchange="updateFee(); saveDraft();"> ${ev}</span><strong>₹${CONFIG.FEE_PER_EVENT}</strong></label>`
-      ).join("");
+      container.innerHTML = `<div class="field-hint" style="color:#991b1b;">No eligible age groups found for this birth year.</div>`;
+      updateFee();
+      saveDraft();
+      return;
     }
+
+    // Keep only selections that are still in eligible groups (rank >= base group rank)
+    selectedEntries = selectedEntries.filter(entry => {
+      const g = AGE_GROUPS.find(x => x.id === entry.groupId);
+      return g && g.rank >= group.rank;
+    });
+
+    if (!activeTabId || AGE_GROUPS.find(x => x.id === activeTabId)?.rank < group.rank) {
+      activeTabId = group.id;
+    }
+
+    banner.className = "age-group-pill";
+    banner.textContent = `Base Category: ${group.label} — Lower groups locked; ${group.shortLabel} and above unlocked.`;
+    renderAgeGroupTabs();
+    renderTabEvents();
+    updateFee();
+    saveDraft();
+  }
+
+  function renderAgeGroupTabs() {
+    const tabsEl = document.getElementById("ageGroupTabs");
+    if (!currentAgeGroup) { tabsEl.innerHTML = ""; return; }
+    tabsEl.innerHTML = AGE_GROUPS.map(g => {
+      const locked = g.rank < currentAgeGroup.rank;
+      const active = !locked && g.id === activeTabId;
+      const count = selectedEntries.filter(e => e.groupId === g.id).length;
+      const badge = count > 0 ? ` (${count})` : "";
+      return `<button type="button" class="group-tab ${locked ? "locked" : ""} ${active ? "active" : ""}" ${locked ? "disabled aria-disabled='true'" : `onclick="selectAgeTab('${g.id}')"`}>${g.shortLabel}${badge}</button>`;
+    }).join("");
+  }
+
+  function selectAgeTab(groupId) {
+    if (!currentAgeGroup) return;
+    const g = AGE_GROUPS.find(x => x.id === groupId);
+    if (!g || g.rank < currentAgeGroup.rank) return;
+    activeTabId = groupId;
+    renderAgeGroupTabs();
+    renderTabEvents();
+  }
+
+  function renderTabEvents() {
+    const container = document.getElementById("eventsContainer");
+    const g = AGE_GROUPS.find(x => x.id === activeTabId);
+    if (!g) return;
+    container.innerHTML = g.events.map(ev => {
+      const checked = selectedEntries.some(e => e.groupId === g.id && e.event === ev) ? "checked" : "";
+      return `<label class="event-item"><span><input type="checkbox" ${checked} onchange="toggleEntry('${g.id}', '${g.shortLabel}', '${ev}', this.checked)"> ${g.shortLabel} — ${ev}</span><strong>₹${CONFIG.FEE_PER_EVENT}</strong></label>`;
+    }).join("");
+  }
+
+  function toggleEntry(groupId, shortLabel, ev, isChecked) {
+    if (isChecked) {
+      if (!selectedEntries.some(e => e.groupId === groupId && e.event === ev)) {
+        selectedEntries.push({ groupId, shortLabel, event: ev });
+      }
+    } else {
+      selectedEntries = selectedEntries.filter(e => !(e.groupId === groupId && e.event === ev));
+    }
+    renderAgeGroupTabs();
     updateFee();
     saveDraft();
   }
@@ -737,7 +820,7 @@
   }
 
   function getSelectedEvents() {
-    return Array.from(document.querySelectorAll('input[name="event"]:checked')).map(c => c.value);
+    return selectedEntries.map(e => `${e.shortLabel} - ${e.event}`);
   }
 
   function updateFee() {
@@ -753,9 +836,7 @@
       school: document.getElementById("school").value,
       coach: document.getElementById("coach").value,
       parentPhone: document.getElementById("parentPhone").value,
-      emergencyName: document.getElementById("emergencyName").value,
-      emergencyPhone: document.getElementById("emergencyPhone").value,
-      events: getSelectedEvents()
+      entries: selectedEntries
     };
     localStorage.setItem("panvel_swim_draft", JSON.stringify(draft));
   }
@@ -770,18 +851,10 @@
       if (d.school) document.getElementById("school").value = d.school;
       if (d.coach) document.getElementById("coach").value = d.coach;
       if (d.parentPhone) document.getElementById("parentPhone").value = d.parentPhone;
-      if (d.emergencyName) document.getElementById("emergencyName").value = d.emergencyName;
-      if (d.emergencyPhone) document.getElementById("emergencyPhone").value = d.emergencyPhone;
       if (d.dob) {
+        if (Array.isArray(d.entries)) selectedEntries = d.entries;
         document.getElementById("dob").value = d.dob;
         handleDobChange();
-        if (Array.isArray(d.events)) {
-          d.events.forEach(ev => {
-            const cb = document.querySelector(`input[name="event"][value="${ev}"]`);
-            if (cb) cb.checked = true;
-          });
-          updateFee();
-        }
       }
     } catch (_) {}
   }
@@ -809,25 +882,22 @@
     const school = document.getElementById("school").value.trim();
     const coach = document.getElementById("coach").value.trim();
     const parentPhone = document.getElementById("parentPhone").value.replace(/\D/g, "").slice(0, 10);
-    const emergencyName = document.getElementById("emergencyName").value.trim();
-    const emergencyPhone = document.getElementById("emergencyPhone").value.replace(/\D/g, "").slice(0, 10);
     const events = getSelectedEvents();
     const policyAccepted = document.getElementById("acceptPolicy").checked;
 
-    if (!fullName || !dob || !age || !school || !coach || !emergencyName) {
+    if (!fullName || !dob || !age || !school || !coach) {
       return alert("Please complete all required fields.");
     }
     if (!currentAgeGroup) return alert("Please enter an eligible Date of Birth (born 2013 or later).");
-    if (!/^[0-9]{10}$/.test(parentPhone)) return alert("Parent's phone number must be exactly 10 digits.");
-    if (!/^[0-9]{10}$/.test(emergencyPhone)) return alert("Emergency contact number must be exactly 10 digits.");
+    if (!/^[0-9]{10}$/.test(parentPhone)) return alert("Parent / Guardian phone number must be exactly 10 digits.");
     if (events.length === 0) return alert("Please select at least one swimming event.");
     if (!policyAccepted) return alert("Please agree to the Terms & No-Refund Policy to proceed.");
 
     const formData = {
       action: "register",
       fullName, dob, age, ageGroup: currentAgeGroup.id,
+      enteredAgeGroups: [...new Set(selectedEntries.map(e => e.groupId))],
       gender, school, coach, parentPhone,
-      emergencyName, emergencyPhone,
       events,
       aadhaarFile: aadhaarPayload
     };
@@ -880,7 +950,6 @@
     document.getElementById("pSchool").textContent = d.school;
     document.getElementById("pCoach").textContent = d.coach;
     document.getElementById("pPhone").innerHTML = `<a href="tel:${d.parentPhone}">${d.parentPhone}</a>`;
-    document.getElementById("pEmerg").innerHTML = `${d.emergencyName} (<a href="tel:${d.emergencyPhone}">${d.emergencyPhone}</a>)`;
     document.getElementById("pEvents").textContent = d.events.join(", ");
     document.getElementById("pAadhaar").textContent = r.aadhaarUrl ? "Uploaded & Saved" : "Bring Physical Copy";
     document.getElementById("pFee").textContent = `₹${r.totalFee} (Paid — Non-Refundable)`;
