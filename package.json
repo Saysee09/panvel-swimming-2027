@@ -1,0 +1,12 @@
+{
+  "name": "panvel-swimming-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Panvel Taluka Swimming Competition 2027 registration & Razorpay serverless order/verification API",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "razorpay": "^2.9.5"
+  }
+}

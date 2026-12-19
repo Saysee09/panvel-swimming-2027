@@ -481,7 +481,7 @@
   // ====== UPDATE YOUR LIVE URLS & KEYS HERE ======
   const CONFIG = {
     APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzGqucxG_8HyVwVR_saEvN-StBq354GogQkWthHU5r7IV64vEOWXPHCdP8Gml9-mnJUpg/exec",
-    RAZORPAY_KEY_ID: "rzp_test_YOUR_KEY_ID", // Replace with rzp_live_... after KYC
+    RAZORPAY_KEY_ID: "rzp_test_UDxaAsxMe0JHNY", // Test Key ID (swap to rzp_live_... after KYC)
     FEE_PER_EVENT: 100,
     EVENT_DATE: "17 January 2027 (Tentative — subject to confirmation)",
     REPORTING_TIME: "7:00 AM (Check-in closes 30 minutes before your heat)",
@@ -902,43 +902,95 @@
     };
 
     const totalAmount = events.length * CONFIG.FEE_PER_EVENT;
+    const amountPaise = totalAmount * 100;
     const btn = document.getElementById("payBtn");
     btn.disabled = true;
-    btn.textContent = "Opening Payment Gateway...";
+    btn.textContent = "Creating Order...";
 
-    const rzp = new Razorpay({
-      key: CONFIG.RAZORPAY_KEY_ID,
-      amount: totalAmount * 100,
-      currency: "INR",
-      name: "Panvel Taluka Swimming Competition 2027",
-      description: `${currentAgeGroup.id} | ${events.join(", ")}`,
-      prefill: { name: fullName, contact: parentPhone },
-      handler: async function(response) {
-        btn.textContent = "Saving Registration & Generating Pass...";
-        formData.paymentId = response.razorpay_payment_id;
-        try {
-          const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify(formData)
-          });
-          const result = await res.json();
-          if (!result.success) throw new Error(result.error);
-          localStorage.removeItem("panvel_swim_draft");
-          showEntryPass(formData, result);
-        } catch (err) {
-          alert(`Payment received (${formData.paymentId}), save issue: ${err.message}. Please send a screenshot to Hasan Abu Shaikh on WhatsApp.`);
+    (async () => {
+      try {
+        const orderRes = await fetch("/api/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount: amountPaise,
+            currency: "INR",
+            receipt: `pnv_${Date.now()}`
+          })
+        });
+        const orderData = await orderRes.json();
+        if (!orderRes.ok || !orderData.order_id) {
+          throw new Error(orderData.error || "Unable to create Razorpay order.");
+        }
+
+        btn.textContent = "Opening Payment Gateway...";
+
+        const rzp = new Razorpay({
+          key: CONFIG.RAZORPAY_KEY_ID,
+          amount: orderData.amount,
+          currency: orderData.currency,
+          name: "Panvel swimming 2027",
+          description: `${currentAgeGroup.id} | ${events.join(", ")}`,
+          order_id: orderData.order_id,
+          prefill: { name: fullName, contact: parentPhone },
+          handler: async function(response) {
+            btn.textContent = "Verifying Payment...";
+            try {
+              const verifyRes = await fetch("/api/verify-payment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature
+                })
+              });
+              const verifyData = await verifyRes.json();
+              if (!verifyRes.ok || !verifyData.success) {
+                throw new Error(verifyData.error || "Payment verification failed.");
+              }
+
+              btn.textContent = "Saving Registration & Generating Pass...";
+              formData.paymentId = response.razorpay_payment_id;
+              formData.orderId = response.razorpay_order_id;
+              formData.verified = true;
+
+              const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+                method: "POST",
+                body: JSON.stringify(formData)
+              });
+              const result = await res.json();
+              if (!result.success) throw new Error(result.error);
+              localStorage.removeItem("panvel_swim_draft");
+              showEntryPass(formData, result);
+            } catch (err) {
+              alert(`Payment verification/save issue: ${err.message}. Please send a screenshot to Hasan Abu Shaikh on WhatsApp.`);
+              btn.disabled = false;
+              btn.textContent = "Pay & Complete Registration";
+            }
+          },
+          modal: {
+            ondismiss: function() {
+              btn.disabled = false;
+              btn.textContent = "Pay & Complete Registration";
+            }
+          }
+        });
+
+        rzp.on("payment.failed", function(resp) {
+          const msg = resp?.error?.description || "Payment failed. Please try again.";
+          alert(msg);
           btn.disabled = false;
           btn.textContent = "Pay & Complete Registration";
-        }
-      },
-      modal: {
-        ondismiss: function() {
-          btn.disabled = false;
-          btn.textContent = "Pay & Complete Registration";
-        }
+        });
+
+        rzp.open();
+      } catch (err) {
+        alert(err.message || "Could not start payment.");
+        btn.disabled = false;
+        btn.textContent = "Pay & Complete Registration";
       }
-    });
-    rzp.open();
+    })();
   });
 
   function renderPassLogistics(d, r) {
