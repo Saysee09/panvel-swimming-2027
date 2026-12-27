@@ -336,8 +336,11 @@
     <h1 id="heroTitle">Panvel Taluka Swimming Competition 2027</h1>
     <p id="heroSubtitle">पनवेल तालुका स्तरीय जलतरण स्पर्धा – २०२७</p>
     <div class="hero-meta">
-      <span id="heroDate">📅 Tentative Date: 17 January 2027</span>
-      <span id="heroReport">⏰ Reporting: 7:00 AM</span>
+      <span id="heroDate">📅 Competition Date: 26 January 2027</span>
+      <span id="heroReport">⏰ U-10/12/14: 9:00 AM · U-8/6: 1:30 PM</span>
+    </div>
+    <div id="countdownBanner" style="margin-top:10px;background:rgba(15,23,42,0.28);border:1px solid rgba(255,255,255,0.28);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;">
+      ⏳ Last Date of Entry: 21 January 2027 — <span id="countdownText">Calculating...</span>
     </div>
     <div class="lang-bar no-print" role="group" aria-label="Language selector">
       <button type="button" class="lang-btn active" data-lang="en" onclick="setLanguage('en')">English</button>
@@ -388,9 +391,9 @@
         </div>
       </div>
 
-      <label id="lblAadhaar" for="aadhaarFile">Aadhaar Card / Age Proof (Physical Copy Mandatory)</label>
-      <input type="file" id="aadhaarFile" accept="image/*,.pdf" onchange="handleAadhaarSelect(this)">
-      <div class="field-hint" id="aadhaarHint">Mandatory physical Aadhaar Card on event day. Optional digital upload (Image or PDF, max 3 MB) is saved to the organizer's Google Drive.</div>
+      <label id="lblAadhaar" for="aadhaarFile">Aadhaar Card / Age Proof <span style="color:#dc2626;">*</span></label>
+      <input type="file" id="aadhaarFile" accept="image/*,.pdf" required onchange="handleAadhaarSelect(this)">
+      <div class="field-hint" id="aadhaarHint">Compulsory upload (Image or PDF, max 3 MB). Saved to Google Drive with link included on the Entry Pass &amp; sheet.</div>
 
       <label id="lblEvents">Select Events Across Eligible Age Groups (₹100 each) *</label>
       <div class="group-tabs" id="ageGroupTabs" role="tablist"></div>
@@ -454,7 +457,9 @@
       <tr><td id="pLblEvents">Selected Events</td><td id="pEvents"></td></tr>
       <tr><td id="pLblAadhaar">Age Proof Upload</td><td id="pAadhaar"></td></tr>
       <tr><td id="pLblFee">Fee Paid</td><td id="pFee"></td></tr>
+      <tr><td id="pLblPaidAt">Payment Timestamp (IST)</td><td id="pPaidAt"></td></tr>
       <tr><td id="pLblPayId">Payment Reference ID</td><td id="pPayId"></td></tr>
+      <tr><td id="pLblAadhaarLink">Aadhaar Drive Link</td><td id="pAadhaarLink"></td></tr>
     </table>
 
     <div class="info-card" id="eventLogistics"></div>
@@ -464,7 +469,8 @@
       <div id="qrNote" style="font-size:12px; color:#64748b; margin-top:6px;">Present this Entry Pass (screenshot or PDF) at the reporting desk.</div>
     </div>
 
-    <button type="button" class="btn btn-dark no-print" id="printBtn" onclick="window.print()">Download / Print Entry Pass (PDF)</button>
+    <button type="button" class="btn btn-dark no-print" id="printBtn" onclick="downloadEntryPassPdf()">Download / Print Entry Pass (PDF)</button>
+    <button type="button" class="btn no-print" id="shareWaBtn" style="background:#16a34a;" onclick="shareEntryPassOnWhatsApp()">Share / Send Entry Pass on WhatsApp</button>
   </div>
 </div>
 
@@ -481,17 +487,20 @@
   // ====== UPDATE YOUR LIVE URLS & KEYS HERE ======
   const CONFIG = {
     APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzGqucxG_8HyVwVR_saEvN-StBq354GogQkWthHU5r7IV64vEOWXPHCdP8Gml9-mnJUpg/exec",
-    RAZORPAY_KEY_ID: "rzp_live_UEJdCH8a1LInrt", // Real Key ID (swap to rzp_live_... after KYC)
+    RAZORPAY_KEY_ID: "rzp_live_REPLACE_WITH_NEW_KEY_ID", // Replace with newly regenerated rzp_live_... Key ID (never put Secret here)
     FEE_PER_EVENT: 100,
-    EVENT_DATE: "17 January 2027 (Tentative — subject to confirmation)",
-    REPORTING_TIME: "7:00 AM (Check-in closes 30 minutes before your heat)",
-    VENUE_NAME: "Patil Hospital Health Club, Panvel Swimming Pool (Opposite Birmole Hospital)",
+    EVENT_DATE: "26 January 2027",
+    ENTRY_DEADLINE_ISO: "2027-01-21T23:59:59+05:30",
+    ENTRY_DEADLINE_LABEL: "21 January 2027 (11:59 PM IST)",
+    REPORTING_TIME: "U-10, U-12, U-14: Reporting 9:00 AM, Warm-up 9:15 AM, Start 10:00 AM | U-8, U-6: Reporting 1:30 PM, Warm-up 1:45 PM, Start 2:00 PM",
+    VENUE_NAME: "Royal Cosmo Panvel, Panvel, Maharashtra 410206 (Opposite Birmole Hospital)",
     GOOGLE_MAPS_URL: "https://share.google/QacQvpGEA9kohGsNi",
-    WHAT_TO_BRING: "Physical Aadhaar Card (mandatory), Entry Pass (PDF/Screenshot), Swimwear, Goggles, Swim Cap, Towel & Water Bottle",
-    POC_NAME: "Hasan Abu Shaikh",
-    POC_PHONE_DISPLAY: "+91 877 932 4776",
-    POC_PHONE_TEL: "+918779324776",
-    WHATSAPP_NUMBER: "918779324776"
+    WHAT_TO_BRING: "Aadhaar Card, Swimgear, Water Bottle",
+    POC_NAME: "Hasan (Competition In-charge) & Prashant (87937 36880)",
+    POC_PHONE_DISPLAY: "87937 36880",
+    POC_PHONE_TEL: "+918793736880",
+    WHATSAPP_NUMBER: "918793736880",
+    ORGANIZER_NOTIFY_EMAILS: [] // Optional extra organizer emails; Code.gs also reads Script Property ORGANIZER_EMAILS
   };
 
   // Age groups ordered lowest to highest (rank 0..4)
@@ -510,7 +519,7 @@
       shortLabel: "U-8",
       label: "Under 8 Years (Born in 2019 & 2020)",
       match: year => year === 2019 || year === 2020,
-      events: ["25m Freestyle", "25m Backstroke", "25m Breaststroke", "25m Butterfly"]
+      events: ["50m Freestyle", "50m Backstroke", "50m Breaststroke", "50m Butterfly"]
     },
     {
       rank: 2,
@@ -884,11 +893,17 @@
     const events = getSelectedEvents();
     const policyAccepted = document.getElementById("acceptPolicy").checked;
 
+    if (Date.now() > new Date(CONFIG.ENTRY_DEADLINE_ISO).getTime()) {
+      return alert("Registration closed on 21 January 2027.");
+    }
     if (!fullName || !dob || !age || !school || !coach) {
       return alert("Please complete all required fields.");
     }
     if (!currentAgeGroup) return alert("Please enter an eligible Date of Birth (born 2013 or later).");
     if (!/^[0-9]{10}$/.test(parentPhone)) return alert("Parent / Guardian phone number must be exactly 10 digits.");
+    if (!aadhaarPayload || !aadhaarPayload.base64) {
+      return alert("Aadhaar Card upload is compulsory. Please attach an image or PDF.");
+    }
     if (events.length === 0) return alert("Please select at least one swimming event.");
     if (!policyAccepted) return alert("Please agree to the Terms & No-Refund Policy to proceed.");
 
@@ -898,7 +913,8 @@
       enteredAgeGroups: [...new Set(selectedEntries.map(e => e.groupId))],
       gender, school, coach, parentPhone,
       events,
-      aadhaarFile: aadhaarPayload
+      aadhaarFile: aadhaarPayload,
+      notifyEmails: CONFIG.ORGANIZER_NOTIFY_EMAILS
     };
 
     const totalAmount = events.length * CONFIG.FEE_PER_EVENT;
@@ -947,12 +963,31 @@
               });
               const verifyData = await verifyRes.json();
               if (!verifyRes.ok || !verifyData.success) {
+                fetch(CONFIG.APPS_SCRIPT_URL, {
+                  method: "POST",
+                  body: JSON.stringify({
+                    action: "notify_failure",
+                    stage: "signature_verification_failed",
+                    fullName, parentPhone, events,
+                    orderId: response.razorpay_order_id,
+                    paymentId: response.razorpay_payment_id,
+                    error: verifyData.error || "Payment verification failed.",
+                    notifyEmails: CONFIG.ORGANIZER_NOTIFY_EMAILS
+                  })
+                }).catch(() => {});
                 throw new Error(verifyData.error || "Payment verification failed.");
               }
 
               btn.textContent = "Saving Registration & Generating Pass...";
+              const paidAtIst = new Date().toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                dateStyle: "medium",
+                timeStyle: "medium"
+              });
               formData.paymentId = response.razorpay_payment_id;
               formData.orderId = response.razorpay_order_id;
+              formData.paymentTimestampIST = paidAtIst;
+              formData.paymentTimestampEpoch = Date.now();
               formData.verified = true;
 
               const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
@@ -1003,15 +1038,23 @@
     document.getElementById("pPhone").innerHTML = `<a href="tel:${d.parentPhone}">${d.parentPhone}</a>`;
     document.getElementById("pEvents").textContent = d.events.join(", ");
     document.getElementById("pAadhaar").textContent = r.aadhaarUrl ? "Uploaded + Physical Mandatory" : "Physical Mandatory";
+    const scheduleLine = (d.ageGroup === "Under-6" || d.ageGroup === "Under-8")
+      ? "Reporting 1:30 PM · Warm-up 1:45 PM · Start 2:00 PM"
+      : "Reporting 9:00 AM · Warm-up 9:15 AM · Start 10:00 AM";
     document.getElementById("pFee").textContent = `₹${r.totalFee} (Paid — Non-Refundable)`;
+    document.getElementById("pPaidAt").textContent = r.paymentTimestampIST || d.paymentTimestampIST || new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
     document.getElementById("pPayId").textContent = d.paymentId;
+    document.getElementById("pAadhaarLink").innerHTML = r.aadhaarUrl
+      ? `<a href="${r.aadhaarUrl}" target="_blank" rel="noopener noreferrer">View Aadhaar in Drive</a>`
+      : "Uploaded";
 
     document.getElementById("eventLogistics").innerHTML =
-      `<strong>📅 Tentative Date:</strong> ${CONFIG.EVENT_DATE}<br>` +
-      `<strong>⏰ Reporting Time:</strong> ${CONFIG.REPORTING_TIME}<br>` +
+      `<strong>📅 Competition Date:</strong> ${CONFIG.EVENT_DATE}<br>` +
+      `<strong>⏳ Last Entry Date:</strong> ${CONFIG.ENTRY_DEADLINE_LABEL}<br>` +
+      `<strong>⏰ Schedule (${r.ageGroup}):</strong> ${scheduleLine}<br>` +
       `<strong>📍 Venue:</strong> ${CONFIG.VENUE_NAME} — <a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank" rel="noopener noreferrer">Open Google Maps</a><br>` +
       `<strong>🎒 What to Bring:</strong> ${CONFIG.WHAT_TO_BRING}<br>` +
-      `<strong>📞 Point of Contact:</strong> ${CONFIG.POC_NAME} — <a href="tel:${CONFIG.POC_PHONE_TEL}">${CONFIG.POC_PHONE_DISPLAY}</a>`;
+      `<strong>📞 Contacts:</strong> ${CONFIG.POC_NAME} — <a href="tel:${CONFIG.POC_PHONE_TEL}">${CONFIG.POC_PHONE_DISPLAY}</a>`;
   }
 
   function showEntryPass(d, r) {
@@ -1022,7 +1065,60 @@
     document.getElementById("formSection").classList.add("hidden");
     document.getElementById("passSection").classList.remove("hidden");
     window.scrollTo(0, 0);
+    setTimeout(() => { downloadEntryPassPdf(); }, 600);
   }
+
+  function downloadEntryPassPdf() {
+    window.print();
+  }
+
+  async function shareEntryPassOnWhatsApp() {
+    if (!lastPassState) return;
+    const { data: d, result: r } = lastPassState;
+    const summary = [
+      `Panvel Taluka Swimming Competition 2027 — Entry Pass`,
+      `Reg Code: ${r.regCode}`,
+      `Swimmer: ${d.fullName} (${r.ageGroup})`,
+      `Events: ${d.events.join(", ")}`,
+      `Paid: ₹${r.totalFee} | Ref: ${d.paymentId}`,
+      `Paid At (IST): ${r.paymentTimestampIST || d.paymentTimestampIST || ""}`,
+      `Venue: ${CONFIG.VENUE_NAME}`,
+      r.aadhaarUrl ? `Aadhaar Drive Link: ${r.aadhaarUrl}` : ""
+    ].filter(Boolean).join("\n");
+
+    const qrImg = document.getElementById("passQr");
+    if (navigator.share && qrImg && qrImg.src) {
+      try {
+        const resp = await fetch(qrImg.src);
+        const blob = await resp.blob();
+        const file = new File([blob], `${r.regCode}-pass-qr.png`, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: `${r.regCode} Entry Pass`, text: summary, files: [file] });
+          return;
+        }
+      } catch (_) {}
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, "_blank", "noopener,noreferrer");
+  }
+
+  function updateCountdown() {
+    const el = document.getElementById("countdownText");
+    const payBtn = document.getElementById("payBtn");
+    if (!el) return;
+    const diff = new Date(CONFIG.ENTRY_DEADLINE_ISO).getTime() - Date.now();
+    if (diff <= 0) {
+      el.textContent = "Entries Closed (21 Jan 2027)";
+      if (payBtn) { payBtn.disabled = true; payBtn.textContent = "Registration Closed"; }
+      return;
+    }
+    const days = Math.floor(diff / 86400000);
+    const hrs = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    el.textContent = `${days}d ${hrs}h ${mins}m ${secs}s left`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
 
   closePolicyModal();
   setLanguage("en");
