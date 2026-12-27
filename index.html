@@ -496,9 +496,10 @@
     VENUE_NAME: "Royal Cosmo Panvel, Panvel, Maharashtra 410206 (Opposite Birmole Hospital)",
     GOOGLE_MAPS_URL: "https://share.google/QacQvpGEA9kohGsNi",
     WHAT_TO_BRING: "Aadhaar Card, Swimgear, Water Bottle",
-    POC_NAME: "Hasan (Competition In-charge) & Prashant (87937 36880)",
+    POC_NAME: "Hasan (Competition In-charge)",
     POC_PHONE_DISPLAY: "87937 36880",
     POC_PHONE_TEL: "+918793736880",
+    WHATSAPP_CONTACT_NAME: "Prashant",
     WHATSAPP_NUMBER: "918793736880",
     ORGANIZER_NOTIFY_EMAILS: [] // Optional extra organizer emails; Code.gs also reads Script Property ORGANIZER_EMAILS
   };
@@ -603,7 +604,7 @@
       lblTotalFee: "Total Registration Fee",
       payBtn: "Pay & Complete Registration",
       enquiryTitle: "Have a question before registering?",
-      enquirySubtitle: "Chat with Hasan Abu Shaikh on WhatsApp for age-group, fee, or venue help.",
+      enquirySubtitle: "Chat with Prashant on WhatsApp for age-group, fee, or venue help.",
       enquiryBtnLabel: "Chat on WhatsApp",
       pocLabel: "Point of Contact",
       venueLabel: "Venue",
@@ -630,7 +631,7 @@
       lblTotalFee: "एकूण नोंदणी शुल्क",
       payBtn: "पेमेंट करा आणि नोंदणी पूर्ण करा",
       enquiryTitle: "नोंदणीपूर्वी काही प्रश्न आहेत का?",
-      enquirySubtitle: "वयोगट, शुल्क किंवा ठिकाणासाठी हसन शेख यांच्याशी व्हॉट्सॲपवर चॅट करा.",
+      enquirySubtitle: "वयोगट, शुल्क किंवा ठिकाणासाठी प्रशांत यांच्याशी व्हॉट्सॲपवर चॅट करा.",
       enquiryBtnLabel: "व्हॉट्सॲपवर चॅट करा",
       pocLabel: "संपर्क अधिकारी",
       venueLabel: "ठिकाण",
@@ -657,7 +658,7 @@
       lblTotalFee: "कुल पंजीकरण शुल्क",
       payBtn: "भुगतान करें और पंजीकरण पूरा करें",
       enquiryTitle: "पंजीकरण से पहले कोई प्रश्न है?",
-      enquirySubtitle: "आयु वर्ग, शुल्क या स्थान के लिए हसन शेख से व्हाट्सएप पर चैट करें।",
+      enquirySubtitle: "आयु वर्ग, शुल्क या स्थान के लिए प्रशांत से व्हाट्सएप पर चैट करें.",
       enquiryBtnLabel: "व्हाट्सएप पर चैट करें",
       pocLabel: "संपर्क व्यक्ति",
       venueLabel: "स्थान",
@@ -676,8 +677,10 @@
     });
     document.getElementById("enquiryChatBtn").href = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(t.waMsg)}`;
     document.getElementById("pocDisplay").innerHTML =
-      `<strong>${t.pocLabel}:</strong> ${CONFIG.POC_NAME} — <a href="tel:${CONFIG.POC_PHONE_TEL}">${CONFIG.POC_PHONE_DISPLAY}</a><br>` +
-      `<strong>${t.venueLabel}:</strong> ${CONFIG.VENUE_NAME} (<a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank" rel="noopener noreferrer">${t.openMaps}</a>)`;
+      `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;">` +
+      `<span><strong>${t.pocLabel}:</strong> ${CONFIG.POC_NAME}</span>` +
+      `<a href="tel:${CONFIG.POC_PHONE_TEL}" style="white-space:nowrap;">${CONFIG.POC_PHONE_DISPLAY}</a></div>` +
+      `<div style="margin-top:4px;"><strong>${t.venueLabel}:</strong> ${CONFIG.VENUE_NAME} (<a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank" rel="noopener noreferrer">${t.openMaps}</a>)</div>`;
     if (lastPassState) renderPassLogistics(lastPassState.data, lastPassState.result);
   }
 
@@ -941,6 +944,9 @@
 
         btn.textContent = "Opening Payment Gateway...";
 
+        if (!CONFIG.RAZORPAY_KEY_ID || CONFIG.RAZORPAY_KEY_ID.includes("REPLACE_WITH_NEW_KEY_ID")) {
+          throw new Error("Live Razorpay Key ID is not configured in index.html yet.");
+        }
         const rzp = new Razorpay({
           key: CONFIG.RAZORPAY_KEY_ID,
           amount: orderData.amount,
