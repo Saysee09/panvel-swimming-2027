@@ -326,12 +326,126 @@
       .container { box-shadow: none; border: 1px solid #cbd5e1; }
       .no-print { display: none !important; }
     }
+
+    .req-star {
+      color: #dc2626;
+      font-weight: 800;
+      margin-left: 2px;
+    }
+
+    @keyframes pendingBuzz {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.0);
+        border-color: #f59e0b;
+      }
+      50% {
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+        border-color: #d97706;
+      }
+    }
+    .pending-buzz {
+      animation: pendingBuzz 2.2s ease-in-out infinite;
+      border-color: #f59e0b !important;
+      transition: border-color 0.2s ease;
+    }
+    .pending-buzz-box {
+      animation: pendingBuzz 2.2s ease-in-out infinite;
+      border-radius: 10px;
+      padding: 6px;
+      border: 1.5px solid #f59e0b;
+    }
+    .pending-buzz-btn {
+      animation: pendingBuzz 2.2s ease-in-out infinite;
+    }
+
+    .hero { position: relative; }
+    .menu-toggle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(15, 23, 42, 0.25);
+      color: #fff;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .menu-toggle:hover { background: rgba(15, 23, 42, 0.42); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 1000;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel {
+      width: min(360px, 92vw);
+      height: 100%;
+      background: #fff;
+      color: var(--dark);
+      box-shadow: -8px 0 32px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .drawer-header h3 { margin: 0; font-size: 17px; color: #0c4a6e; }
+    .drawer-close {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--dark);
+    }
+    .drawer-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .drawer-card strong { color: #0f172a; }
+    .drawer-card a { color: var(--primary); font-weight: 700; text-decoration: none; }
+    .schedule-pill {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
   </style>
 </head>
 <body>
 
 <div class="container">
   <div class="hero">
+    <button type="button" class="menu-toggle no-print" id="menuToggleBtn" aria-label="Event Timings and Details" onclick="toggleInfoDrawer(true)">☰</button>
     <div class="hero-tag" id="heroOrg">MLA Vikrant Dada Patil &amp; Yuva Maharashtra Pratishthan</div>
     <h1 id="heroTitle">Panvel Taluka Swimming Competition 2027</h1>
     <p id="heroSubtitle">पनवेल तालुका स्तरीय जलतरण स्पर्धा – २०२७</p>
@@ -553,7 +667,7 @@
       title: "Terms & Conditions",
       html: `<ul>
         <li>Participation is open to swimmers matching the listed birth-year categories (U-6, U-8, U-10, U-12, U-14).</li>
-        <li>The event date (17 January 2027) is tentative; any schedule updates will be communicated to the registered parent/guardian phone number.</li>
+        <li>The event date is 26 January 2027; any schedule updates will be communicated to the registered parent/guardian phone number.</li>
         <li>Swimmers must report by 7:00 AM with a valid age proof (Aadhaar Card or Birth Certificate) and their digital/printed Entry Pass.</li>
         <li>Organizers and referees reserve the right to disqualify participants for false age information or unsportsmanlike conduct.</li>
       </ul>`
@@ -588,7 +702,7 @@
       heroOrg: "MLA Vikrant Dada Patil & Yuva Maharashtra Pratishthan",
       heroTitle: "Panvel Taluka Swimming Competition 2027",
       heroSubtitle: "पनवेल तालुका स्तरीय जलतरण स्पर्धा – २०२७",
-      heroDate: "📅 Tentative Date: 17 January 2027",
+      heroDate: "📅 Competition Date: 26 January 2027",
       heroReport: "⏰ Reporting: 7:00 AM",
       lblFullName: "Swimmer Full Name *",
       lblDob: "Date of Birth *",
@@ -599,7 +713,7 @@
       lblPhone: "Parent / Guardian Phone Number *",
       lblEmergName: "Emergency Contact Name (Parent/Relative) *",
       lblEmergPhone: "Emergency Contact Number *",
-      lblAadhaar: "Aadhaar Card / Age Proof (Physical Copy Mandatory)",
+      lblAadhaar: "Aadhaar Card / Age Proof (Physical Copy Mandatory) *",
       lblEvents: "Select Eligible Events (₹100 each) *",
       lblTotalFee: "Total Registration Fee",
       payBtn: "Pay & Complete Registration",
@@ -615,7 +729,7 @@
       heroOrg: "आमदार विक्रांत दादा पाटील व युवा महाराष्ट्र प्रतिष्ठान आयोजित",
       heroTitle: "पनवेल तालुका स्तरीय जलतरण स्पर्धा – २०२७",
       heroSubtitle: "Panvel Taluka Swimming Competition 2027",
-      heroDate: "📅 संभाव्य तारीख: १७ जानेवारी २०२७",
+      heroDate: "📅 स्पर्धा तारीख: २६ जानेवारी २०२७",
       heroReport: "⏰ हजर राहण्याची वेळ: सकाळी ७:००",
       lblFullName: "जलतरणपटूचे पूर्ण नाव *",
       lblDob: "जन्म तारीख *",
@@ -626,7 +740,7 @@
       lblPhone: "पालकांचा मोबाईल क्रमांक *",
       lblEmergName: "आपत्कालीन संपर्क नाव (पालक/नातेवाईक) *",
       lblEmergPhone: "आपत्कालीन संपर्क क्रमांक *",
-      lblAadhaar: "आधार कार्ड / वयाचा पुरावा (मूळ प्रत अनिवार्य)",
+      lblAadhaar: "आधार कार्ड / वयाचा पुरावा (मूळ प्रत अनिवार्य) *",
       lblEvents: "पात्र स्पर्धा निवडा (प्रत्येकी ₹१००) *",
       lblTotalFee: "एकूण नोंदणी शुल्क",
       payBtn: "पेमेंट करा आणि नोंदणी पूर्ण करा",
@@ -642,7 +756,7 @@
       heroOrg: "विधायक विक्रांत दादा पाटिल एवं युवा महाराष्ट्र प्रतिष्ठान आयोजित",
       heroTitle: "पनवेल तालुका स्तरीय तैराकी प्रतियोगिता – २०२७",
       heroSubtitle: "Panvel Taluka Swimming Competition 2027",
-      heroDate: "📅 संभावित तिथि: 17 जनवरी 2027",
+      heroDate: "📅 प्रतियोगिता तिथि: 26 जनवरी 2027",
       heroReport: "⏰ रिपोर्टिंग समय: सुबह 7:00 बजे",
       lblFullName: "तैराक का पूरा नाम *",
       lblDob: "जन्म तिथि *",
@@ -653,7 +767,7 @@
       lblPhone: "अभिभावक का फ़ोन नंबर *",
       lblEmergName: "आपातकालीन संपर्क नाम (अभिभावक/रिश्तेदार) *",
       lblEmergPhone: "आपातकालीन संपर्क नंबर *",
-      lblAadhaar: "आधार कार्ड / आयु प्रमाण (मूल प्रति अनिवार्य)",
+      lblAadhaar: "आधार कार्ड / आयु प्रमाण (मूल प्रति अनिवार्य) *",
       lblEvents: "पात्र स्पर्धाएं चुनें (प्रत्येक ₹100) *",
       lblTotalFee: "कुल पंजीकरण शुल्क",
       payBtn: "भुगतान करें और पंजीकरण पूरा करें",
@@ -673,7 +787,12 @@
     document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === currentLang));
     Object.keys(t).forEach(k => {
       const el = document.getElementById(k);
-      if (el) el.textContent = t[k];
+      if (!el) return;
+      if (k.startsWith("lbl") && typeof t[k] === "string" && t[k].endsWith("*")) {
+        el.innerHTML = t[k].slice(0, -1).trimEnd() + ' <span class="req-star">*</span>';
+      } else {
+        el.textContent = t[k];
+      }
     });
     document.getElementById("enquiryChatBtn").href = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(t.waMsg)}`;
     document.getElementById("pocDisplay").innerHTML =
@@ -1129,6 +1248,122 @@
   closePolicyModal();
   setLanguage("en");
   restoreDraft();
+
+  function toggleInfoDrawer(open) {
+    const d = document.getElementById("infoDrawer");
+    if (!d) return;
+    d.classList.toggle("open", Boolean(open));
+  }
+
+  function updatePendingHighlight() {
+    document.querySelectorAll(".pending-buzz, .pending-buzz-box, .pending-buzz-btn").forEach(el => {
+      el.classList.remove("pending-buzz", "pending-buzz-box", "pending-buzz-btn");
+    });
+
+    const formSection = document.getElementById("formSection");
+    if (!formSection || formSection.classList.contains("hidden")) return;
+
+    const fullName = document.getElementById("fullName");
+    const dob = document.getElementById("dob");
+    const school = document.getElementById("school");
+    const coach = document.getElementById("coach");
+    const phone = document.getElementById("parentPhone");
+    const aadhaar = document.getElementById("aadhaarFile");
+    const eventsContainer = document.getElementById("eventsContainer");
+    const acceptPolicy = document.getElementById("acceptPolicy");
+    const payBtn = document.getElementById("payBtn");
+
+    if (!fullName.value.trim()) {
+      fullName.classList.add("pending-buzz");
+    } else if (!dob.value || !currentAgeGroup) {
+      dob.classList.add("pending-buzz");
+    } else if (!school.value.trim()) {
+      school.classList.add("pending-buzz");
+    } else if (!coach.value.trim()) {
+      coach.classList.add("pending-buzz");
+    } else if (!/^[0-9]{10}$/.test(phone.value.replace(/\D/g, ""))) {
+      phone.classList.add("pending-buzz");
+    } else if (!aadhaarPayload || !aadhaarPayload.base64) {
+      aadhaar.classList.add("pending-buzz");
+    } else if (getSelectedEvents().length === 0) {
+      eventsContainer.classList.add("pending-buzz-box");
+    } else if (!acceptPolicy.checked) {
+      const policyLabel = acceptPolicy.closest(".policy-check");
+      if (policyLabel) policyLabel.classList.add("pending-buzz-box");
+    } else if (payBtn && !payBtn.disabled) {
+      payBtn.classList.add("pending-buzz-btn");
+    }
+  }
+
+  // Recompute pending buzz on every relevant input/change
+  ["fullName", "dob", "gender", "school", "coach", "parentPhone", "aadhaarFile", "acceptPolicy"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", () => setTimeout(updatePendingHighlight, 30));
+    el.addEventListener("change", () => setTimeout(updatePendingHighlight, 30));
+  });
+  document.addEventListener("click", e => {
+    if (e.target && (e.target.closest("#eventsContainer") || e.target.closest("#ageGroupTabs") || e.target.id === "acceptPolicy")) {
+      setTimeout(updatePendingHighlight, 50);
+    }
+  });
+
+  // Initial highlight after draft restore
+  setTimeout(updatePendingHighlight, 120);
+
 </script>
+
+<!-- SLIDE-OVER EVENT TIMINGS & DETAILS DRAWER -->
+<div class="drawer-backdrop no-print" id="infoDrawer" onclick="if(event.target===this)toggleInfoDrawer(false)">
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-header">
+      <h3 id="drawerTitle">Event Timings &amp; Details</h3>
+      <button type="button" class="drawer-close" aria-label="Close" onclick="toggleInfoDrawer(false)">×</button>
+    </div>
+
+    <div class="drawer-card">
+      <strong>📅 Competition Date:</strong> 26 January 2027<br>
+      <strong>⏳ Last Date of Entry:</strong> 21 January 2027 (11:59 PM IST)
+    </div>
+
+    <div class="drawer-card">
+      <div class="schedule-pill">Morning Session · U-10, U-12, U-14</div><br>
+      <strong>Reporting:</strong> 9:00 AM<br>
+      <strong>Warm-up:</strong> 9:15 AM<br>
+      <strong>Start:</strong> 10:00 AM
+    </div>
+
+    <div class="drawer-card">
+      <div class="schedule-pill">Afternoon Session · U-8, U-6</div><br>
+      <strong>Reporting:</strong> 1:30 PM<br>
+      <strong>Warm-up:</strong> 1:45 PM<br>
+      <strong>Start:</strong> 2:00 PM
+    </div>
+
+    <div class="drawer-card">
+      <strong>📍 Venue:</strong><br>
+      Royal Cosmo Panvel, Panvel, Maharashtra 410206 (Opposite Birmole Hospital)<br>
+      <a href="https://share.google/QacQvpGEA9kohGsNi" target="_blank" rel="noopener noreferrer">Open Google Maps →</a>
+    </div>
+
+    <div class="drawer-card">
+      <strong>🎒 What to Bring:</strong><br>
+      Aadhaar Card, Swimgear, Water Bottle
+    </div>
+
+    <div class="drawer-card">
+      <strong>📞 Contacts:</strong><br>
+      Hasan (Competition In-charge)<br>
+      Prashant (WhatsApp / Call): <a href="tel:+918793736880">87937 36880</a>
+    </div>
+
+    <div class="drawer-card" style="text-align:center;">
+      <a href="#" onclick="toggleInfoDrawer(false); openPolicyModal('terms', event); return false;">Terms</a> ·
+      <a href="#" onclick="toggleInfoDrawer(false); openPolicyModal('privacy', event); return false;">Privacy</a> ·
+      <a href="#" onclick="toggleInfoDrawer(false); openPolicyModal('refund', event); return false;">No-Refund Policy</a>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
