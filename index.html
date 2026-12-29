@@ -359,6 +359,23 @@
     }
 
     .hero { position: relative; }
+
+    .details-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.28);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .details-pill:hover { background: rgba(15, 23, 42, 0.45); }
+
     .menu-toggle {
       position: absolute;
       top: 14px;
@@ -445,13 +462,15 @@
 
 <div class="container">
   <div class="hero">
-    <button type="button" class="menu-toggle no-print" id="menuToggleBtn" aria-label="Event Timings and Details" onclick="toggleInfoDrawer(true)">☰</button>
-    <div class="hero-tag" id="heroOrg">MLA Vikrant Dada Patil &amp; Yuva Maharashtra Pratishthan</div>
+    <div class="hero-tag" id="heroOrg">MLA Vikrant Dada Patil</div>
     <h1 id="heroTitle">Panvel Taluka Swimming Competition 2027</h1>
     <p id="heroSubtitle">पनवेल तालुका स्तरीय जलतरण स्पर्धा – २०२७</p>
     <div class="hero-meta">
       <span id="heroDate">📅 Competition Date: 26 January 2027</span>
       <span id="heroReport">⏰ U-10/12/14: 9:00 AM · U-8/6: 1:30 PM</span>
+    </div>
+    <div>
+      <button type="button" class="details-pill no-print" id="detailsPillBtn" onclick="toggleInfoDrawer(true)">ℹ️ More Details &amp; Timings</button>
     </div>
     <div id="countdownBanner" style="margin-top:10px;background:rgba(15,23,42,0.28);border:1px solid rgba(255,255,255,0.28);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;">
       ⏳ Last Date of Entry: 21 January 2027 — <span id="countdownText">Calculating...</span>
@@ -535,16 +554,7 @@
     <div class="footer-panel no-print">
       <div class="poc-box" id="pocDisplay"></div>
 
-      <div class="enquiry-card">
-        <div class="enquiry-copy">
-          <strong id="enquiryTitle">Have a question before registering?</strong>
-          <span id="enquirySubtitle">Chat with Hasan Abu Shaikh on WhatsApp for age-group, fee, or venue help.</span>
-        </div>
-        <a class="chat-btn" id="enquiryChatBtn" href="https://wa.me/918779324776?text=Hello%2C%20I%20have%20an%20enquiry%20regarding%20Panvel%20Taluka%20Swimming%20Competition%202027." target="_blank" rel="noopener noreferrer">
-          <span>💬</span>
-          <span id="enquiryBtnLabel">Chat on WhatsApp</span>
-        </a>
-      </div>
+
 
       <div class="policy-links">
         <a onclick="openPolicyModal('terms', event); return false;">Terms &amp; Conditions</a> |
@@ -608,14 +618,14 @@
     ENTRY_DEADLINE_LABEL: "21 January 2027 (11:59 PM IST)",
     REPORTING_TIME: "U-10, U-12, U-14: Reporting 9:00 AM, Warm-up 9:15 AM, Start 10:00 AM | U-8, U-6: Reporting 1:30 PM, Warm-up 1:45 PM, Start 2:00 PM",
     VENUE_NAME: "Royal Cosmo Panvel, Panvel, Maharashtra 410206 (Opposite Birmole Hospital)",
-    GOOGLE_MAPS_URL: "https://share.google/QacQvpGEA9kohGsNi",
+    GOOGLE_MAPS_URL: "https://maps.app.goo.gl/4c8Kr3J6xitddiox5",
     WHAT_TO_BRING: "Aadhaar Card, Swimgear, Water Bottle",
     POC_NAME: "Hasan (Competition In-charge)",
     POC_PHONE_DISPLAY: "87937 36880",
     POC_PHONE_TEL: "+918793736880",
     WHATSAPP_CONTACT_NAME: "Prashant",
     WHATSAPP_NUMBER: "918793736880",
-    ORGANIZER_NOTIFY_EMAILS: [] // Optional extra organizer emails; Code.gs also reads Script Property ORGANIZER_EMAILS
+    ORGANIZER_NOTIFY_EMAILS: ["hasanshek271998@gmail.com"]
   };
 
   // Age groups ordered lowest to highest (rank 0..4)
@@ -668,7 +678,7 @@
       html: `<ul>
         <li>Participation is open to swimmers matching the listed birth-year categories (U-6, U-8, U-10, U-12, U-14).</li>
         <li>The event date is 26 January 2027; any schedule updates will be communicated to the registered parent/guardian phone number.</li>
-        <li>Swimmers must report by 7:00 AM with a valid age proof (Aadhaar Card or Birth Certificate) and their digital/printed Entry Pass.</li>
+        <li>Swimmers must report by 9:00 AM (U-10/12/14) or 1:30 PM (U-8/6) with a valid age proof (Aadhaar Card or Birth Certificate) and their digital/printed Entry Pass.</li>
         <li>Organizers and referees reserve the right to disqualify participants for false age information or unsportsmanlike conduct.</li>
       </ul>`
     },
@@ -699,11 +709,11 @@
 
   const I18N = {
     en: {
-      heroOrg: "MLA Vikrant Dada Patil & Yuva Maharashtra Pratishthan",
+      heroOrg: "MLA Vikrant Dada Patil",
       heroTitle: "Panvel Taluka Swimming Competition 2027",
       heroSubtitle: "पनवेल तालुका स्तरीय जलतरण स्पर्धा – २०२७",
       heroDate: "📅 Competition Date: 26 January 2027",
-      heroReport: "⏰ Reporting: 7:00 AM",
+      heroReport: "⏰ U-10/12/14: 9:00 AM · U-8/6: 1:30 PM",
       lblFullName: "Swimmer Full Name *",
       lblDob: "Date of Birth *",
       lblAge: "Age *",
@@ -723,14 +733,14 @@
       pocLabel: "Point of Contact",
       venueLabel: "Venue",
       openMaps: "Open Google Maps",
-      waMsg: "Hello Hasan Abu Shaikh, I have an enquiry regarding Panvel Taluka Swimming Competition 2027."
+      waMsg: "Hello Prashant, I have an enquiry regarding Panvel Taluka Swimming Competition 2027."
     },
     mr: {
-      heroOrg: "आमदार विक्रांत दादा पाटील व युवा महाराष्ट्र प्रतिष्ठान आयोजित",
+      heroOrg: "आमदार विक्रांत दादा पाटील",
       heroTitle: "पनवेल तालुका स्तरीय जलतरण स्पर्धा – २०२७",
       heroSubtitle: "Panvel Taluka Swimming Competition 2027",
       heroDate: "📅 स्पर्धा तारीख: २६ जानेवारी २०२७",
-      heroReport: "⏰ हजर राहण्याची वेळ: सकाळी ७:००",
+      heroReport: "⏰ U-10/12/14: स. ९:०० · U-8/6: दु. १:३०",
       lblFullName: "जलतरणपटूचे पूर्ण नाव *",
       lblDob: "जन्म तारीख *",
       lblAge: "वय *",
@@ -750,14 +760,14 @@
       pocLabel: "संपर्क अधिकारी",
       venueLabel: "ठिकाण",
       openMaps: "गूगल मॅप्स उघडा",
-      waMsg: "नमस्कार हसन, मला पनवेल तालुका जलतरण स्पर्धा २०२७ बाबत चौकशी करायची आहे."
+      waMsg: "नमस्कार प्रशांत, मला पनवेल तालुका जलतरण स्पर्धा २०२७ बाबत चौकशी करायची आहे."
     },
     hi: {
-      heroOrg: "विधायक विक्रांत दादा पाटिल एवं युवा महाराष्ट्र प्रतिष्ठान आयोजित",
+      heroOrg: "विधायक विक्रांत दादा पाटिल",
       heroTitle: "पनवेल तालुका स्तरीय तैराकी प्रतियोगिता – २०२७",
       heroSubtitle: "Panvel Taluka Swimming Competition 2027",
       heroDate: "📅 प्रतियोगिता तिथि: 26 जनवरी 2027",
-      heroReport: "⏰ रिपोर्टिंग समय: सुबह 7:00 बजे",
+      heroReport: "⏰ U-10/12/14: सुबह 9:00 · U-8/6: दोपहर 1:30",
       lblFullName: "तैराक का पूरा नाम *",
       lblDob: "जन्म तिथि *",
       lblAge: "आयु *",
@@ -777,7 +787,7 @@
       pocLabel: "संपर्क व्यक्ति",
       venueLabel: "स्थान",
       openMaps: "गूगल मैप्स खोलें",
-      waMsg: "नमस्ते हसन, मुझे पनवेल तालुका तैराकी प्रतियोगिता 2027 के बारे में जानकारी चाहिए।"
+      waMsg: "नमस्ते प्रशांत, मुझे पनवेल तालुका तैराकी प्रतियोगिता 2027 के बारे में जानकारी चाहिए।"
     }
   };
 
@@ -794,12 +804,12 @@
         el.textContent = t[k];
       }
     });
-    document.getElementById("enquiryChatBtn").href = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(t.waMsg)}`;
+
     document.getElementById("pocDisplay").innerHTML =
-      `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;">` +
-      `<span><strong>${t.pocLabel}:</strong> ${CONFIG.POC_NAME}</span>` +
-      `<a href="tel:${CONFIG.POC_PHONE_TEL}" style="white-space:nowrap;">${CONFIG.POC_PHONE_DISPLAY}</a></div>` +
-      `<div style="margin-top:4px;"><strong>${t.venueLabel}:</strong> ${CONFIG.VENUE_NAME} (<a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank" rel="noopener noreferrer">${t.openMaps}</a>)</div>`;
+      `<div><strong>📞 Contacts:</strong></div>` +
+      `<div style="margin-top:4px;">Hasan (Competition In-charge): <a href="tel:+918779324776" style="white-space:nowrap;">87793 24776</a></div>` +
+      `<div style="margin-top:2px;">Competition Inquire Prashant: <a href="tel:+918793736880" style="white-space:nowrap;">87937 36880</a></div>` +
+      `<div style="margin-top:8px;"><strong>${t.venueLabel}:</strong> ${CONFIG.VENUE_NAME} (<a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank" rel="noopener noreferrer">${t.openMaps}</a>)</div>`;
     if (lastPassState) renderPassLogistics(lastPassState.data, lastPassState.result);
   }
 
@@ -1124,7 +1134,7 @@
               localStorage.removeItem("panvel_swim_draft");
               showEntryPass(formData, result);
             } catch (err) {
-              alert(`Payment verification/save issue: ${err.message}. Please send a screenshot to Hasan Abu Shaikh on WhatsApp.`);
+              alert(`Payment verification/save issue: ${err.message}. Please contact Hasan (87793 24776) or Prashant (87937 36880).`);
               btn.disabled = false;
               btn.textContent = "Pay & Complete Registration";
             }
@@ -1179,7 +1189,7 @@
       `<strong>⏰ Schedule (${r.ageGroup}):</strong> ${scheduleLine}<br>` +
       `<strong>📍 Venue:</strong> ${CONFIG.VENUE_NAME} — <a href="${CONFIG.GOOGLE_MAPS_URL}" target="_blank" rel="noopener noreferrer">Open Google Maps</a><br>` +
       `<strong>🎒 What to Bring:</strong> ${CONFIG.WHAT_TO_BRING}<br>` +
-      `<strong>📞 Contacts:</strong> ${CONFIG.POC_NAME} — <a href="tel:${CONFIG.POC_PHONE_TEL}">${CONFIG.POC_PHONE_DISPLAY}</a>`;
+      `<strong>📞 Contacts:</strong><br>Hasan (Competition In-charge): <a href="tel:+918779324776">87793 24776</a><br>Competition Inquire Prashant: <a href="tel:+918793736880">87937 36880</a>`;
   }
 
   function showEntryPass(d, r) {
@@ -1343,7 +1353,7 @@
     <div class="drawer-card">
       <strong>📍 Venue:</strong><br>
       Royal Cosmo Panvel, Panvel, Maharashtra 410206 (Opposite Birmole Hospital)<br>
-      <a href="https://share.google/QacQvpGEA9kohGsNi" target="_blank" rel="noopener noreferrer">Open Google Maps →</a>
+      <a href="https://maps.app.goo.gl/4c8Kr3J6xitddiox5" target="_blank" rel="noopener noreferrer">Open Google Maps →</a>
     </div>
 
     <div class="drawer-card">
@@ -1353,8 +1363,8 @@
 
     <div class="drawer-card">
       <strong>📞 Contacts:</strong><br>
-      Hasan (Competition In-charge)<br>
-      Prashant (WhatsApp / Call): <a href="tel:+918793736880">87937 36880</a>
+      Hasan (Competition In-charge): <a href="tel:+918779324776">87793 24776</a><br>
+      Competition Inquire Prashant: <a href="tel:+918793736880">87937 36880</a>
     </div>
 
     <div class="drawer-card" style="text-align:center;">
