@@ -8,17 +8,22 @@
     :root { --primary:#0369a1; --dark:#0f172a; --muted:#64748b; --bg:#f1f5f9; --border:#cbd5e1; --ok:#16a34a; --warn:#d97706; --err:#dc2626; }
     * { box-sizing:border-box; font-family:Inter,system-ui,-apple-system,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--dark); padding:14px; }
-    .wrap { max-width:1040px; margin:0 auto; }
+    .wrap { max-width:1060px; margin:0 auto; }
     .card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 16px rgba(15,23,42,0.05); }
     .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
     .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-    .tab { border:1px solid var(--border); background:#f8fafc; padding:8px 14px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; transition:transform 0.1s ease, background 0.15s ease; }
+    .tab { border:1px solid var(--border); background:#f8fafc; padding:8px 13px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; transition:transform 0.1s ease, background 0.15s ease; }
     .tab:active { transform:scale(0.96); }
     .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
     .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700; margin-left:4px; }
     .badge-warn { background:#fef3c7; color:#92400e; }
     .badge-err { background:#fee2e2; color:#991b1b; }
+    .badge-gold { background:#fef08a; color:#854d0e; }
+    .badge-silver { background:#e2e8f0; color:#334155; }
+    .badge-bronze { background:#fed7aa; color:#9a3412; }
     .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-bottom:12px; align-items:center; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px; }
+    label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
     select, input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
     select:focus, input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.12); }
     button { padding:10px 14px; border:none; border-radius:9px; font-weight:700; cursor:pointer; font-size:13.5px; transition:transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease; }
@@ -31,6 +36,15 @@
     .btn-dark { background:var(--dark); color:#fff; }
     .btn-light { background:#e2e8f0; color:var(--dark); }
     .op-group { display:flex; gap:6px; align-items:center; }
+    .seg { display:inline-flex; background:#e2e8f0; padding:4px; border-radius:10px; gap:4px; margin-bottom:12px; }
+    .seg button { background:transparent; color:var(--dark); padding:7px 14px; }
+    .seg button.active { background:#fff; color:var(--primary); box-shadow:0 2px 6px rgba(15,23,42,0.1); }
+    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin:10px 0; }
+    .ev-chip { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13px; font-weight:600; cursor:pointer; }
+    .ev-chip input { width:auto; margin:0; }
+    .ev-chip.disabled { opacity:0.5; cursor:not-allowed; text-decoration:line-through; }
+    .qr-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; margin-top:10px; }
+    .qr-box img { max-width:210px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; padding:6px; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { padding:9px 8px; border-bottom:1px solid #e2e8f0; text-align:left; }
     th { background:#f8fafc; font-weight:700; }
@@ -56,11 +70,11 @@
       <div class="top">
         <div>
           <h2 style="margin:0;">Panvel Swimming 2027 — Operations</h2>
-          <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · 4-Swimmer Batches · Auto-Rank</div>
+          <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · Unlimited Batches · Auto-Rank</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <div class="op-group">
-            <select id="opName" onchange="saveSelectedOperator()" style="width:155px;" title="Active Operator"></select>
+            <select id="opName" onchange="saveSelectedOperator()" style="width:150px;" title="Active Operator"></select>
             <button class="btn-light" onclick="addOperator()" title="Add new operator name">+ Add</button>
           </div>
           <button id="refreshBtn" class="btn-dark" onclick="loadData()">Refresh</button>
@@ -69,6 +83,8 @@
       </div>
       <div class="tabs">
         <button class="tab active" data-tab="batches" onclick="switchTab('batches')">Batches &amp; Timing</button>
+        <button class="tab" data-tab="winners" onclick="switchTab('winners')">Winners</button>
+        <button class="tab" data-tab="spot" onclick="switchTab('spot')">Spot Entry</button>
         <button class="tab" data-tab="noshow" onclick="switchTab('noshow')">No Show <span id="noshowBadge" class="badge badge-err">0</span></button>
         <button class="tab" data-tab="merges" onclick="switchTab('merges')">Merge Popup <span id="mergeBadge" class="badge badge-warn">0</span></button>
         <button class="tab" data-tab="coach" onclick="switchTab('coach')">Coach / Team Sheet</button>
@@ -76,6 +92,7 @@
       </div>
     </div>
 
+    <!-- BATCHES & TIMING -->
     <div id="tab-batches" class="card">
       <div class="filters no-print">
         <input id="fSearch" placeholder="Search Bib, Name or School…" oninput="renderBatches()">
@@ -97,29 +114,158 @@
         </select>
         <select id="fBatch" onchange="renderBatches()">
           <option value="">All Batches</option>
-          <option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option>
         </select>
         <button class="btn-light" onclick="resetFilters()">Reset Filters</button>
       </div>
       <div id="batchList"></div>
     </div>
 
-    <div id="tab-noshow" class="card hidden">
-      <div class="top" style="margin-bottom:8px;">
+    <!-- WINNERS / PODIUM -->
+    <div id="tab-winners" class="card hidden">
+      <div class="top" style="margin-bottom:10px;">
         <div>
-          <h3 style="margin:0;">No Show (DNS — Did Not Start)</h3>
-          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Swimmers marked DNS appear here. Restore them to Not Started or Participated if they show up.</p>
+          <h3 style="margin:0;">Winners List (Top 3 Per Race)</h3>
+          <div style="font-size:12.5px;color:var(--muted);">Automatically ranked by fastest overall finish time across all batches for each Age Group, Gender, and Stroke.</div>
         </div>
       </div>
+      <div class="filters no-print">
+        <select id="wAge" onchange="renderWinners()">
+          <option value="">All Age Groups</option>
+          <option>U6</option><option>U8</option><option>U10</option><option>U12</option><option>U14</option>
+        </select>
+        <select id="wGender" onchange="renderWinners()">
+          <option value="">All Genders</option>
+          <option value="M">Male (M)</option>
+          <option value="F">Female (F)</option>
+        </select>
+        <select id="wStroke" onchange="renderWinners()">
+          <option value="">All Strokes</option>
+          <option value="FRS">Freestyle (FRS)</option>
+          <option value="BRS">Breaststroke (BRS)</option>
+          <option value="BCK">Backstroke (BCK)</option>
+          <option value="FLY">Butterfly (FLY)</option>
+        </select>
+        <button class="btn-light" onclick="resetWinnerFilters()">Reset</button>
+      </div>
+      <div id="winnersList"></div>
+    </div>
+
+    <!-- SPOT ENTRY -->
+    <div id="tab-spot" class="card hidden">
+      <div class="top" style="margin-bottom:10px;">
+        <h3 style="margin:0;">Same-Day Spot Entry</h3>
+        <button class="btn-light" onclick="toggleQrSettings()">Edit UPI / QR Settings</button>
+      </div>
+
+      <!-- Editable UPI / QR Settings -->
+      <div id="qrSettingsBox" class="card hidden" style="background:#f8fafc;border:1px dashed var(--primary);">
+        <h4 style="margin:0 0 8px;">Update Payment UPI ID, Phone Number &amp; QR Image</h4>
+        <div class="form-grid">
+          <div>
+            <label>UPI ID (for auto-amount QR)</label>
+            <input id="cfgUpiId" placeholder="e.g. hasan@ybl">
+          </div>
+          <div>
+            <label>Payment Phone Number</label>
+            <input id="cfgPayPhone" placeholder="e.g. 9876543210">
+          </div>
+          <div>
+            <label>Or Upload Custom QR Image (Optional)</label>
+            <input type="file" id="cfgQrFile" accept="image/*" onchange="handleQrUpload(this)">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="saveQrSettings()">Save Payment Settings</button>
+          <button class="btn-light" onclick="clearCustomQr()">Use Auto UPI QR</button>
+        </div>
+      </div>
+
+      <div class="seg">
+        <button id="spotBtnNew" class="active" onclick="setSpotMode('new')">New Swimmer</button>
+        <button id="spotBtnExisting" onclick="setSpotMode('existing')">Existing Swimmer</button>
+      </div>
+
+      <!-- NEW SWIMMER FORM -->
+      <div id="spotNewForm">
+        <div class="form-grid">
+          <div><label>Full Name *</label><input id="spName" placeholder="Swimmer Full Name"></div>
+          <div><label>Date of Birth *</label><input id="spDob" type="date" onchange="calcSpotAge()"></div>
+          <div><label>Age Group</label>
+            <select id="spAgeGroup" onchange="renderSpotEvents()">
+              <option>Under-6</option><option>Under-8</option><option>Under-10</option><option>Under-12</option><option>Under-14</option>
+            </select>
+          </div>
+          <div><label>Gender *</label>
+            <select id="spGender"><option>Male</option><option>Female</option></select>
+          </div>
+          <div><label>School / Academy</label><input id="spSchool" placeholder="School or Club Name"></div>
+          <div><label>Coach Name</label><input id="spCoach" placeholder="Coach Name"></div>
+          <div><label>Parent Phone</label><input id="spPhone" placeholder="10-digit mobile"></div>
+        </div>
+      </div>
+
+      <!-- EXISTING SWIMMER PICKER -->
+      <div id="spotExistingForm" class="hidden">
+        <div class="filters">
+          <input id="spExSearch" placeholder="Search Name, Bib # or DOB…" oninput="renderExistingPicker()">
+          <select id="spExSort" onchange="renderExistingPicker()">
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="bib">Sort: Bib #</option>
+            <option value="recent">Sort: Most Recent</option>
+          </select>
+        </div>
+        <select id="spExSelect" onchange="onSelectExistingSwimmer()" size="5" style="margin-bottom:10px;"></select>
+        <div id="spExDetails" class="legend-box hidden" style="margin-bottom:10px;"></div>
+      </div>
+
+      <!-- EVENTS SELECTION -->
+      <div style="margin-top:8px;">
+        <label>Select Race Event(s) — ₹100 per event</label>
+        <div id="spotEventsBox" class="ev-grid"></div>
+      </div>
+
+      <!-- PAYMENT OPTIONS -->
+      <div class="form-grid" style="margin-top:12px;">
+        <div>
+          <label>Payment Status</label>
+          <select id="spPayStatus">
+            <option value="Paid">Paid</option>
+            <option value="Pending">Pending Payment</option>
+          </select>
+        </div>
+        <div>
+          <label>Payment Mode</label>
+          <select id="spPayMode" onchange="updateSpotQrDisplay()">
+            <option value="Offline">Offline (Cash)</option>
+            <option value="Online">Online (UPI QR)</option>
+          </select>
+        </div>
+        <div>
+          <label>Total Fee</label>
+          <input id="spTotalFee" value="₹0" readonly style="font-weight:700;background:#f8fafc;">
+        </div>
+      </div>
+
+      <div id="spotQrDisplay" class="qr-box hidden"></div>
+
+      <button id="spotSubmitBtn" class="btn-ok" style="width:100%;margin-top:12px;padding:12px;" onclick="submitSpotEntry()">Confirm &amp; Submit Spot Entry</button>
+    </div>
+
+    <!-- NO SHOW -->
+    <div id="tab-noshow" class="card hidden">
+      <h3 style="margin:0 0 4px;">No Show (DNS — Did Not Start)</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Swimmers marked DNS appear here. Restore them to Not Started or Participated if they arrive.</p>
       <div id="noshowList"></div>
     </div>
 
+    <!-- MERGE POPUP -->
     <div id="tab-merges" class="card hidden">
       <h3 style="margin-top:0;">Duplicate / Second-Payment Merge Queue</h3>
       <p style="font-size:13px;color:var(--muted);">Matched by normalized Name + DOB + Gender. Phone conflicts are flagged for operator verification.</p>
       <div id="mergeList"></div>
     </div>
 
+    <!-- COACH SHEET -->
     <div id="tab-coach" class="card hidden">
       <div class="filters no-print">
         <select id="fCoachSchool" onchange="renderCoachSheet()">
@@ -129,14 +275,15 @@
       <div id="coachSheet"></div>
     </div>
 
+    <!-- LEGEND -->
     <div id="tab-legend" class="card hidden">
       <h3 style="margin-top:0;">Short-Code &amp; Status Legend (Example: <code>U6-M-BRS-B1</code>)</h3>
       <div class="legend-grid">
         <div class="legend-box"><strong>Age Groups:</strong><br>U6, U8, U10, U12, U14</div>
         <div class="legend-box"><strong>Gender:</strong><br>M = Male<br>F = Female</div>
         <div class="legend-box"><strong>Strokes:</strong><br>FRS = Freestyle<br>BRS = Breaststroke<br>BCK = Backstroke<br>FLY = Butterfly</div>
-        <div class="legend-box"><strong>Batches:</strong><br>B1, B2, B3… (4 swimmers per batch, FCFS by IST payment time; fastest overall time wins)</div>
-        <div class="legend-box"><strong>Status Codes:</strong><br><strong>Not Started</strong> = Default before race<br><strong>Participated</strong> (<code>OK</code>) = Time entered / finished (ranked)<br><strong>No Show</strong> (<code>DNS</code>) = Did Not Start (shown in No Show tab)<br><strong>DQ</strong> = Disqualified</div>
+        <div class="legend-box"><strong>Batches:</strong><br>B1, B2, B3… (4 swimmers per batch, unlimited batches; fastest overall time wins)</div>
+        <div class="legend-box"><strong>Status Codes:</strong><br><strong>Not Started</strong> = Default before race<br><strong>Participated (OK)</strong> = Time entered (ranked)<br><strong>No Show (DNS)</strong> = Did Not Start<br><strong>DQ</strong> = Disqualified</div>
         <div class="legend-box"><strong>Editing Times:</strong><br>Enter <code>MM:SS.ms</code> (e.g. <code>00:26.30</code>) — status auto-updates to <strong>Participated</strong>. Clear time to reset to <strong>Not Started</strong>.</div>
       </div>
     </div>
@@ -151,9 +298,20 @@
   const DEFAULT_OPERATORS = ["Hasan", "Desk 1", "Timer 1", "Starter"];
   const OP_LIST_KEY = "pnv2027_operators";
   const OP_ACTIVE_KEY = "pnv2027_active_operator";
+  const QR_CFG_KEY = "pnv2027_qr_config";
+  const STROKES_LIST = ["Freestyle", "Breaststroke", "Backstroke", "Butterfly"];
 
   let STATE = { swimmers: [], entries: [], merges: [] };
+  let SPOT_MODE = "new";
   let toastTimer = null;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
 
   function initOperators() {
     let ops = [];
@@ -189,14 +347,6 @@
     return (el && el.value.trim()) || fallback || "Operator";
   }
 
-  function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
-  }
-
   function unlockPin() {
     if (document.getElementById("pinInput").value.trim() !== ADMIN_PIN) {
       return alert("Invalid PIN.");
@@ -204,12 +354,14 @@
     document.getElementById("lockScreen").classList.add("hidden");
     document.getElementById("appScreen").classList.remove("hidden");
     initOperators();
+    loadQrSettingsUI();
+    renderSpotEvents();
     loadData();
   }
 
   function switchTab(name) {
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-    ["batches", "noshow", "merges", "coach", "legend"].forEach(k => {
+    ["batches", "winners", "spot", "noshow", "merges", "coach", "legend"].forEach(k => {
       document.getElementById("tab-" + k).classList.toggle("hidden", k !== name);
     });
   }
@@ -224,13 +376,19 @@
     showToast("Filters reset");
   }
 
+  function resetWinnerFilters() {
+    document.getElementById("wAge").value = "";
+    document.getElementById("wGender").value = "";
+    document.getElementById("wStroke").value = "";
+    renderWinners();
+  }
+
   function normalizeStatus(entry) {
     const raw = String(entry.Status || "").trim().toUpperCase();
     const cleanTime = formatDisplayTime(entry.FinishTime);
     if (raw === "DNS" || raw === "NO SHOW") return "DNS";
     if (raw === "DQ") return "DQ";
     if (cleanTime) return "OK";
-    if (!raw || raw === "OK" || raw === "NOT STARTED") return "NOT_STARTED";
     return "NOT_STARTED";
   }
 
@@ -239,34 +397,6 @@
     if (code === "DNS") return "No Show (DNS)";
     if (code === "DQ") return "DQ";
     return "Not Started";
-  }
-
-  async function loadData() {
-    const btn = document.getElementById("refreshBtn");
-    if (btn) { btn.disabled = true; btn.textContent = "Refreshing…"; }
-    try {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "admin_bootstrap" })
-      });
-      const data = await res.json();
-      if (!data.success) return alert(data.error || "Failed to load data");
-      STATE = data;
-      const pendingMerges = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
-      const noShows = (STATE.entries || []).filter(e => normalizeStatus(e) === "DNS");
-      document.getElementById("mergeBadge").textContent = pendingMerges.length;
-      document.getElementById("noshowBadge").textContent = noShows.length;
-      populateSchools();
-      renderBatches();
-      renderNoShow();
-      renderMerges();
-      renderCoachSheet();
-      showToast("Data refreshed");
-    } catch (err) {
-      alert("Refresh failed: " + err.message);
-    } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
-    }
   }
 
   function formatDisplayTime(val) {
@@ -293,6 +423,45 @@
     }
     const n = Number(s);
     return isNaN(n) ? 0 : n;
+  }
+
+  async function loadData() {
+    const btn = document.getElementById("refreshBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Refreshing…"; }
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "admin_bootstrap" })
+      });
+      const data = await res.json();
+      if (!data.success) return alert(data.error || "Failed to load data");
+      STATE = data;
+      const pendingMerges = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
+      const noShows = (STATE.entries || []).filter(e => normalizeStatus(e) === "DNS");
+      document.getElementById("mergeBadge").textContent = pendingMerges.length;
+      document.getElementById("noshowBadge").textContent = noShows.length;
+      populateBatchFilter();
+      populateSchools();
+      renderBatches();
+      renderWinners();
+      renderExistingPicker();
+      renderNoShow();
+      renderMerges();
+      renderCoachSheet();
+      showToast("Data refreshed");
+    } catch (err) {
+      alert("Refresh failed: " + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
+    }
+  }
+
+  function populateBatchFilter() {
+    const sel = document.getElementById("fBatch");
+    const cur = sel.value;
+    const batches = Array.from(new Set((STATE.entries || []).map(e => e.BatchCode || "B1").filter(Boolean)))
+      .sort((a, b) => parseInt(a.replace(/\D/g, ""), 10) - parseInt(b.replace(/\D/g, ""), 10));
+    sel.innerHTML = '<option value="">All Batches</option>' + batches.map(b => `<option value="${b}" ${b === cur ? "selected" : ""}>${b}</option>`).join("");
   }
 
   function onTimeInput(inputEl) {
@@ -323,7 +492,7 @@
         (!fAge || e.AgeShort === fAge) &&
         (!fGender || e.GenderCode === fGender) &&
         (!fStroke || e.StrokeCode === fStroke) &&
-        (!fBatch || e.BatchCode === fBatch);
+        (!fBatch || (e.BatchCode || "B1") === fBatch);
     });
 
     const grouped = {};
@@ -402,6 +571,282 @@
       alert("Save failed: " + err.message);
     } finally {
       if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Save Batch Times"; }
+    }
+  }
+
+  // WINNERS / PODIUM VIEW
+  function renderWinners() {
+    const wAge = document.getElementById("wAge").value;
+    const wGender = document.getElementById("wGender").value;
+    const wStroke = document.getElementById("wStroke").value;
+
+    const byEvent = {};
+    (STATE.entries || []).forEach(e => {
+      if (wAge && e.AgeShort !== wAge) return;
+      if (wGender && e.GenderCode !== wGender) return;
+      if (wStroke && e.StrokeCode !== wStroke) return;
+      if (normalizeStatus(e) !== "OK") return;
+      const sec = Number(e.FinishSeconds) || parseTimeToSec(formatDisplayTime(e.FinishTime));
+      if (!sec || sec <= 0) return;
+      if (!byEvent[e.EventKey]) byEvent[e.EventKey] = [];
+      byEvent[e.EventKey].push({ ...e, _sec: sec });
+    });
+
+    const keys = Object.keys(byEvent).sort();
+    if (!keys.length) {
+      document.getElementById("winnersList").innerHTML = "<p style='color:var(--muted);'>No finished race times recorded yet for this filter.</p>";
+      return;
+    }
+
+    const medalBadge = idx => {
+      if (idx === 0) return '<span class="badge badge-gold">🥇 1st</span>';
+      if (idx === 1) return '<span class="badge badge-silver">🥈 2nd</span>';
+      return '<span class="badge badge-bronze">🥉 3rd</span>';
+    };
+
+    document.getElementById("winnersList").innerHTML = keys.map(key => {
+      const top3 = byEvent[key].sort((a, b) => a._sec - b._sec).slice(0, 3);
+      return `<div class="card" style="padding:12px;">
+        <strong>Race: ${key}</strong>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Position</th><th>Bib</th><th>Swimmer</th><th>School / Academy</th><th>Batch</th><th>Time</th></tr></thead>
+          <tbody>
+            ${top3.map((r, idx) => `<tr>
+              <td>${medalBadge(idx)}</td>
+              <td><strong>#${r.BibNo}</strong></td>
+              <td><strong>${r.FullName}</strong></td>
+              <td>${r.School || "-"}</td>
+              <td>${r.BatchCode || "B1"}</td>
+              <td><strong>${formatDisplayTime(r.FinishTime)}</strong></td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    }).join("");
+  }
+
+  // SPOT ENTRY & QR SETTINGS
+  function getQrConfig() {
+    try { return JSON.parse(localStorage.getItem(QR_CFG_KEY) || "{}"); } catch (_) { return {}; }
+  }
+
+  function loadQrSettingsUI() {
+    const cfg = getQrConfig();
+    document.getElementById("cfgUpiId").value = cfg.upiId || "";
+    document.getElementById("cfgPayPhone").value = cfg.payPhone || "";
+  }
+
+  function toggleQrSettings() {
+    document.getElementById("qrSettingsBox").classList.toggle("hidden");
+  }
+
+  function handleQrUpload(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const cfg = getQrConfig();
+      cfg.customQrDataUrl = reader.result;
+      localStorage.setItem(QR_CFG_KEY, JSON.stringify(cfg));
+      showToast("Custom QR image saved");
+      updateSpotQrDisplay();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveQrSettings() {
+    const cfg = getQrConfig();
+    cfg.upiId = document.getElementById("cfgUpiId").value.trim();
+    cfg.payPhone = document.getElementById("cfgPayPhone").value.trim();
+    localStorage.setItem(QR_CFG_KEY, JSON.stringify(cfg));
+    document.getElementById("qrSettingsBox").classList.add("hidden");
+    showToast("Payment QR settings saved");
+    updateSpotQrDisplay();
+  }
+
+  function clearCustomQr() {
+    const cfg = getQrConfig();
+    delete cfg.customQrDataUrl;
+    localStorage.setItem(QR_CFG_KEY, JSON.stringify(cfg));
+    showToast("Switched to Auto UPI QR");
+    updateSpotQrDisplay();
+  }
+
+  function setSpotMode(mode) {
+    SPOT_MODE = mode;
+    document.getElementById("spotBtnNew").classList.toggle("active", mode === "new");
+    document.getElementById("spotBtnExisting").classList.toggle("active", mode === "existing");
+    document.getElementById("spotNewForm").classList.toggle("hidden", mode !== "new");
+    document.getElementById("spotExistingForm").classList.toggle("hidden", mode !== "existing");
+    renderSpotEvents();
+  }
+
+  function calcSpotAge() {
+    const dobStr = document.getElementById("spDob").value;
+    if (!dobStr) return;
+    const dob = new Date(dobStr);
+    const ref = new Date("2027-01-26");
+    let age = ref.getFullYear() - dob.getFullYear();
+    const m = ref.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && ref.getDate() < dob.getDate())) age--;
+    let grp = "Under-14";
+    if (age < 6) grp = "Under-6";
+    else if (age < 8) grp = "Under-8";
+    else if (age < 10) grp = "Under-10";
+    else if (age < 12) grp = "Under-12";
+    document.getElementById("spAgeGroup").value = grp;
+    renderSpotEvents();
+  }
+
+  function renderExistingPicker() {
+    const q = (document.getElementById("spExSearch").value || "").trim().toLowerCase();
+    const sortBy = document.getElementById("spExSort").value;
+    let list = (STATE.swimmers || []).filter(s => String(s.Status || "").indexOf("Merged ->") !== 0);
+    if (q) {
+      list = list.filter(s =>
+        String(s.FullName || "").toLowerCase().includes(q) ||
+        String(s.BibNo || "").toLowerCase().includes(q) ||
+        String(s.DOB || "").toLowerCase().includes(q)
+      );
+    }
+    if (sortBy === "name") list.sort((a, b) => String(a.FullName || "").localeCompare(String(b.FullName || "")));
+    else if (sortBy === "bib") list.sort((a, b) => Number(a.BibNo || 0) - Number(b.BibNo || 0));
+    else list.sort((a, b) => Number(b.FCFS_EpochMs || 0) - Number(a.FCFS_EpochMs || 0));
+
+    const sel = document.getElementById("spExSelect");
+    const prev = sel.value;
+    sel.innerHTML = list.map(s => `<option value="${s.BibNo}" ${String(s.BibNo) === prev ? "selected" : ""}>#${s.BibNo} — ${s.FullName} (DOB: ${s.DOB || "-"}) · ${s.School || "-"}</option>`).join("");
+  }
+
+  function onSelectExistingSwimmer() {
+    const bib = document.getElementById("spExSelect").value;
+    const sw = (STATE.swimmers || []).find(s => String(s.BibNo) === String(bib));
+    const box = document.getElementById("spExDetails");
+    if (!sw) { box.classList.add("hidden"); return; }
+    const existingEvs = (STATE.entries || []).filter(e => String(e.BibNo) === String(bib)).map(e => `${e.EventKey}-${e.BatchCode || "B1"}`);
+    box.classList.remove("hidden");
+    box.innerHTML = `<strong>Bib #${sw.BibNo} (${sw.RegCode})</strong> — ${sw.FullName}<br>
+      DOB: ${sw.DOB || "-"} · ${sw.AgeGroup || "-"} · ${sw.Gender || "-"} · School: ${sw.School || "-"} · Phone: ${sw.ParentPhone || "-"}<br>
+      <strong>Already Registered:</strong> ${existingEvs.length ? existingEvs.join(", ") : "None"}`;
+    renderSpotEvents();
+  }
+
+  function renderSpotEvents() {
+    let ageShort = "U6";
+    let takenStrokes = [];
+    if (SPOT_MODE === "existing") {
+      const bib = document.getElementById("spExSelect").value;
+      const sw = (STATE.swimmers || []).find(s => String(s.BibNo) === String(bib));
+      if (sw && sw.AgeGroup) {
+        const m = String(sw.AgeGroup).match(/(\d+)/);
+        if (m) ageShort = "U" + m[1];
+      }
+      takenStrokes = (STATE.entries || []).filter(e => String(e.BibNo) === String(bib)).map(e => e.StrokeCode);
+    } else {
+      const m = String(document.getElementById("spAgeGroup").value || "").match(/(\d+)/);
+      if (m) ageShort = "U" + m[1];
+    }
+
+    const codeMap = { Freestyle: "FRS", Breaststroke: "BRS", Backstroke: "BCK", Butterfly: "FLY" };
+    const dist = (ageShort === "U6" || ageShort === "U8") ? "25m" : "50m";
+    document.getElementById("spotEventsBox").innerHTML = STROKES_LIST.map(st => {
+      const already = takenStrokes.includes(codeMap[st]);
+      const label = `${ageShort} - ${dist} ${st}`;
+      return `<label class="ev-chip ${already ? "disabled" : ""}">
+        <input type="checkbox" class="sp-ev-cb" value="${label}" ${already ? "disabled" : ""} onchange="updateSpotQrDisplay()">
+        <span>${label}${already ? " (Added)" : ""}</span>
+      </label>`;
+    }).join("");
+    updateSpotQrDisplay();
+  }
+
+  function updateSpotQrDisplay() {
+    const selected = Array.from(document.querySelectorAll(".sp-ev-cb:checked")).map(cb => cb.value);
+    const fee = selected.length * 100;
+    document.getElementById("spTotalFee").value = "₹" + fee;
+
+    const mode = document.getElementById("spPayMode").value;
+    const qrDiv = document.getElementById("spotQrDisplay");
+    if (mode !== "Online") { qrDiv.classList.add("hidden"); return; }
+
+    const cfg = getQrConfig();
+    qrDiv.classList.remove("hidden");
+    let imgHtml = "";
+    if (cfg.customQrDataUrl) {
+      imgHtml = `<img src="${cfg.customQrDataUrl}" alt="Payment QR">`;
+    } else if (cfg.upiId) {
+      const upiUri = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent("Panvel Swimming 2027")}&am=${fee}&cu=INR`;
+      imgHtml = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}" alt="UPI QR">`;
+    } else {
+      imgHtml = `<p style="color:var(--warn);font-weight:700;">No UPI ID or QR image set yet. Tap "Edit UPI / QR Settings" above to add yours.</p>`;
+    }
+
+    qrDiv.innerHTML = `${imgHtml}
+      <div style="margin-top:8px;font-size:13.5px;">
+        <strong>Amount: ₹${fee}</strong><br>
+        ${cfg.upiId ? `UPI: <code>${cfg.upiId}</code><br>` : ""}
+        ${cfg.payPhone ? `Phone: <strong>${cfg.payPhone}</strong>` : ""}
+      </div>`;
+  }
+
+  async function submitSpotEntry() {
+    const events = Array.from(document.querySelectorAll(".sp-ev-cb:checked")).map(cb => cb.value);
+    if (!events.length) return alert("Please select at least one event.");
+
+    const operator = getActiveOperator("Desk");
+    const paymentStatus = document.getElementById("spPayStatus").value;
+    const paymentMode = document.getElementById("spPayMode").value;
+    const cfg = getQrConfig();
+
+    const payload = { action: "spot_entry", mode: SPOT_MODE, events, paymentStatus, paymentMode, operator, paidVpa: cfg.upiId || "" };
+
+    if (SPOT_MODE === "existing") {
+      const bib = document.getElementById("spExSelect").value;
+      if (!bib) return alert("Please select an existing swimmer.");
+      payload.existingBib = bib;
+    } else {
+      const fullName = document.getElementById("spName").value.trim();
+      const dob = document.getElementById("spDob").value.trim();
+      const gender = document.getElementById("spGender").value;
+      if (!fullName || !dob) return alert("Full Name and Date of Birth are required.");
+
+      // Duplicate check with confirmation popup before merging
+      const normKey = [
+        fullName.toLowerCase().replace(/[^a-z0-9]/g, ""),
+        dob,
+        gender.toLowerCase().startsWith("f") ? "f" : "m"
+      ].join("|");
+      const dup = (STATE.swimmers || []).find(s => String(s.IdentityKey || "") === normKey && String(s.Status || "").indexOf("Merged ->") !== 0);
+      if (dup) {
+        const doMerge = confirm(`Swimmer already exists!\n\nMatches Bib #${dup.BibNo} — ${dup.FullName} (DOB: ${dup.DOB}).\n\nClick OK to MERGE into Bib #${dup.BibNo}, or Cancel to create a separate Bib.`);
+        if (doMerge) payload.mergeIntoBib = dup.BibNo;
+      }
+
+      payload.fullName = fullName;
+      payload.dob = dob;
+      payload.ageGroup = document.getElementById("spAgeGroup").value;
+      payload.gender = gender;
+      payload.school = document.getElementById("spSchool").value.trim();
+      payload.coach = document.getElementById("spCoach").value.trim();
+      payload.parentPhone = document.getElementById("spPhone").value.trim();
+    }
+
+    const btn = document.getElementById("spotSubmitBtn");
+    btn.disabled = true; btn.textContent = "Submitting…";
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!data.success) return alert(data.error || "Spot entry failed");
+      showToast(`Added Bib #${data.bibNo} (${data.fullName})`);
+      if (SPOT_MODE === "new") {
+        ["spName", "spDob", "spSchool", "spCoach", "spPhone"].forEach(id => document.getElementById(id).value = "");
+      }
+      await loadData();
+      renderSpotEvents();
+    } catch (err) {
+      alert("Error: " + err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = "Confirm & Submit Spot Entry";
     }
   }
 
