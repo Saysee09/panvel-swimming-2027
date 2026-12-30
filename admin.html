@@ -8,37 +8,46 @@
     :root { --primary:#0369a1; --dark:#0f172a; --muted:#64748b; --bg:#f1f5f9; --border:#cbd5e1; --ok:#16a34a; --warn:#d97706; --err:#dc2626; }
     * { box-sizing:border-box; font-family:Inter,system-ui,-apple-system,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--dark); padding:14px; }
-    .wrap { max-width:980px; margin:0 auto; }
+    .wrap { max-width:1040px; margin:0 auto; }
     .card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 16px rgba(15,23,42,0.05); }
     .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
     .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-    .tab { border:1px solid var(--border); background:#f8fafc; padding:8px 14px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; }
+    .tab { border:1px solid var(--border); background:#f8fafc; padding:8px 14px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; transition:transform 0.1s ease, background 0.15s ease; }
+    .tab:active { transform:scale(0.96); }
     .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700; margin-left:4px; }
     .badge-warn { background:#fef3c7; color:#92400e; }
-    .badge-ok { background:#dcfce7; color:#166534; }
-    .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:12px; }
+    .badge-err { background:#fee2e2; color:#991b1b; }
+    .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-bottom:12px; align-items:center; }
     select, input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
-    button { padding:10px 14px; border:none; border-radius:9px; font-weight:700; cursor:pointer; font-size:13.5px; }
+    select:focus, input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.12); }
+    button { padding:10px 14px; border:none; border-radius:9px; font-weight:700; cursor:pointer; font-size:13.5px; transition:transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease; }
+    button:hover:not(:disabled) { filter:brightness(1.06); }
+    button:active:not(:disabled) { transform:scale(0.95); }
+    button:disabled { opacity:0.65; cursor:wait; }
     .btn-primary { background:var(--primary); color:#fff; }
     .btn-ok { background:var(--ok); color:#fff; }
     .btn-warn { background:var(--warn); color:#fff; }
     .btn-dark { background:var(--dark); color:#fff; }
+    .btn-light { background:#e2e8f0; color:var(--dark); }
+    .op-group { display:flex; gap:6px; align-items:center; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { padding:9px 8px; border-bottom:1px solid #e2e8f0; text-align:left; }
     th { background:#f8fafc; font-weight:700; }
     .hidden { display:none; }
-    .legend-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; }
-    .legend-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:11px; font-size:13px; }
-    @media print { .no-print { display:none !important; } body { background:#fff; padding:0; } }
+    .legend-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; }
+    .legend-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:11px; font-size:13px; line-height:1.55; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s ease, transform 0.2s ease; z-index:9999; box-shadow:0 10px 25px rgba(15,23,42,0.25); }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    @media print { .no-print, .toast { display:none !important; } body { background:#fff; padding:0; } }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div id="lockScreen" class="card" style="max-width:420px;margin:60px auto;text-align:center;">
     <h2 style="margin-top:0;">Operator &amp; Coach Access</h2>
-    <p style="color:var(--muted);font-size:13.5px;">Enter Operator PIN (default: <strong>2027</strong>) or open the Coach View tab after unlocking.</p>
-    <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN" style="text-align:center;font-size:18px;letter-spacing:4px;">
+    <p style="color:var(--muted);font-size:13.5px;">Enter Operator PIN (default: <strong>2027</strong>) to open the portal.</p>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN" style="text-align:center;font-size:18px;letter-spacing:4px;" onkeydown="if(event.key==='Enter')unlockPin()">
     <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockPin()">Unlock Portal</button>
   </div>
 
@@ -50,13 +59,17 @@
           <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · 4-Swimmer Batches · Auto-Rank</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <input id="opName" placeholder="Operator Name (e.g. Desk 1)" style="width:165px;">
-          <button class="btn-dark" onclick="loadData()">Refresh</button>
+          <div class="op-group">
+            <select id="opName" onchange="saveSelectedOperator()" style="width:155px;" title="Active Operator"></select>
+            <button class="btn-light" onclick="addOperator()" title="Add new operator name">+ Add</button>
+          </div>
+          <button id="refreshBtn" class="btn-dark" onclick="loadData()">Refresh</button>
           <button class="btn-dark" onclick="window.print()">Print</button>
         </div>
       </div>
       <div class="tabs">
         <button class="tab active" data-tab="batches" onclick="switchTab('batches')">Batches &amp; Timing</button>
+        <button class="tab" data-tab="noshow" onclick="switchTab('noshow')">No Show <span id="noshowBadge" class="badge badge-err">0</span></button>
         <button class="tab" data-tab="merges" onclick="switchTab('merges')">Merge Popup <span id="mergeBadge" class="badge badge-warn">0</span></button>
         <button class="tab" data-tab="coach" onclick="switchTab('coach')">Coach / Team Sheet</button>
         <button class="tab" data-tab="legend" onclick="switchTab('legend')">Code Legend</button>
@@ -65,6 +78,7 @@
 
     <div id="tab-batches" class="card">
       <div class="filters no-print">
+        <input id="fSearch" placeholder="Search Bib, Name or School…" oninput="renderBatches()">
         <select id="fAge" onchange="renderBatches()">
           <option value="">All Age Groups</option>
           <option>U6</option><option>U8</option><option>U10</option><option>U12</option><option>U14</option>
@@ -85,8 +99,19 @@
           <option value="">All Batches</option>
           <option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option>
         </select>
+        <button class="btn-light" onclick="resetFilters()">Reset Filters</button>
       </div>
       <div id="batchList"></div>
+    </div>
+
+    <div id="tab-noshow" class="card hidden">
+      <div class="top" style="margin-bottom:8px;">
+        <div>
+          <h3 style="margin:0;">No Show (DNS — Did Not Start)</h3>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Swimmers marked DNS appear here. Restore them to Not Started or Participated if they show up.</p>
+        </div>
+      </div>
+      <div id="noshowList"></div>
     </div>
 
     <div id="tab-merges" class="card hidden">
@@ -105,21 +130,72 @@
     </div>
 
     <div id="tab-legend" class="card hidden">
-      <h3 style="margin-top:0;">Short-Code Legend (Example: <code>U6-M-BRS-B1</code>)</h3>
+      <h3 style="margin-top:0;">Short-Code &amp; Status Legend (Example: <code>U6-M-BRS-B1</code>)</h3>
       <div class="legend-grid">
-        <div class="legend-box"><strong>Age Groups:</strong> U6, U8, U10, U12, U14</div>
-        <div class="legend-box"><strong>Gender:</strong> M = Male, F = Female</div>
-        <div class="legend-box"><strong>Strokes:</strong> FRS = Freestyle, BRS = Breaststroke, BCK = Backstroke, FLY = Butterfly</div>
-        <div class="legend-box"><strong>Batches:</strong> B1, B2, B3... (4 swimmers per batch, FCFS by IST payment timestamp; fastest overall time wins)</div>
+        <div class="legend-box"><strong>Age Groups:</strong><br>U6, U8, U10, U12, U14</div>
+        <div class="legend-box"><strong>Gender:</strong><br>M = Male<br>F = Female</div>
+        <div class="legend-box"><strong>Strokes:</strong><br>FRS = Freestyle<br>BRS = Breaststroke<br>BCK = Backstroke<br>FLY = Butterfly</div>
+        <div class="legend-box"><strong>Batches:</strong><br>B1, B2, B3… (4 swimmers per batch, FCFS by IST payment time; fastest overall time wins)</div>
+        <div class="legend-box"><strong>Status Codes:</strong><br><strong>Not Started</strong> = Default before race<br><strong>Participated</strong> (<code>OK</code>) = Time entered / finished (ranked)<br><strong>No Show</strong> (<code>DNS</code>) = Did Not Start (shown in No Show tab)<br><strong>DQ</strong> = Disqualified</div>
+        <div class="legend-box"><strong>Editing Times:</strong><br>Enter <code>MM:SS.ms</code> (e.g. <code>00:26.30</code>) — status auto-updates to <strong>Participated</strong>. Clear time to reset to <strong>Not Started</strong>.</div>
       </div>
     </div>
   </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGqucxG_8HyVwVR_saEvN-StBq354GogQkWthHU5r7IV64vEOWXPHCdP8Gml9-mnJUpg/exec";
   const ADMIN_PIN = "2027";
+  const DEFAULT_OPERATORS = ["Hasan", "Desk 1", "Timer 1", "Starter"];
+  const OP_LIST_KEY = "pnv2027_operators";
+  const OP_ACTIVE_KEY = "pnv2027_active_operator";
+
   let STATE = { swimmers: [], entries: [], merges: [] };
+  let toastTimer = null;
+
+  function initOperators() {
+    let ops = [];
+    try { ops = JSON.parse(localStorage.getItem(OP_LIST_KEY) || "[]"); } catch (_) {}
+    if (!Array.isArray(ops) || !ops.length) ops = [...DEFAULT_OPERATORS];
+    const active = localStorage.getItem(OP_ACTIVE_KEY) || ops[0];
+    const sel = document.getElementById("opName");
+    sel.innerHTML = ops.map(n => `<option value="${n.replace(/"/g, "&quot;")}" ${n === active ? "selected" : ""}>${n}</option>`).join("");
+  }
+
+  function saveSelectedOperator() {
+    const val = document.getElementById("opName").value;
+    localStorage.setItem(OP_ACTIVE_KEY, val);
+    showToast(`Operator: ${val}`);
+  }
+
+  function addOperator() {
+    const name = prompt("Enter new operator name (e.g. Hasan, Desk 2, Timer A):");
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    let ops = [];
+    try { ops = JSON.parse(localStorage.getItem(OP_LIST_KEY) || "[]"); } catch (_) {}
+    if (!Array.isArray(ops) || !ops.length) ops = [...DEFAULT_OPERATORS];
+    if (!ops.includes(clean)) ops.push(clean);
+    localStorage.setItem(OP_LIST_KEY, JSON.stringify(ops));
+    localStorage.setItem(OP_ACTIVE_KEY, clean);
+    initOperators();
+    showToast(`Added operator: ${clean}`);
+  }
+
+  function getActiveOperator(fallback) {
+    const el = document.getElementById("opName");
+    return (el && el.value.trim()) || fallback || "Operator";
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
 
   function unlockPin() {
     if (document.getElementById("pinInput").value.trim() !== ADMIN_PIN) {
@@ -127,178 +203,51 @@
     }
     document.getElementById("lockScreen").classList.add("hidden");
     document.getElementById("appScreen").classList.remove("hidden");
+    initOperators();
     loadData();
   }
 
   function switchTab(name) {
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-    ["batches", "merges", "coach", "legend"].forEach(k => {
+    ["batches", "noshow", "merges", "coach", "legend"].forEach(k => {
       document.getElementById("tab-" + k).classList.toggle("hidden", k !== name);
     });
   }
 
-  async function loadData() {
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "admin_bootstrap" })
-    });
-    const data = await res.json();
-    if (!data.success) return alert(data.error || "Failed to load data");
-    STATE = data;
-    const pendingMerges = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
-    document.getElementById("mergeBadge").textContent = pendingMerges.length;
-    populateSchools();
+  function resetFilters() {
+    document.getElementById("fSearch").value = "";
+    document.getElementById("fAge").value = "";
+    document.getElementById("fGender").value = "";
+    document.getElementById("fStroke").value = "";
+    document.getElementById("fBatch").value = "";
     renderBatches();
-    renderMerges();
-    renderCoachSheet();
+    showToast("Filters reset");
   }
 
-  function parseTimeToSec(str) {
-    const s = String(str || "").trim();
-    if (!s) return 0;
-    if (s.includes(":")) {
-      const parts = s.split(":").map(Number);
-      if (parts.length === 2 && !parts.some(isNaN)) return parts[0] * 60 + parts[1];
-    }
-    const n = Number(s);
-    return isNaN(n) ? 0 : n;
+  function normalizeStatus(entry) {
+    const raw = String(entry.Status || "").trim().toUpperCase();
+    const cleanTime = formatDisplayTime(entry.FinishTime);
+    if (raw === "DNS" || raw === "NO SHOW") return "DNS";
+    if (raw === "DQ") return "DQ";
+    if (cleanTime) return "OK";
+    if (!raw || raw === "OK" || raw === "NOT STARTED") return "NOT_STARTED";
+    return "NOT_STARTED";
   }
 
-  function renderBatches() {
-    const fAge = document.getElementById("fAge").value;
-    const fGender = document.getElementById("fGender").value;
-    const fStroke = document.getElementById("fStroke").value;
-    const fBatch = document.getElementById("fBatch").value;
-
-    const filtered = (STATE.entries || []).filter(e =>
-      (!fAge || e.AgeShort === fAge) &&
-      (!fGender || e.GenderCode === fGender) &&
-      (!fStroke || e.StrokeCode === fStroke) &&
-      (!fBatch || e.BatchCode === fBatch)
-    );
-
-    const grouped = {};
-    filtered.forEach(e => {
-      const code = `${e.EventKey}-${e.BatchCode || "B1"}`;
-      if (!grouped[code]) grouped[code] = [];
-      grouped[code].push(e);
-    });
-
-    const codes = Object.keys(grouped).sort();
-    if (!codes.length) {
-      document.getElementById("batchList").innerHTML = "<p style='color:var(--muted);'>No matching batches.</p>";
-      return;
-    }
-
-    document.getElementById("batchList").innerHTML = codes.map(code => {
-      const rows = grouped[code].sort((a, b) => Number(a.Lane || 99) - Number(b.Lane || 99));
-      return `<div class="card" style="padding:12px;">
-        <div class="top">
-          <strong>Callout: ${code}</strong>
-          <button class="btn-ok no-print" onclick="saveBatch('${code}')">Save Batch Times</button>
-        </div>
-        <table style="margin-top:8px;">
-          <thead><tr><th>Lane</th><th>Bib</th><th>Swimmer</th><th>School</th><th>Time (MM:SS.ms)</th><th>Status</th><th>Rank</th></tr></thead>
-          <tbody>
-            ${rows.map(r => `<tr data-entry-id="${r.EntryID}">
-              <td><input class="inp-lane" value="${r.Lane || ""}" style="width:62px;"></td>
-              <td><strong>#${r.BibNo}</strong></td>
-              <td>${r.FullName}</td>
-              <td>${r.School}</td>
-              <td><input class="inp-time" value="${r.FinishTime || ""}" placeholder="02:15.40" style="width:105px;"></td>
-              <td><select class="inp-status" style="width:82px;">
-                <option ${r.Status==="OK"?"selected":""}>OK</option>
-                <option ${r.Status==="DNS"?"selected":""}>DNS</option>
-                <option ${r.Status==="DQ"?"selected":""}>DQ</option>
-              </select></td>
-              <td>${r.OverallRank ? "<strong>#" + r.OverallRank + "</strong>" : "-"}</td>
-            </tr>`).join("")}
-          </tbody>
-        </table>
-      </div>`;
-    }).join("");
+  function statusLabel(code) {
+    if (code === "OK") return "Participated";
+    if (code === "DNS") return "No Show (DNS)";
+    if (code === "DQ") return "DQ";
+    return "Not Started";
   }
 
-  async function saveBatch(code) {
-    const cards = Array.from(document.querySelectorAll("#batchList .card"));
-    const card = cards.find(c => c.textContent.includes("Callout: " + code));
-    if (!card) return;
-    const updates = Array.from(card.querySelectorAll("tbody tr")).map(tr => {
-      const finishTime = tr.querySelector(".inp-time").value.trim();
-      return {
-        entryId: tr.dataset.entryId,
-        lane: tr.querySelector(".inp-lane").value.trim(),
-        finishTime: finishTime,
-        finishSeconds: parseTimeToSec(finishTime),
-        status: tr.querySelector(".inp-status").value
-      };
-    });
-    const operator = document.getElementById("opName").value.trim() || "Timer";
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "save_batch_times", operator, updates })
-    });
-    const data = await res.json();
-    if (!data.success) return alert(data.error || "Save failed");
-    alert("Saved " + code + " & recomputed overall ranks.");
-    loadData();
-  }
-
-  function renderMerges() {
-    const pending = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
-    if (!pending.length) {
-      document.getElementById("mergeList").innerHTML = "<p style='color:var(--muted);'>No pending merge popups.</p>";
-      return;
-    }
-    document.getElementById("mergeList").innerHTML = pending.map(m => `
-      <div class="card" style="border-left:4px solid var(--warn);">
-        <div><strong>${m.MergeID}</strong> — ${m.FullName} (DOB: ${m.DOB}) · Bib #${m.TargetBib}</div>
-        <div style="font-size:12.5px;color:var(--muted);margin:4px 0;">${m.Reason}</div>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn-ok" onclick="resolveMerge('${m.MergeID}','${m.TargetBib}','${m.IncomingBib}','MERGE')">Merge Under Bib #${m.TargetBib}</button>
-          <button class="btn-warn" onclick="resolveMerge('${m.MergeID}','${m.TargetBib}','${m.IncomingBib}','KEEP_SEPARATE')">Keep Separate</button>
-        </div>
-      </div>`).join("");
-  }
-
-  async function resolveMerge(mergeId, targetBib, incomingBib, decision) {
-    const operator = document.getElementById("opName").value.trim() || "Admin";
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      body: JSON.stringify({ action: "resolve_merge", mergeId, targetBib, incomingBib, decision, operator })
-    });
-    const data = await res.json();
-    if (!data.success) return alert(data.error || "Failed");
-    loadData();
-  }
-
-  function populateSchools() {
-    const schools = Array.from(new Set((STATE.swimmers || []).map(s => s.School).filter(Boolean))).sort();
-    const sel = document.getElementById("fCoachSchool");
-    const cur = sel.value;
-    sel.innerHTML = '<option value="">Select School / Academy</option>' + schools.map(s => `<option ${s===cur?"selected":""}>${s}</option>`).join("");
-  }
-
-  function renderCoachSheet() {
-    const school = document.getElementById("fCoachSchool").value;
-    const rows = (STATE.entries || []).filter(e => !school || e.School === school);
-    if (!rows.length) {
-      document.getElementById("coachSheet").innerHTML = "<p style='color:var(--muted);'>Select a school/academy to view swimmer bibs, batches, and live results.</p>";
-      return;
-    }
-    document.getElementById("coachSheet").innerHTML = `<table>
-      <thead><tr><th>Bib</th><th>Swimmer</th><th>Batch Code</th><th>Lane</th><th>Time</th><th>Status</th><th>Rank</th></tr></thead>
-      <tbody>${rows.map(r => `<tr>
-        <td><strong>#${r.BibNo}</strong></td>
-        <td>${r.FullName}</td>
-        <td>${r.EventKey}-${r.BatchCode || "B1"}</td>
-        <td>${r.Lane || "-"}</td>
-        <td>${r.FinishTime || "-"}</td>
-        <td>${r.Status || "OK"}</td>
-        <td>${r.OverallRank ? "#" + r.OverallRank : "-"}</td>
-      </tr>`).join("")}</tbody>
-    </table>`;
-  }
-</script>
-</body>
-</html>
+  async function loadData() {
+    const btn = document.getElementById("refreshBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Refreshing…"; }
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "admin_bootstrap" })
+      });
+      const data = await res.json();
+      
