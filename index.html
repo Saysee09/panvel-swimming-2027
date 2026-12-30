@@ -1121,6 +1121,9 @@
               });
               formData.paymentId = response.razorpay_payment_id;
               formData.orderId = response.razorpay_order_id;
+              formData.paidContact = verifyData.paidContact || "";
+              formData.paidMethod = verifyData.paidMethod || "";
+              formData.paidVpa = verifyData.paidVpa || "";
               formData.paymentTimestampIST = paidAtIst;
               formData.paymentTimestampEpoch = Date.now();
               formData.verified = true;
@@ -1164,7 +1167,7 @@
   });
 
   function renderPassLogistics(d, r) {
-    document.getElementById("passCode").textContent = r.regCode;
+    document.getElementById("passCode").textContent = (r.bibNo ? `BIB #${r.bibNo} · ` : "") + r.regCode;
     document.getElementById("pName").textContent = d.fullName;
     document.getElementById("pAgeGroup").textContent = `${d.age} yrs (${r.ageGroup})`;
     document.getElementById("pGender").textContent = d.gender;

@@ -3,223 +3,301 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Organizer Dashboard | Panvel Swimming 2027</title>
+  <title>Admin &amp; Coach Portal | Panvel Swimming 2027</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 16px; }
-    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 16px; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat { background: #fff; padding: 16px; border-radius: 12px; border-left: 4px solid #0369a1; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-    .stat h3 { margin: 0; font-size: 24px; color: #0f172a; }
-    .stat p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
-    input, select, button { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-    button { background: #0369a1; color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    th { background: #f8fafc; font-weight: 700; }
-    .time-in { width: 78px; padding: 5px; }
-    .rank-1 { background: #fef9c3; font-weight: 700; }
-    .hidden { display: none; }
-    a { color: #0369a1; font-weight: 600; text-decoration: none; }
+    :root { --primary:#0369a1; --dark:#0f172a; --muted:#64748b; --bg:#f1f5f9; --border:#cbd5e1; --ok:#16a34a; --warn:#d97706; --err:#dc2626; }
+    * { box-sizing:border-box; font-family:Inter,system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--dark); padding:14px; }
+    .wrap { max-width:980px; margin:0 auto; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 16px rgba(15,23,42,0.05); }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .tabs { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .tab { border:1px solid var(--border); background:#f8fafc; padding:8px 14px; border-radius:9px; font-weight:700; cursor:pointer; font-size:13px; }
+    .tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; }
+    .badge-warn { background:#fef3c7; color:#92400e; }
+    .badge-ok { background:#dcfce7; color:#166534; }
+    .filters { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin-bottom:12px; }
+    select, input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
+    button { padding:10px 14px; border:none; border-radius:9px; font-weight:700; cursor:pointer; font-size:13.5px; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-ok { background:var(--ok); color:#fff; }
+    .btn-warn { background:var(--warn); color:#fff; }
+    .btn-dark { background:var(--dark); color:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:9px 8px; border-bottom:1px solid #e2e8f0; text-align:left; }
+    th { background:#f8fafc; font-weight:700; }
+    .hidden { display:none; }
+    .legend-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; }
+    .legend-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:11px; font-size:13px; }
+    @media print { .no-print { display:none !important; } body { background:#fff; padding:0; } }
   </style>
 </head>
 <body>
-
-<div id="loginBox" class="card" style="max-width:360px; margin:80px auto; text-align:center;">
-  <h2 style="margin-top:0;">Organizer Dashboard</h2>
-  <p style="font-size:13px; color:#64748b;">Panvel Taluka Swimming Competition 2027 — Hasan Abu Shaikh</p>
-  <input type="password" id="pinInput" placeholder="Admin PIN" style="width:100%; margin-bottom:12px;">
-  <button onclick="loadDashboard()" style="width:100%;">Unlock Dashboard</button>
-</div>
-
-<div id="dashApp" class="hidden">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-    <h2 style="margin:0;">Panvel Swimming 2027 — Control Panel</h2>
-    <div>
-      <button onclick="showTab('roster')">Roster &amp; Timings</button>
-      <button onclick="showTab('rankings')" style="background:#0f172a;">Rankings (Next Round)</button>
-      <button onclick="loadDashboard()" style="background:#475569;">Refresh</button>
-    </div>
+<div class="wrap">
+  <div id="lockScreen" class="card" style="max-width:420px;margin:60px auto;text-align:center;">
+    <h2 style="margin-top:0;">Operator &amp; Coach Access</h2>
+    <p style="color:var(--muted);font-size:13.5px;">Enter Operator PIN (default: <strong>2027</strong>) or open the Coach View tab after unlocking.</p>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN" style="text-align:center;font-size:18px;letter-spacing:4px;">
+    <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockPin()">Unlock Portal</button>
   </div>
 
-  <div class="stats" id="kpiGrid"></div>
+  <div id="appScreen" class="hidden">
+    <div class="card no-print">
+      <div class="top">
+        <div>
+          <h2 style="margin:0;">Panvel Swimming 2027 — Operations</h2>
+          <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · 4-Swimmer Batches · Auto-Rank</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="opName" placeholder="Operator Name (e.g. Desk 1)" style="width:165px;">
+          <button class="btn-dark" onclick="loadData()">Refresh</button>
+          <button class="btn-dark" onclick="window.print()">Print</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="batches" onclick="switchTab('batches')">Batches &amp; Timing</button>
+        <button class="tab" data-tab="merges" onclick="switchTab('merges')">Merge Popup <span id="mergeBadge" class="badge badge-warn">0</span></button>
+        <button class="tab" data-tab="coach" onclick="switchTab('coach')">Coach / Team Sheet</button>
+        <button class="tab" data-tab="legend" onclick="switchTab('legend')">Code Legend</button>
+      </div>
+    </div>
 
-  <div id="rosterTab" class="card">
-    <div class="controls">
-      <input type="text" id="searchBox" placeholder="Search name, code, school..." oninput="renderRoster()">
-      <select id="filterAge" onchange="renderRoster()">
-        <option value="">All Age Groups</option>
-        <option value="Under-6">Under-6</option>
-        <option value="Under-8">Under-8</option>
-        <option value="Under-10">Under-10</option>
-        <option value="Under-12">Under-12</option>
-        <option value="Under-14">Under-14</option>
-      </select>
-      <select id="filterEvent" onchange="renderRoster()">
-        <option value="">All Events</option>
-        <option value="Freestyle">Freestyle</option>
-        <option value="Backstroke">Backstroke</option>
-        <option value="Breaststroke">Breaststroke</option>
-        <option value="Butterfly">Butterfly</option>
-      </select>
+    <div id="tab-batches" class="card">
+      <div class="filters no-print">
+        <select id="fAge" onchange="renderBatches()">
+          <option value="">All Age Groups</option>
+          <option>U6</option><option>U8</option><option>U10</option><option>U12</option><option>U14</option>
+        </select>
+        <select id="fGender" onchange="renderBatches()">
+          <option value="">All Genders</option>
+          <option value="M">Male (M)</option>
+          <option value="F">Female (F)</option>
+        </select>
+        <select id="fStroke" onchange="renderBatches()">
+          <option value="">All Strokes</option>
+          <option value="FRS">Freestyle (FRS)</option>
+          <option value="BRS">Breaststroke (BRS)</option>
+          <option value="BCK">Backstroke (BCK)</option>
+          <option value="FLY">Butterfly (FLY)</option>
+        </select>
+        <select id="fBatch" onchange="renderBatches()">
+          <option value="">All Batches</option>
+          <option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option>
+        </select>
+      </div>
+      <div id="batchList"></div>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Code</th><th>Swimmer</th><th>Base / Entered</th><th>Gender</th><th>School / Coach</th>
-            <th>Phone</th><th>Events</th><th>Aadhaar</th><th>Check-in</th>
-            <th>Free (s)</th><th>Back (s)</th><th>Breast (s)</th><th>Fly (s)</th><th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="rosterBody"></tbody>
-      </table>
-    </div>
-  </div>
 
-  <div id="rankingsTab" class="card hidden">
-    <div class="controls">
-      <select id="rankEvent" onchange="renderRankings()">
-        <option value="Time_Freestyle">Freestyle</option>
-        <option value="Time_Backstroke">Backstroke</option>
-        <option value="Time_Breaststroke">Breaststroke</option>
-        <option value="Time_Butterfly">Butterfly</option>
-      </select>
-      <select id="rankAge" onchange="renderRankings()">
-        <option value="Under-6">Under-6</option>
-        <option value="Under-8">Under-8</option>
-        <option value="Under-10">Under-10</option>
-        <option value="Under-12">Under-12</option>
-        <option value="Under-14">Under-14</option>
-      </select>
-      <select id="rankGender" onchange="renderRankings()">
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-      </select>
+    <div id="tab-merges" class="card hidden">
+      <h3 style="margin-top:0;">Duplicate / Second-Payment Merge Queue</h3>
+      <p style="font-size:13px;color:var(--muted);">Matched by normalized Name + DOB + Gender. Phone conflicts are flagged for operator verification.</p>
+      <div id="mergeList"></div>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Rank</th><th>Code</th><th>Swimmer Name</th><th>School</th><th>Recorded Time (sec)</th></tr></thead>
-        <tbody id="rankBody"></tbody>
-      </table>
+
+    <div id="tab-coach" class="card hidden">
+      <div class="filters no-print">
+        <select id="fCoachSchool" onchange="renderCoachSheet()">
+          <option value="">Select School / Academy</option>
+        </select>
+      </div>
+      <div id="coachSheet"></div>
+    </div>
+
+    <div id="tab-legend" class="card hidden">
+      <h3 style="margin-top:0;">Short-Code Legend (Example: <code>U6-M-BRS-B1</code>)</h3>
+      <div class="legend-grid">
+        <div class="legend-box"><strong>Age Groups:</strong> U6, U8, U10, U12, U14</div>
+        <div class="legend-box"><strong>Gender:</strong> M = Male, F = Female</div>
+        <div class="legend-box"><strong>Strokes:</strong> FRS = Freestyle, BRS = Breaststroke, BCK = Backstroke, FLY = Butterfly</div>
+        <div class="legend-box"><strong>Batches:</strong> B1, B2, B3... (4 swimmers per batch, FCFS by IST payment timestamp; fastest overall time wins)</div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGqucxG_8HyVwVR_saEvN-StBq354GogQkWthHU5r7IV64vEOWXPHCdP8Gml9-mnJUpg/exec";
-  let allRecords = [];
-  let adminPin = "";
+  const ADMIN_PIN = "2027";
+  let STATE = { swimmers: [], entries: [], merges: [] };
 
-  async function loadDashboard() {
-    adminPin = document.getElementById("pinInput").value || adminPin;
+  function unlockPin() {
+    if (document.getElementById("pinInput").value.trim() !== ADMIN_PIN) {
+      return alert("Invalid PIN.");
+    }
+    document.getElementById("lockScreen").classList.add("hidden");
+    document.getElementById("appScreen").classList.remove("hidden");
+    loadData();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+    ["batches", "merges", "coach", "legend"].forEach(k => {
+      document.getElementById("tab-" + k).classList.toggle("hidden", k !== name);
+    });
+  }
+
+  async function loadData() {
     const res = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
-      body: JSON.stringify({ action: "getDashboard", pin: adminPin })
+      body: JSON.stringify({ action: "admin_bootstrap" })
     });
     const data = await res.json();
-    if (!data.success) return alert(data.error || "Access denied");
-
-    allRecords = data.records;
-    document.getElementById("loginBox").classList.add("hidden");
-    document.getElementById("dashApp").classList.remove("hidden");
-    renderKPIs();
-    renderRoster();
-    renderRankings();
+    if (!data.success) return alert(data.error || "Failed to load data");
+    STATE = data;
+    const pendingMerges = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
+    document.getElementById("mergeBadge").textContent = pendingMerges.length;
+    populateSchools();
+    renderBatches();
+    renderMerges();
+    renderCoachSheet();
   }
 
-  function renderKPIs() {
-    const total = allRecords.length;
-    const revenue = allRecords.reduce((s, r) => s + Number(r.TotalFee || 0), 0);
-    const checkedIn = allRecords.filter(r => r.CheckedIn === "Yes").length;
-    const boys = allRecords.filter(r => r.Gender === "Male").length;
-    const girls = allRecords.filter(r => r.Gender === "Female").length;
-
-    document.getElementById("kpiGrid").innerHTML = `
-      <div class="stat"><h3>${total}</h3><p>Total Swimmers</p></div>
-      <div class="stat"><h3>₹${revenue.toLocaleString("en-IN")}</h3><p>Total Fees Collected</p></div>
-      <div class="stat"><h3>${checkedIn} / ${total}</h3><p>Checked In</p></div>
-      <div class="stat"><h3>${boys} M / ${girls} F</h3><p>Gender Split</p></div>
-    `;
+  function parseTimeToSec(str) {
+    const s = String(str || "").trim();
+    if (!s) return 0;
+    if (s.includes(":")) {
+      const parts = s.split(":").map(Number);
+      if (parts.length === 2 && !parts.some(isNaN)) return parts[0] * 60 + parts[1];
+    }
+    const n = Number(s);
+    return isNaN(n) ? 0 : n;
   }
 
-  function renderRoster() {
-    const q = document.getElementById("searchBox").value.toLowerCase();
-    const age = document.getElementById("filterAge").value;
-    const ev = document.getElementById("filterEvent").value;
+  function renderBatches() {
+    const fAge = document.getElementById("fAge").value;
+    const fGender = document.getElementById("fGender").value;
+    const fStroke = document.getElementById("fStroke").value;
+    const fBatch = document.getElementById("fBatch").value;
 
-    const filtered = allRecords.filter(r => {
-      const textMatch = `${r.RegCode} ${r.FullName} ${r.School} ${r.Coach}`.toLowerCase().includes(q);
-      const ageMatch = !age || r.AgeGroup === age || String(r.EnteredAgeGroups || "").includes(age);
-      const evMatch = !ev || String(r.Events).includes(ev);
-      return textMatch && ageMatch && evMatch;
+    const filtered = (STATE.entries || []).filter(e =>
+      (!fAge || e.AgeShort === fAge) &&
+      (!fGender || e.GenderCode === fGender) &&
+      (!fStroke || e.StrokeCode === fStroke) &&
+      (!fBatch || e.BatchCode === fBatch)
+    );
+
+    const grouped = {};
+    filtered.forEach(e => {
+      const code = `${e.EventKey}-${e.BatchCode || "B1"}`;
+      if (!grouped[code]) grouped[code] = [];
+      grouped[code].push(e);
     });
 
-    document.getElementById("rosterBody").innerHTML = filtered.map(r => `
-      <tr>
-        <td><strong>${r.RegCode}</strong></td>
+    const codes = Object.keys(grouped).sort();
+    if (!codes.length) {
+      document.getElementById("batchList").innerHTML = "<p style='color:var(--muted);'>No matching batches.</p>";
+      return;
+    }
+
+    document.getElementById("batchList").innerHTML = codes.map(code => {
+      const rows = grouped[code].sort((a, b) => Number(a.Lane || 99) - Number(b.Lane || 99));
+      return `<div class="card" style="padding:12px;">
+        <div class="top">
+          <strong>Callout: ${code}</strong>
+          <button class="btn-ok no-print" onclick="saveBatch('${code}')">Save Batch Times</button>
+        </div>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Lane</th><th>Bib</th><th>Swimmer</th><th>School</th><th>Time (MM:SS.ms)</th><th>Status</th><th>Rank</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr data-entry-id="${r.EntryID}">
+              <td><input class="inp-lane" value="${r.Lane || ""}" style="width:62px;"></td>
+              <td><strong>#${r.BibNo}</strong></td>
+              <td>${r.FullName}</td>
+              <td>${r.School}</td>
+              <td><input class="inp-time" value="${r.FinishTime || ""}" placeholder="02:15.40" style="width:105px;"></td>
+              <td><select class="inp-status" style="width:82px;">
+                <option ${r.Status==="OK"?"selected":""}>OK</option>
+                <option ${r.Status==="DNS"?"selected":""}>DNS</option>
+                <option ${r.Status==="DQ"?"selected":""}>DQ</option>
+              </select></td>
+              <td>${r.OverallRank ? "<strong>#" + r.OverallRank + "</strong>" : "-"}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    }).join("");
+  }
+
+  async function saveBatch(code) {
+    const cards = Array.from(document.querySelectorAll("#batchList .card"));
+    const card = cards.find(c => c.textContent.includes("Callout: " + code));
+    if (!card) return;
+    const updates = Array.from(card.querySelectorAll("tbody tr")).map(tr => {
+      const finishTime = tr.querySelector(".inp-time").value.trim();
+      return {
+        entryId: tr.dataset.entryId,
+        lane: tr.querySelector(".inp-lane").value.trim(),
+        finishTime: finishTime,
+        finishSeconds: parseTimeToSec(finishTime),
+        status: tr.querySelector(".inp-status").value
+      };
+    });
+    const operator = document.getElementById("opName").value.trim() || "Timer";
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "save_batch_times", operator, updates })
+    });
+    const data = await res.json();
+    if (!data.success) return alert(data.error || "Save failed");
+    alert("Saved " + code + " & recomputed overall ranks.");
+    loadData();
+  }
+
+  function renderMerges() {
+    const pending = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
+    if (!pending.length) {
+      document.getElementById("mergeList").innerHTML = "<p style='color:var(--muted);'>No pending merge popups.</p>";
+      return;
+    }
+    document.getElementById("mergeList").innerHTML = pending.map(m => `
+      <div class="card" style="border-left:4px solid var(--warn);">
+        <div><strong>${m.MergeID}</strong> — ${m.FullName} (DOB: ${m.DOB}) · Bib #${m.TargetBib}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin:4px 0;">${m.Reason}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn-ok" onclick="resolveMerge('${m.MergeID}','${m.TargetBib}','${m.IncomingBib}','MERGE')">Merge Under Bib #${m.TargetBib}</button>
+          <button class="btn-warn" onclick="resolveMerge('${m.MergeID}','${m.TargetBib}','${m.IncomingBib}','KEEP_SEPARATE')">Keep Separate</button>
+        </div>
+      </div>`).join("");
+  }
+
+  async function resolveMerge(mergeId, targetBib, incomingBib, decision) {
+    const operator = document.getElementById("opName").value.trim() || "Admin";
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "resolve_merge", mergeId, targetBib, incomingBib, decision, operator })
+    });
+    const data = await res.json();
+    if (!data.success) return alert(data.error || "Failed");
+    loadData();
+  }
+
+  function populateSchools() {
+    const schools = Array.from(new Set((STATE.swimmers || []).map(s => s.School).filter(Boolean))).sort();
+    const sel = document.getElementById("fCoachSchool");
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Select School / Academy</option>' + schools.map(s => `<option ${s===cur?"selected":""}>${s}</option>`).join("");
+  }
+
+  function renderCoachSheet() {
+    const school = document.getElementById("fCoachSchool").value;
+    const rows = (STATE.entries || []).filter(e => !school || e.School === school);
+    if (!rows.length) {
+      document.getElementById("coachSheet").innerHTML = "<p style='color:var(--muted);'>Select a school/academy to view swimmer bibs, batches, and live results.</p>";
+      return;
+    }
+    document.getElementById("coachSheet").innerHTML = `<table>
+      <thead><tr><th>Bib</th><th>Swimmer</th><th>Batch Code</th><th>Lane</th><th>Time</th><th>Status</th><th>Rank</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td><strong>#${r.BibNo}</strong></td>
         <td>${r.FullName}</td>
-        <td>${r.AgeGroup}<br><small>${r.EnteredAgeGroups || r.AgeGroup}</small></td>
-        <td>${r.Gender}</td>
-        <td>${r.School}<br><small>${r.Coach}</small></td>
-        <td><a href="tel:${r.ParentPhone}">${r.ParentPhone}</a></td>
-        <td>${r.Events}</td>
-        <td>${r.AadhaarURL ? `<a href="${r.AadhaarURL}" target="_blank">View File</a>` : "Physical"}</td>
-        <td><select id="chk_${r.rowIndex}"><option value="No" ${r.CheckedIn==="No"?"selected":""}>No</option><option value="Yes" ${r.CheckedIn==="Yes"?"selected":""}>Yes</option></select></td>
-        <td><input class="time-in" id="f_${r.rowIndex}" value="${r.Time_Freestyle||""}"></td>
-        <td><input class="time-in" id="b_${r.rowIndex}" value="${r.Time_Backstroke||""}"></td>
-        <td><input class="time-in" id="br_${r.rowIndex}" value="${r.Time_Breaststroke||""}"></td>
-        <td><input class="time-in" id="fl_${r.rowIndex}" value="${r.Time_Butterfly||""}"></td>
-        <td><button onclick="saveRow(${r.rowIndex})">Save</button></td>
-      </tr>
-    `).join("");
-  }
-
-  async function saveRow(rowIndex) {
-    const payload = {
-      action: "updateRecord",
-      pin: adminPin,
-      rowIndex,
-      checkedIn: document.getElementById(`chk_${rowIndex}`).value,
-      Time_Freestyle: document.getElementById(`f_${rowIndex}`).value.trim(),
-      Time_Backstroke: document.getElementById(`b_${rowIndex}`).value.trim(),
-      Time_Breaststroke: document.getElementById(`br_${rowIndex}`).value.trim(),
-      Time_Butterfly: document.getElementById(`fl_${rowIndex}`).value.trim()
-    };
-    const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
-    const data = await res.json();
-    if (data.success) {
-      alert("Saved!");
-      loadDashboard();
-    } else alert(data.error);
-  }
-
-  function renderRankings() {
-    const col = document.getElementById("rankEvent").value;
-    const age = document.getElementById("rankAge").value;
-    const gender = document.getElementById("rankGender").value;
-
-    const ranked = allRecords
-      .filter(r => (r.AgeGroup === age || String(r.EnteredAgeGroups || "").includes(age)) && r.Gender === gender && r[col] !== "" && !isNaN(parseFloat(r[col])))
-      .sort((a, b) => parseFloat(a[col]) - parseFloat(b[col]));
-
-    document.getElementById("rankBody").innerHTML = ranked.length
-      ? ranked.map((r, i) => `
-          <tr class="${i < 3 ? 'rank-1' : ''}">
-            <td>#${i + 1}</td>
-            <td>${r.RegCode}</td>
-            <td>${r.FullName}</td>
-            <td>${r.School}</td>
-            <td><strong>${r[col]} s</strong></td>
-          </tr>`).join("")
-      : `<tr><td colspan="5" style="text-align:center; color:#64748b;">No recorded times yet for this category.</td></tr>`;
-  }
-
-  function showTab(tab) {
-    document.getElementById("rosterTab").classList.toggle("hidden", tab !== "roster");
-    document.getElementById("rankingsTab").classList.toggle("hidden", tab !== "rankings");
+        <td>${r.EventKey}-${r.BatchCode || "B1"}</td>
+        <td>${r.Lane || "-"}</td>
+        <td>${r.FinishTime || "-"}</td>
+        <td>${r.Status || "OK"}</td>
+        <td>${r.OverallRank ? "#" + r.OverallRank : "-"}</td>
+      </tr>`).join("")}</tbody>
+    </table>`;
   }
 </script>
 </body>
