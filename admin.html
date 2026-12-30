@@ -250,4 +250,257 @@
         body: JSON.stringify({ action: "admin_bootstrap" })
       });
       const data = await res.json();
-      
+      if (!data.success) return alert(data.error || "Failed to load data");
+      STATE = data;
+      const pendingMerges = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
+      const noShows = (STATE.entries || []).filter(e => normalizeStatus(e) === "DNS");
+      document.getElementById("mergeBadge").textContent = pendingMerges.length;
+      document.getElementById("noshowBadge").textContent = noShows.length;
+      populateSchools();
+      renderBatches();
+      renderNoShow();
+      renderMerges();
+      renderCoachSheet();
+      showToast("Data refreshed");
+    } catch (err) {
+      alert("Refresh failed: " + err.message);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Refresh"; }
+    }
+  }
+
+  function formatDisplayTime(val) {
+    const s = String(val || "").trim();
+    if (!s) return "";
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const totalSec = d.getUTCHours() * 3600 + d.getUTCMinutes() * 60 + d.getUTCSeconds() + d.getUTCMilliseconds() / 1000;
+        const mins = Math.floor(totalSec / 60);
+        const secs = (totalSec % 60).toFixed(2).padStart(5, "0");
+        return `${String(mins).padStart(2, "0")}:${secs}`;
+      }
+    }
+    return s.replace(/^'/, "");
+  }
+
+  function parseTimeToSec(str) {
+    const s = String(str || "").trim();
+    if (!s) return 0;
+    if (s.includes(":")) {
+      const parts = s.split(":").map(Number);
+      if (parts.length === 2 && !parts.some(isNaN)) return parts[0] * 60 + parts[1];
+    }
+    const n = Number(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function onTimeInput(inputEl) {
+    const tr = inputEl.closest("tr");
+    if (!tr) return;
+    const sel = tr.querySelector(".inp-status");
+    const hasTime = Boolean(inputEl.value.trim());
+    if (hasTime && (sel.value === "NOT_STARTED" || sel.value === "DNS")) {
+      sel.value = "OK";
+    } else if (!hasTime && sel.value === "OK") {
+      sel.value = "NOT_STARTED";
+    }
+  }
+
+  function renderBatches() {
+    const q = (document.getElementById("fSearch").value || "").trim().toLowerCase();
+    const fAge = document.getElementById("fAge").value;
+    const fGender = document.getElementById("fGender").value;
+    const fStroke = document.getElementById("fStroke").value;
+    const fBatch = document.getElementById("fBatch").value;
+
+    const filtered = (STATE.entries || []).filter(e => {
+      const matchSearch = !q ||
+        String(e.FullName || "").toLowerCase().includes(q) ||
+        String(e.School || "").toLowerCase().includes(q) ||
+        String(e.BibNo || "").toLowerCase().includes(q);
+      return matchSearch &&
+        (!fAge || e.AgeShort === fAge) &&
+        (!fGender || e.GenderCode === fGender) &&
+        (!fStroke || e.StrokeCode === fStroke) &&
+        (!fBatch || e.BatchCode === fBatch);
+    });
+
+    const grouped = {};
+    filtered.forEach(e => {
+      const code = `${e.EventKey}-${e.BatchCode || "B1"}`;
+      if (!grouped[code]) grouped[code] = [];
+      grouped[code].push(e);
+    });
+
+    const codes = Object.keys(grouped).sort();
+    if (!codes.length) {
+      document.getElementById("batchList").innerHTML = "<p style='color:var(--muted);'>No matching batches. Tap <strong>Reset Filters</strong> to show all.</p>";
+      return;
+    }
+
+    document.getElementById("batchList").innerHTML = codes.map(code => {
+      const rows = grouped[code].sort((a, b) => Number(a.Lane || 99) - Number(b.Lane || 99));
+      return `<div class="card" style="padding:12px;" data-batch-code="${code}">
+        <div class="top">
+          <strong>Callout: ${code}</strong>
+          <button class="btn-ok no-print" onclick="saveBatch('${code}', this)">Save Batch Times</button>
+        </div>
+        <table style="margin-top:8px;">
+          <thead><tr><th>Lane</th><th>Bib</th><th>Swimmer</th><th>School</th><th>Time (MM:SS.ms)</th><th>Status</th><th>Rank</th></tr></thead>
+          <tbody>
+            ${rows.map(r => {
+              const st = normalizeStatus(r);
+              return `<tr data-entry-id="${r.EntryID}">
+                <td><input class="inp-lane" value="${r.Lane || ""}" style="width:58px;"></td>
+                <td><strong>#${r.BibNo}</strong></td>
+                <td>${r.FullName}</td>
+                <td>${r.School}</td>
+                <td><input class="inp-time" value="${formatDisplayTime(r.FinishTime)}" placeholder="00:26.30" oninput="onTimeInput(this)" style="width:105px;"></td>
+                <td><select class="inp-status" style="width:155px;">
+                  <option value="NOT_STARTED" ${st==="NOT_STARTED"?"selected":""}>Not Started</option>
+                  <option value="OK" ${st==="OK"?"selected":""}>Participated (OK)</option>
+                  <option value="DNS" ${st==="DNS"?"selected":""}>No Show (DNS)</option>
+                  <option value="DQ" ${st==="DQ"?"selected":""}>DQ</option>
+                </select></td>
+                <td>${r.OverallRank ? "<strong>#" + r.OverallRank + "</strong>" : "-"}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    }).join("");
+  }
+
+  async function saveBatch(code, btnEl) {
+    const card = document.querySelector(`[data-batch-code="${code}"]`);
+    if (!card) return;
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Saving…"; }
+    try {
+      const updates = Array.from(card.querySelectorAll("tbody tr")).map(tr => {
+        const finishTime = tr.querySelector(".inp-time").value.trim();
+        let statusVal = tr.querySelector(".inp-status").value;
+        if (finishTime && (statusVal === "NOT_STARTED" || statusVal === "DNS")) statusVal = "OK";
+        return {
+          entryId: tr.dataset.entryId,
+          lane: tr.querySelector(".inp-lane").value.trim(),
+          finishTime: finishTime ? ("'" + finishTime) : "",
+          finishSeconds: finishTime ? parseTimeToSec(finishTime) : "",
+          status: statusVal
+        };
+      });
+      const operator = getActiveOperator("Timer");
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "save_batch_times", operator, updates })
+      });
+      const data = await res.json();
+      if (!data.success) return alert(data.error || "Save failed");
+      showToast(`Saved ${code} (${operator})`);
+      await loadData();
+    } catch (err) {
+      alert("Save failed: " + err.message);
+    } finally {
+      if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Save Batch Times"; }
+    }
+  }
+
+  function renderNoShow() {
+    const rows = (STATE.entries || []).filter(e => normalizeStatus(e) === "DNS");
+    if (!rows.length) {
+      document.getElementById("noshowList").innerHTML = "<p style='color:var(--muted);'>No swimmers marked as No Show (DNS).</p>";
+      return;
+    }
+    document.getElementById("noshowList").innerHTML = `<table>
+      <thead><tr><th>Bib</th><th>Swimmer</th><th>School</th><th>Batch</th><th>Lane</th><th>Actions</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td><strong>#${r.BibNo}</strong></td>
+        <td>${r.FullName}</td>
+        <td>${r.School}</td>
+        <td>${r.EventKey}-${r.BatchCode || "B1"}</td>
+        <td>${r.Lane || "-"}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-light" onclick="setEntryStatus('${r.EntryID}','NOT_STARTED',this)">Reset to Not Started</button>
+          <button class="btn-ok" onclick="setEntryStatus('${r.EntryID}','OK',this)">Mark Participated</button>
+        </td>
+      </tr>`).join("")}</tbody>
+    </table>`;
+  }
+
+  async function setEntryStatus(entryId, status, btnEl) {
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Updating…"; }
+    const operator = getActiveOperator("Desk");
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "save_batch_times",
+        operator,
+        updates: [{ entryId, status, finishSeconds: status === "NOT_STARTED" ? "" : undefined }]
+      })
+    });
+    const data = await res.json();
+    if (!data.success) return alert(data.error || "Failed");
+    showToast(status === "OK" ? "Marked as Participated" : "Reset to Not Started");
+    await loadData();
+  }
+
+  function renderMerges() {
+    const pending = (STATE.merges || []).filter(m => String(m.Resolution || "").indexOf("Pending") === 0);
+    if (!pending.length) {
+      document.getElementById("mergeList").innerHTML = "<p style='color:var(--muted);'>No pending merge popups.</p>";
+      return;
+    }
+    document.getElementById("mergeList").innerHTML = pending.map(m => `
+      <div class="card" style="border-left:4px solid var(--warn);">
+        <div><strong>${m.MergeID}</strong> — ${m.FullName} (DOB: ${m.DOB}) · Bib #${m.TargetBib}</div>
+        <div style="font-size:12.5px;color:var(--muted);margin:4px 0;">${m.Reason}</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button class="btn-ok" onclick="resolveMerge('${m.MergeID}','${m.TargetBib}','${m.IncomingBib}','MERGE', this)">Merge Under Bib #${m.TargetBib}</button>
+          <button class="btn-warn" onclick="resolveMerge('${m.MergeID}','${m.TargetBib}','${m.IncomingBib}','KEEP_SEPARATE', this)">Keep Separate</button>
+        </div>
+      </div>`).join("");
+  }
+
+  async function resolveMerge(mergeId, targetBib, incomingBib, decision, btnEl) {
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Updating…"; }
+    const operator = getActiveOperator("Admin");
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "resolve_merge", mergeId, targetBib, incomingBib, decision, operator })
+    });
+    const data = await res.json();
+    if (!data.success) return alert(data.error || "Failed");
+    showToast(decision === "MERGE" ? `Merged under Bib #${targetBib}` : "Kept separate");
+    loadData();
+  }
+
+  function populateSchools() {
+    const schools = Array.from(new Set((STATE.swimmers || []).map(s => s.School).filter(Boolean))).sort();
+    const sel = document.getElementById("fCoachSchool");
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">Select School / Academy</option>' + schools.map(s => `<option ${s===cur?"selected":""}>${s}</option>`).join("");
+  }
+
+  function renderCoachSheet() {
+    const school = document.getElementById("fCoachSchool").value;
+    const rows = (STATE.entries || []).filter(e => !school || e.School === school);
+    if (!rows.length) {
+      document.getElementById("coachSheet").innerHTML = "<p style='color:var(--muted);'>Select a school/academy to view swimmer bibs, batches, and live results.</p>";
+      return;
+    }
+    document.getElementById("coachSheet").innerHTML = `<table>
+      <thead><tr><th>Bib</th><th>Swimmer</th><th>Batch Code</th><th>Lane</th><th>Time</th><th>Status</th><th>Rank</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td><strong>#${r.BibNo}</strong></td>
+        <td>${r.FullName}</td>
+        <td>${r.EventKey}-${r.BatchCode || "B1"}</td>
+        <td>${r.Lane || "-"}</td>
+        <td>${formatDisplayTime(r.FinishTime) || "-"}</td>
+        <td>${statusLabel(normalizeStatus(r))}</td>
+        <td>${r.OverallRank ? "#" + r.OverallRank : "-"}</td>
+      </tr>`).join("")}</tbody>
+    </table>`;
+  }
+</script>
+</body>
+</html>
