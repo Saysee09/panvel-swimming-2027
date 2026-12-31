@@ -19,20 +19,20 @@
     .hero h1 { margin:6px 0; font-size:22px; line-height:1.25; }
     .hero-meta { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:10px; font-size:13px; }
     .pill { background:rgba(255,255,255,0.16); padding:5px 12px; border-radius:999px; font-weight:600; }
-    .age-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin:12px 0; }
+    .age-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin:12px 0; }
     .age-card { border:1px solid #cbd5e1; border-radius:12px; padding:12px; background:#f8fafc; border-top:4px solid var(--primary); }
     .age-card.u8 { border-top-color:#16a34a; }
     .age-card.u10 { border-top-color:#ea580c; }
     .age-card.u12 { border-top-color:#9333ea; }
     .age-card.u14 { border-top-color:#2563eb; }
-    .age-title { font-weight:800; font-size:15px; color:var(--dark); }
+    .age-title { font-weight:800; font-size:15px; }
     .age-year { display:inline-block; margin:4px 0 8px; padding:3px 9px; border-radius:999px; background:#e0f2fe; color:#0369a1; font-size:12.5px; font-weight:700; }
     .age-evs { margin:0; padding-left:18px; font-size:13px; color:var(--muted); line-height:1.55; }
     .important-box { background:#fef2f2; border:1.5px solid #fca5a5; border-left:5px solid var(--red); color:#7f1d1d; border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.65; margin-top:12px; }
     .important-box strong { color:#b91c1c; }
     .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:16px; }
     button { padding:12px 16px; border:none; border-radius:10px; font-weight:700; cursor:pointer; font-size:14.5px; transition:transform 0.12s ease, filter 0.15s ease; }
-    button:active { transform:scale(0.97); }
+    button:active:not(:disabled) { transform:scale(0.97); }
     button:disabled { opacity:0.65; cursor:not-allowed; }
     .btn-primary { background:var(--primary); color:#fff; }
     .btn-ok { background:var(--ok); color:#fff; }
@@ -55,13 +55,19 @@
     .glow-blue { animation:popGlowBlue 2.4s ease-in-out infinite 1.2s; }
     .next-glow { animation:fieldGlow 2s ease-in-out infinite !important; background:#f0f9ff !important; }
 
-    .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px; }
+    .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:14px; }
     label { display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:4px; }
     .req { color:var(--red); font-weight:800; }
-    input, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:14px; background:#fff; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    input, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
     input:focus, select:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.18); }
-    select:disabled { background:#f1f5f9; color:#64748b; cursor:not-allowed; }
-    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:8px 0 12px; padding:4px; border-radius:10px; }
+
+    /* Age Group Selector Pills above Events */
+    .ag-pills { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 8px; }
+    .ag-pill { padding:9px 14px; border:1.5px solid var(--border); border-radius:10px; background:#f8fafc; color:var(--dark); font-size:13px; font-weight:700; cursor:pointer; }
+    .ag-pill.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 4px 12px rgba(3,105,161,0.28); }
+    .ag-pill.locked, .ag-pill:disabled { background:#e2e8f0; color:#94a3b8; border-color:#cbd5e1; cursor:not-allowed; text-decoration:line-through; opacity:0.65; }
+
+    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:8px 0 14px; padding:4px; border-radius:10px; }
     .ev-chip { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13.5px; font-weight:600; cursor:pointer; }
     .ev-chip input { width:auto; margin:0; }
     .receipt-box { border:2px solid var(--primary); border-radius:12px; padding:18px; background:#fff; margin-top:12px; }
@@ -75,7 +81,6 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- LANGUAGE SWITCHER -->
   <div class="lang-bar no-print">
     <strong style="font-size:13px;color:var(--muted);">Panvel Swimming 2027</strong>
     <div class="lang-pills">
@@ -115,23 +120,12 @@
   <div id="view-register" class="card hidden">
     <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <button class="btn-light" onclick="showView('home')" id="t-back-1">← Back to Details</button>
-      <span style="font-size:13px;font-weight:700;color:var(--primary);" id="t-fee-badge">₹100 per event</span>
+      <span style="font-size:13px;font-weight:700;color:var(--primary);">₹100 per event</span>
     </div>
     <h2 style="margin:0 0 12px;" id="t-form-hdr">Swimmer Registration Form</h2>
     <div class="form-grid">
       <div><label>Swimmer Full Name <span class="req">*</span></label><input id="fName" oninput="highlightNextField()" required></div>
       <div><label>Date of Birth <span class="req">*</span></label><input id="fDob" type="date" onchange="autoSelectAgeGroup();highlightNextField()" required></div>
-      <div>
-        <label>Age Group (Locked by Birth Year)</label>
-        <select id="fAgeGroup" onchange="renderFormEvents();highlightNextField()" disabled>
-          <option value="Under-6">Under 6 (Born 2021 &amp; Below)</option>
-          <option value="Under-8">Under 8 (Born 2019 &amp; 2020)</option>
-          <option value="Under-10">Under 10 (Born 2017 &amp; 2018)</option>
-          <option value="Under-12">Under 12 (Born 2015 &amp; 2016)</option>
-          <option value="Under-14">Under 14 (Born 2013 &amp; 2014)</option>
-        </select>
-        <div id="ageLockMsg" style="font-size:12px;margin-top:4px;font-weight:700;color:#dc2626;"></div>
-      </div>
       <div><label>Gender <span class="req">*</span></label>
         <select id="fGender" onchange="highlightNextField()"><option value="Male">Male / Boy</option><option value="Female">Female / Girl</option></select>
       </div>
@@ -140,6 +134,11 @@
       <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="fPhone" inputmode="numeric" maxlength="10" oninput="highlightNextField()" required></div>
       <div><label>Aadhaar Card Photo / PDF (Optional)</label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()"></div>
     </div>
+
+    <!-- AGE GROUP PILLS RIGHT ABOVE EVENTS -->
+    <label>Age Group <span class="req">*</span> <span style="font-weight:500;color:var(--muted);">(Auto-locked by Birth Year; lower groups greyed out)</span></label>
+    <div id="agePillsBox" class="ag-pills"></div>
+    <div id="ageLockMsg" style="font-size:12.5px;font-weight:700;margin-bottom:12px;color:var(--muted);">Enter Date of Birth above to unlock eligible age group(s).</div>
 
     <label>Select Event(s) <span class="req">*</span></label>
     <div id="formEventsBox" class="ev-grid"></div>
@@ -167,7 +166,16 @@
 
 <script>
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGqucxG_8HyVwVR_saEvN-StBq354GogQkWthHU5r7IV64vEOWXPHCdP8Gml9-mnJUpg/exec";
-  let LANG = "en";
+  const AGE_GROUPS = [
+    { key:"Under-6", short:"U6", label:"U6 (2021 & Below)" },
+    { key:"Under-8", short:"U8", label:"U8 (2019–2020)" },
+    { key:"Under-10", short:"U10", label:"U10 (2017–2018)" },
+    { key:"Under-12", short:"U12", label:"U12 (2015–2016)" },
+    { key:"Under-14", short:"U14", label:"U14 (2013–2014)" }
+  ];
+
+  let MIN_AGE_IDX = -1;
+  let SELECTED_AGE_IDX = -1;
 
   const I18N = {
     en: {
@@ -237,7 +245,6 @@
   };
 
   function setLang(l, btn) {
-    LANG = l;
     document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
     const t = I18N[l];
@@ -259,9 +266,7 @@
   }
 
   function showView(v) {
-    ["home", "register", "lookup"].forEach(k => {
-      document.getElementById("view-" + k).classList.toggle("hidden", k !== v);
-    });
+    ["home", "register", "lookup"].forEach(k => document.getElementById("view-" + k).classList.toggle("hidden", k !== v));
     if (v === "register") highlightNextField();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -282,8 +287,8 @@
         return;
       }
     }
-    const checked = document.querySelectorAll(".ev-cb:checked").length;
-    if (!checked) {
+    if (SELECTED_AGE_IDX < 0) return;
+    if (!document.querySelectorAll(".ev-cb:checked").length) {
       evBox.classList.add("next-glow");
       return;
     }
@@ -299,62 +304,74 @@
       </div>`).join("");
   }
 
+  function renderAgePills() {
+    document.getElementById("agePillsBox").innerHTML = AGE_GROUPS.map((g, idx) => {
+      const locked = MIN_AGE_IDX === -1 || idx < MIN_AGE_IDX;
+      const active = !locked && idx === SELECTED_AGE_IDX;
+      return `<button type="button" class="ag-pill ${active ? "active" : ""} ${locked ? "locked" : ""}" ${locked ? "disabled" : ""} onclick="selectAgeGroup(${idx})">${locked ? "🔒 " : ""}${g.label}</button>`;
+    }).join("");
+  }
+
+  function selectAgeGroup(idx) {
+    if (MIN_AGE_IDX === -1 || idx < MIN_AGE_IDX) return;
+    SELECTED_AGE_IDX = idx;
+    renderAgePills();
+    renderFormEvents();
+    highlightNextField();
+  }
+
   function autoSelectAgeGroup() {
     const dob = document.getElementById("fDob").value;
-    const sel = document.getElementById("fAgeGroup");
     const msg = document.getElementById("ageLockMsg");
     const payBtn = document.getElementById("payBtn");
 
     if (!dob) {
-      sel.disabled = true;
-      msg.textContent = "";
-      document.getElementById("formEventsBox").innerHTML = "<div style='font-size:13px;color:var(--muted);'>Enter Date of Birth first to unlock eligible events.</div>";
-      updatePayBtn();
+      MIN_AGE_IDX = -1;
+      SELECTED_AGE_IDX = -1;
+      msg.style.color = "var(--muted)";
+      msg.textContent = "Enter Date of Birth above to unlock eligible age group(s).";
+      payBtn.disabled = true;
+      renderAgePills();
+      renderFormEvents();
       return;
     }
 
     const yr = parseInt(dob.slice(0, 4), 10);
-    let minIdx = -1;
-    if (yr >= 2021) minIdx = 0;       // Under-6 (can play U6–U14)
-    else if (yr >= 2019) minIdx = 1;  // Under-8 (can play U8–U14)
-    else if (yr >= 2017) minIdx = 2;  // Under-10 (can play U10–U14)
-    else if (yr >= 2015) minIdx = 3;  // Under-12 (can play U12–U14)
-    else if (yr >= 2013) minIdx = 4;  // Under-14 (only U14)
+    if (yr >= 2021) MIN_AGE_IDX = 0;
+    else if (yr >= 2019) MIN_AGE_IDX = 1;
+    else if (yr >= 2017) MIN_AGE_IDX = 2;
+    else if (yr >= 2015) MIN_AGE_IDX = 3;
+    else if (yr >= 2013) MIN_AGE_IDX = 4;
+    else MIN_AGE_IDX = -1;
 
-    if (minIdx === -1) {
-      sel.disabled = true;
-      Array.from(sel.options).forEach(opt => opt.disabled = true);
+    if (MIN_AGE_IDX === -1) {
+      SELECTED_AGE_IDX = -1;
       msg.style.color = "#dc2626";
       msg.textContent = "Not Eligible: Only swimmers born in 2013 or later (Under-14 & below) can register.";
-      document.getElementById("formEventsBox").innerHTML = "";
       payBtn.disabled = true;
-      updatePayBtn();
+      renderAgePills();
+      renderFormEvents();
       return;
     }
 
-    sel.disabled = false;
+    SELECTED_AGE_IDX = MIN_AGE_IDX;
     payBtn.disabled = false;
-    Array.from(sel.options).forEach((opt, idx) => {
-      opt.disabled = idx < minIdx;
-    });
-    sel.selectedIndex = minIdx;
-
     msg.style.color = "#0369a1";
-    msg.textContent = minIdx === 4
-      ? "Locked to Under-14 (Born 2013–2014)."
-      : `Minimum group: ${sel.options[minIdx].value}. Lower groups are locked (you may play up).`;
+    msg.textContent = MIN_AGE_IDX === 4
+      ? "Eligible for Under-14 only. Lower groups are locked."
+      : `Eligible from ${AGE_GROUPS[MIN_AGE_IDX].key} upwards. Lower groups are locked (you may play up).`;
 
+    renderAgePills();
     renderFormEvents();
   }
 
   function renderFormEvents() {
-    const sel = document.getElementById("fAgeGroup");
-    if (sel.disabled) {
-      document.getElementById("formEventsBox").innerHTML = "<div style='font-size:13px;color:var(--muted);'>Enter Date of Birth first to unlock eligible events.</div>";
+    if (SELECTED_AGE_IDX < 0) {
+      document.getElementById("formEventsBox").innerHTML = "<div style='font-size:13px;color:var(--muted);'>Enter a valid Date of Birth to view eligible events.</div>";
       updatePayBtn();
       return;
     }
-    const grp = sel.value;
+    const grp = AGE_GROUPS[SELECTED_AGE_IDX].key;
     const evs = GROUP_EVENTS[grp] || [];
     document.getElementById("formEventsBox").innerHTML = evs.map(ev => `
       <label class="ev-chip">
@@ -381,8 +398,6 @@
   async function startPayment() {
     const fullName = document.getElementById("fName").value.trim();
     const dob = document.getElementById("fDob").value.trim();
-    const sel = document.getElementById("fAgeGroup");
-    const ageGroup = sel.value;
     const gender = document.getElementById("fGender").value;
     const school = document.getElementById("fSchool").value.trim();
     const coach = document.getElementById("fCoach").value.trim();
@@ -390,23 +405,15 @@
     const events = Array.from(document.querySelectorAll(".ev-cb:checked")).map(c => c.value);
     const fileInput = document.getElementById("fAadhaar");
 
-    if (sel.disabled) return alert("Please enter a valid Date of Birth (born 2013 or later).");
-    if (!fullName || !dob || !school || parentPhone.length < 10) {
-      highlightNextField();
-      return alert("Please fill all required (*) fields.");
-    }
-    if (!events.length) {
-      highlightNextField();
-      return alert("Please select at least one event.");
-    }
-    if (typeof Razorpay === "undefined") {
-      return alert("Payment gateway did not load. Please disable ad-blocker / Brave Shields or refresh the page.");
-    }
+    if (SELECTED_AGE_IDX < 0) return alert("Please enter a valid Date of Birth (born 2013 or later).");
+    const ageGroup = AGE_GROUPS[SELECTED_AGE_IDX].key;
+    if (!fullName || !dob || !school || parentPhone.length < 10) { highlightNextField(); return alert("Please fill all required (*) fields."); }
+    if (!events.length) { highlightNextField(); return alert("Please select at least one event."); }
+    if (typeof Razorpay === "undefined") return alert("Payment gateway did not load. Please disable ad-blocker / Brave Shields or refresh.");
 
     const amount = events.length * 100;
     const btn = document.getElementById("payBtn");
-    btn.disabled = true;
-    btn.textContent = "Opening Payment…";
+    btn.disabled = true; btn.textContent = "Opening Payment…";
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
@@ -422,11 +429,8 @@
         signal: controller.signal
       });
       clearTimeout(timeoutId);
+      if (!orderRes.ok) throw new Error(`Payment server error (${orderRes.status})`);
 
-      if (!orderRes.ok) {
-        const errTxt = await orderRes.text();
-        throw new Error(`Payment server error (${orderRes.status}): ${errTxt.slice(0, 120)}`);
-      }
       const orderData = await orderRes.json();
       const orderId = orderData.orderId || orderData.id;
       const keyId = orderData.keyId || orderData.key;
@@ -440,15 +444,9 @@
         description: events.join(", "),
         order_id: orderId,
         prefill: { name: fullName, contact: parentPhone },
-        modal: {
-          ondismiss: function () {
-            btn.disabled = false;
-            updatePayBtn();
-          }
-        },
+        modal: { ondismiss: () => { btn.disabled = false; updatePayBtn(); } },
         handler: async function (resp) {
-          btn.disabled = true;
-          btn.textContent = "Saving Registration…";
+          btn.disabled = true; btn.textContent = "Saving Registration…";
           try {
             const vRes = await fetch("/api/verify-payment", {
               method: "POST",
@@ -456,7 +454,7 @@
               body: JSON.stringify(resp)
             });
             const vData = await vRes.json();
-            if (!vData.verified && !vData.success) return alert("Payment verification failed. Please contact Helpline: 8793736880.");
+            if (!vData.verified && !vData.success) return alert("Payment verification failed. Contact Helpline: 8793736880.");
 
             const regRes = await fetch(APPS_SCRIPT_URL, {
               method: "POST",
@@ -478,17 +476,15 @@
             });
             document.getElementById("regReceiptOut").scrollIntoView({ behavior: "smooth" });
           } finally {
-            btn.disabled = false;
-            updatePayBtn();
+            btn.disabled = false; updatePayBtn();
           }
         }
       });
       rzp.open();
     } catch (err) {
       clearTimeout(timeoutId);
-      alert(err.name === "AbortError" ? "Payment request timed out. Please check your internet and try again." : ("Payment Error: " + err.message));
-      btn.disabled = false;
-      updatePayBtn();
+      alert(err.name === "AbortError" ? "Payment request timed out. Please try again." : ("Payment Error: " + err.message));
+      btn.disabled = false; updatePayBtn();
     }
   }
 
@@ -548,6 +544,7 @@
   }
 
   renderAgeCards();
+  renderAgePills();
   renderFormEvents();
   setLang("en");
 </script>
