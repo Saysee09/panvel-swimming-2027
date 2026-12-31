@@ -33,13 +33,12 @@
     .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:16px; }
     button { padding:12px 16px; border:none; border-radius:10px; font-weight:700; cursor:pointer; font-size:14.5px; transition:transform 0.12s ease, filter 0.15s ease; }
     button:active { transform:scale(0.97); }
-    button:disabled { opacity:0.7; cursor:wait; }
+    button:disabled { opacity:0.65; cursor:not-allowed; }
     .btn-primary { background:var(--primary); color:#fff; }
     .btn-ok { background:var(--ok); color:#fff; }
     .btn-dark { background:var(--dark); color:#fff; }
     .btn-light { background:#e2e8f0; color:var(--dark); }
 
-    /* Slow glow & pop animations */
     @keyframes popGlowGreen {
       0%, 100% { transform:scale(1); box-shadow:0 0 0 0 rgba(22,163,74,0.45); }
       50% { transform:scale(1.025); box-shadow:0 0 18px 4px rgba(22,163,74,0.55); }
@@ -61,6 +60,7 @@
     .req { color:var(--red); font-weight:800; }
     input, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:14px; background:#fff; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
     input:focus, select:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.18); }
+    select:disabled { background:#f1f5f9; color:#64748b; cursor:not-allowed; }
     .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:8px 0 12px; padding:4px; border-radius:10px; }
     .ev-chip { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13.5px; font-weight:600; cursor:pointer; }
     .ev-chip input { width:auto; margin:0; }
@@ -121,14 +121,16 @@
     <div class="form-grid">
       <div><label>Swimmer Full Name <span class="req">*</span></label><input id="fName" oninput="highlightNextField()" required></div>
       <div><label>Date of Birth <span class="req">*</span></label><input id="fDob" type="date" onchange="autoSelectAgeGroup();highlightNextField()" required></div>
-      <div><label>Age Group (Auto from Birth Year)</label>
-        <select id="fAgeGroup" onchange="renderFormEvents();highlightNextField()">
+      <div>
+        <label>Age Group (Locked by Birth Year)</label>
+        <select id="fAgeGroup" onchange="renderFormEvents();highlightNextField()" disabled>
           <option value="Under-6">Under 6 (Born 2021 &amp; Below)</option>
           <option value="Under-8">Under 8 (Born 2019 &amp; 2020)</option>
           <option value="Under-10">Under 10 (Born 2017 &amp; 2018)</option>
           <option value="Under-12">Under 12 (Born 2015 &amp; 2016)</option>
           <option value="Under-14">Under 14 (Born 2013 &amp; 2014)</option>
         </select>
+        <div id="ageLockMsg" style="font-size:12px;margin-top:4px;font-weight:700;color:#dc2626;"></div>
       </div>
       <div><label>Gender <span class="req">*</span></label>
         <select id="fGender" onchange="highlightNextField()"><option value="Male">Male / Boy</option><option value="Female">Female / Girl</option></select>
@@ -264,7 +266,6 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // Highlights the next empty required field so parents always see what to fill next
   function highlightNextField() {
     const ids = ["fName", "fDob", "fSchool", "fPhone"];
     ids.forEach(id => document.getElementById(id).classList.remove("next-glow"));
@@ -286,7 +287,7 @@
       evBox.classList.add("next-glow");
       return;
     }
-    payBtn.classList.add("glow-green");
+    if (!payBtn.disabled) payBtn.classList.add("glow-green");
   }
 
   function renderAgeCards() {
@@ -300,19 +301,60 @@
 
   function autoSelectAgeGroup() {
     const dob = document.getElementById("fDob").value;
-    if (!dob) return;
+    const sel = document.getElementById("fAgeGroup");
+    const msg = document.getElementById("ageLockMsg");
+    const payBtn = document.getElementById("payBtn");
+
+    if (!dob) {
+      sel.disabled = true;
+      msg.textContent = "";
+      document.getElementById("formEventsBox").innerHTML = "<div style='font-size:13px;color:var(--muted);'>Enter Date of Birth first to unlock eligible events.</div>";
+      updatePayBtn();
+      return;
+    }
+
     const yr = parseInt(dob.slice(0, 4), 10);
-    let grp = "Under-14";
-    if (yr >= 2021) grp = "Under-6";
-    else if (yr >= 2019) grp = "Under-8";
-    else if (yr >= 2017) grp = "Under-10";
-    else if (yr >= 2015) grp = "Under-12";
-    document.getElementById("fAgeGroup").value = grp;
+    let minIdx = -1;
+    if (yr >= 2021) minIdx = 0;       // Under-6 (can play U6–U14)
+    else if (yr >= 2019) minIdx = 1;  // Under-8 (can play U8–U14)
+    else if (yr >= 2017) minIdx = 2;  // Under-10 (can play U10–U14)
+    else if (yr >= 2015) minIdx = 3;  // Under-12 (can play U12–U14)
+    else if (yr >= 2013) minIdx = 4;  // Under-14 (only U14)
+
+    if (minIdx === -1) {
+      sel.disabled = true;
+      Array.from(sel.options).forEach(opt => opt.disabled = true);
+      msg.style.color = "#dc2626";
+      msg.textContent = "Not Eligible: Only swimmers born in 2013 or later (Under-14 & below) can register.";
+      document.getElementById("formEventsBox").innerHTML = "";
+      payBtn.disabled = true;
+      updatePayBtn();
+      return;
+    }
+
+    sel.disabled = false;
+    payBtn.disabled = false;
+    Array.from(sel.options).forEach((opt, idx) => {
+      opt.disabled = idx < minIdx;
+    });
+    sel.selectedIndex = minIdx;
+
+    msg.style.color = "#0369a1";
+    msg.textContent = minIdx === 4
+      ? "Locked to Under-14 (Born 2013–2014)."
+      : `Minimum group: ${sel.options[minIdx].value}. Lower groups are locked (you may play up).`;
+
     renderFormEvents();
   }
 
   function renderFormEvents() {
-    const grp = document.getElementById("fAgeGroup").value;
+    const sel = document.getElementById("fAgeGroup");
+    if (sel.disabled) {
+      document.getElementById("formEventsBox").innerHTML = "<div style='font-size:13px;color:var(--muted);'>Enter Date of Birth first to unlock eligible events.</div>";
+      updatePayBtn();
+      return;
+    }
+    const grp = sel.value;
     const evs = GROUP_EVENTS[grp] || [];
     document.getElementById("formEventsBox").innerHTML = evs.map(ev => `
       <label class="ev-chip">
@@ -339,7 +381,8 @@
   async function startPayment() {
     const fullName = document.getElementById("fName").value.trim();
     const dob = document.getElementById("fDob").value.trim();
-    const ageGroup = document.getElementById("fAgeGroup").value;
+    const sel = document.getElementById("fAgeGroup");
+    const ageGroup = sel.value;
     const gender = document.getElementById("fGender").value;
     const school = document.getElementById("fSchool").value.trim();
     const coach = document.getElementById("fCoach").value.trim();
@@ -347,6 +390,7 @@
     const events = Array.from(document.querySelectorAll(".ev-cb:checked")).map(c => c.value);
     const fileInput = document.getElementById("fAadhaar");
 
+    if (sel.disabled) return alert("Please enter a valid Date of Birth (born 2013 or later).");
     if (!fullName || !dob || !school || parentPhone.length < 10) {
       highlightNextField();
       return alert("Please fill all required (*) fields.");
