@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panvel Taluka Swimming Competition 2027</title>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
-    :root { --primary:#0369a1; --dark:#0f172a; --muted:#475569; --bg:#f1f5f9; --border:#cbd5e1; --ok:#16a34a; --red:#dc2626; }
-    * { box-sizing:border-box; font-family:Inter,system-ui,-apple-system,sans-serif; }
+    :root { --primary:#0369a1; --primary-dark:#0c4a6e; --dark:#0f172a; --muted:#475569; --bg:#f1f5f9; --border:#cbd5e1; --ok:#16a34a; --red:#dc2626; }
+    * { box-sizing:border-box; font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--dark); padding:14px; }
     .wrap { max-width:860px; margin:0 auto; }
     .card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:18px; margin-bottom:14px; box-shadow:0 6px 20px rgba(15,23,42,0.06); }
@@ -26,7 +27,8 @@
     .age-card.u12 { border-top-color:#9333ea; }
     .age-card.u14 { border-top-color:#2563eb; }
     .age-title { font-weight:800; font-size:15px; }
-    .age-year { display:inline-block; margin:4px 0 8px; padding:3px 9px; border-radius:999px; background:#e0f2fe; color:#0369a1; font-size:12.5px; font-weight:700; }
+    .age-year { display:inline-block; margin:4px 0 6px; padding:3px 9px; border-radius:999px; background:#e0f2fe; color:#0369a1; font-size:12px; font-weight:700; }
+    .age-rep { font-size:12px; font-weight:700; color:#b45309; margin-bottom:6px; }
     .age-evs { margin:0; padding-left:18px; font-size:13px; color:var(--muted); line-height:1.55; }
     .important-box { background:#fef2f2; border:1.5px solid #fca5a5; border-left:5px solid var(--red); color:#7f1d1d; border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.65; margin-top:12px; }
     .important-box strong { color:#b91c1c; }
@@ -61,7 +63,6 @@
     input, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
     input:focus, select:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.18); }
 
-    /* Age Group Selector Pills above Events */
     .ag-pills { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 8px; }
     .ag-pill { padding:9px 14px; border:1.5px solid var(--border); border-radius:10px; background:#f8fafc; color:var(--dark); font-size:13px; font-weight:700; cursor:pointer; }
     .ag-pill.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 4px 12px rgba(3,105,161,0.28); }
@@ -76,13 +77,105 @@
     .sel-tag { display:inline-flex; align-items:center; gap:6px; background:#0369a1; color:#fff; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; margin:4px 4px 0 0; }
     .sel-tag span { cursor:pointer; font-weight:900; opacity:0.85; }
 
-    .receipt-box { border:2px solid var(--primary); border-radius:12px; padding:18px; background:#fff; margin-top:12px; }
-    .receipt-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; font-size:13.5px; margin:12px 0; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { padding:8px; border-bottom:1px solid #e2e8f0; text-align:left; }
-    th { background:#f8fafc; }
-    .hidden { display:none; }
-    @media print { .no-print { display:none !important; } body { background:#fff; padding:0; } .card { border:none; box-shadow:none; } }
+    .hidden { display:none !important; }
+
+    /* OFFICIAL 1-PAGE RECEIPT STYLES */
+    .rc-actions { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .receipt-sheet {
+      background:#fff;
+      border:2px solid var(--primary);
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 8px 24px rgba(15,23,42,0.08);
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .rc-banner {
+      background:linear-gradient(135deg,#0369a1,#0c4a6e);
+      color:#fff;
+      padding:12px 16px;
+      text-align:center;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .rc-banner-tag { display:inline-block; background:rgba(255,255,255,0.2); padding:2px 10px; border-radius:999px; font-size:10.5px; font-weight:800; letter-spacing:0.6px; }
+    .rc-banner h2 { margin:5px 0 2px; font-size:18px; line-height:1.2; }
+    .rc-banner-sub { font-size:11.5px; opacity:0.95; line-height:1.35; }
+    .rc-body { padding:13px 16px 12px; }
+    .rc-top-row { display:grid; grid-template-columns:1fr 126px; gap:12px; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px; margin-bottom:10px; }
+    .rc-bib-strip { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+    .rc-id-badge { background:#e0f2fe; border:1px solid #7dd3fc; color:#0c4a6e; border-radius:8px; padding:4px 10px; font-size:12.5px; font-weight:800; }
+    .rc-id-badge.paid { background:#dcfce7; border-color:#86efac; color:#14532d; }
+    .rc-details-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; font-size:12px; line-height:1.4; }
+    .rc-details-grid div strong { color:#334155; }
+    .rc-qr-wrap { text-align:center; border:1.5px solid #cbd5e1; border-radius:10px; padding:6px; background:#fff; }
+    .rc-qr-wrap img { display:block; margin:0 auto; width:104px; height:104px; }
+    .rc-qr-cap { font-size:9.5px; font-weight:700; color:#475569; margin-top:3px; line-height:1.2; }
+
+    .rc-reporting-box {
+      background:#fffbeb;
+      border:1.5px solid #fcd34d;
+      border-left:5px solid #d97706;
+      border-radius:8px;
+      padding:7px 10px;
+      margin-bottom:10px;
+      font-size:11.5px;
+      line-height:1.4;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .rc-reporting-box strong { color:#92400e; }
+
+    .rc-table { width:100%; border-collapse:collapse; font-size:11.5px; margin-bottom:10px; }
+    .rc-table th, .rc-table td { padding:5px 7px; border:1px solid #cbd5e1; text-align:left; }
+    .rc-table th { background:#f1f5f9; font-weight:800; color:#0f172a; font-size:11px; }
+    .rc-section-title { font-size:11.5px; font-weight:800; color:var(--primary-dark); text-transform:uppercase; letter-spacing:0.4px; margin:0 0 5px; }
+
+    .rc-rules-box {
+      background:#f8fafc;
+      border:1px solid #cbd5e1;
+      border-radius:8px;
+      padding:8px 11px;
+      margin-bottom:9px;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .rc-rules-list { margin:0; padding-left:16px; font-size:10px; line-height:1.35; color:#1e293b; }
+    .rc-rules-list li { margin-bottom:3.5px; }
+    .rc-rules-list .mr { display:block; color:#475569; font-size:9.6px; }
+
+    .rc-footer {
+      background:#fef2f2;
+      border:1px solid #fca5a5;
+      border-radius:8px;
+      padding:7px 10px;
+      font-size:10.5px;
+      line-height:1.4;
+      color:#7f1d1d;
+      display:flex;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:6px;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+
+    @media (max-width:560px) {
+      .rc-top-row { grid-template-columns:1fr; }
+      .rc-qr-wrap { max-width:140px; margin:0 auto; }
+      .rc-details-grid { grid-template-columns:1fr; }
+    }
+
+    @page { size: A4 portrait; margin: 7mm; }
+    @media print {
+      body { background:#fff !important; padding:0 !important; margin:0 !important; }
+      .wrap { max-width:100% !important; margin:0 !important; }
+      .no-print, #view-home, #view-register, #view-lookup { display:none !important; }
+      #view-receipt { display:block !important; padding:0 !important; margin:0 !important; }
+      .receipt-sheet { border:2px solid #0369a1 !important; border-radius:10px !important; box-shadow:none !important; page-break-inside:avoid !important; break-inside:avoid !important; }
+      .rc-top-row { grid-template-columns:1fr 122px !important; }
+      .rc-details-grid { grid-template-columns:1fr 1fr !important; }
+    }
   </style>
 </head>
 <body>
@@ -110,7 +203,7 @@
 
     <div class="card">
       <h3 id="t-age-hdr" style="margin:0 0 4px;">Age Groups &amp; Birth Years (Eligibility)</h3>
-      <p id="t-age-sub" style="margin:0 0 10px;font-size:13px;color:var(--muted);">Check your child's birth year below before registering. Participants can enter any number of events in their own age group.</p>
+      <p id="t-age-sub" style="margin:0 0 10px;font-size:13px;color:var(--muted);">Check your child's birth year and reporting time below before registering.</p>
       <div class="age-grid" id="ageCardsBox"></div>
 
       <div class="important-box" id="t-rules-quick"></div>
@@ -130,18 +223,17 @@
     </div>
     <h2 style="margin:0 0 12px;" id="t-form-hdr">Swimmer Registration Form</h2>
     <div class="form-grid">
-      <div><label>Swimmer Full Name <span class="req">*</span></label><input id="fName" oninput="highlightNextField()" required></div>
+      <div><label>Swimmer Full Name <span class="req">*</span></label><input id="fName" placeholder="Full Name" oninput="highlightNextField()" required></div>
       <div><label>Date of Birth <span class="req">*</span></label><input id="fDob" type="date" onchange="autoSelectAgeGroup();highlightNextField()" required></div>
       <div><label>Gender <span class="req">*</span></label>
         <select id="fGender" onchange="highlightNextField()"><option value="Male">Male / Boy</option><option value="Female">Female / Girl</option></select>
       </div>
-      <div><label>School / Academy <span class="req">*</span></label><input id="fSchool" oninput="highlightNextField()" required></div>
-      <div><label>Coach Name</label><input id="fCoach" oninput="highlightNextField()"></div>
-      <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="fPhone" inputmode="numeric" maxlength="10" oninput="highlightNextField()" required></div>
-      <div><label>Aadhaar Card Photo / PDF <span class="req">*</span></label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()" required></div>
+      <div><label>School / Academy <span class="req">*</span></label><input id="fSchool" placeholder="School or Club Name" oninput="highlightNextField()" required></div>
+      <div><label>Coach Name <span class="req">*</span></label><input id="fCoach" placeholder="Coach Name (or Self)" oninput="highlightNextField()" required></div>
+      <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="enforceDigitsOnly(this, true)" required></div>
+      <div><label>Aadhaar Card Photo / PDF <span class="req">*</span></label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()" required><div id="aadhaarNote" style="font-size:11px;color:var(--muted);margin-top:3px;">Photos are auto-compressed for faster upload after payment.</div></div>
     </div>
 
-    <!-- AGE GROUP PILLS RIGHT ABOVE EVENTS -->
     <label>Age Group <span class="req">*</span> <span style="font-weight:500;color:var(--muted);">(Auto-locked by Birth Year; lower groups greyed out)</span></label>
     <div id="agePillsBox" class="ag-pills"></div>
     <div id="ageLockMsg" style="font-size:12.5px;font-weight:700;margin-bottom:12px;color:var(--muted);">Enter Date of Birth above to unlock eligible age group(s).</div>
@@ -151,38 +243,56 @@
     <div id="selectedEventsSummary" class="sel-summary hidden"></div>
 
     <button id="payBtn" class="btn-ok" style="width:100%;padding:14px;font-size:15px;" onclick="startPayment()">Pay ₹0 &amp; Register</button>
-    <div id="regReceiptOut"></div>
   </div>
 
-  <!-- VIEW 3: ALREADY REGISTERED (DOWNLOAD RECEIPT) -->
+  <!-- VIEW 3: ALREADY REGISTERED (MOBILE + DOB ONLY) -->
   <div id="view-lookup" class="card hidden">
     <div class="no-print" style="margin-bottom:12px;">
       <button class="btn-light" onclick="showView('home')" id="t-back-2">← Back to Details</button>
     </div>
     <h2 style="margin:0 0 6px;" id="t-lookup-hdr">Already Registered — Download Receipt</h2>
-    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);" id="t-lookup-sub">Enter Parent Mobile Number + Date of Birth (OR your Registration Code) to download your receipt.</p>
+    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);" id="t-lookup-sub">Enter Parent Mobile Number and Swimmer Date of Birth to view and print your official receipt.</p>
     <div class="form-grid no-print">
-      <div><label>Parent Mobile Number</label><input id="lPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
-      <div><label>Swimmer Date of Birth</label><input id="lDob" type="date"></div>
-      <div><label>OR Registration Code</label><input id="lRegCode" placeholder="e.g. PNV-697556"></div>
+      <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="lPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="enforceDigitsOnly(this, false)" required></div>
+      <div><label>Swimmer Date of Birth <span class="req">*</span></label><input id="lDob" type="date" required></div>
     </div>
     <button id="lookupBtn" class="btn-primary no-print" style="width:100%;" onclick="lookupReceipt()">Find &amp; Show Receipt</button>
-    <div id="lookupOut"></div>
+    <div id="lookupErrMsg" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- VIEW 4: DEDICATED 1-PAGE PRINTABLE RECEIPT -->
+  <div id="view-receipt" class="hidden">
+    <div class="rc-actions no-print">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-light" onclick="showView('home')">← Home</button>
+        <button class="btn-light" onclick="startAnotherRegistration()">+ Register Another</button>
+      </div>
+      <button class="btn-ok glow-green" onclick="printReceipt()">🖨️ Print / Save Receipt PDF</button>
+    </div>
+
+    <div id="receiptSheet" class="receipt-sheet"></div>
+
+    <div class="no-print" style="text-align:center;margin-top:12px;">
+      <button class="btn-ok" style="width:100%;max-width:360px;padding:13px;" onclick="printReceipt()">🖨️ Print / Save Receipt PDF</button>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;">Tip: In Print options, choose <strong>Save as PDF</strong> (Paper size: A4).</div>
+    </div>
   </div>
 </div>
 
 <script>
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGqucxG_8HyVwVR_saEvN-StBq354GogQkWthHU5r7IV64vEOWXPHCdP8Gml9-mnJUpg/exec";
   const AGE_GROUPS = [
-    { key:"Under-6", short:"U6", label:"U6 (2021 & Below)" },
-    { key:"Under-8", short:"U8", label:"U8 (2019–2020)" },
-    { key:"Under-10", short:"U10", label:"U10 (2017–2018)" },
-    { key:"Under-12", short:"U12", label:"U12 (2015–2016)" },
-    { key:"Under-14", short:"U14", label:"U14 (2013–2014)" }
+    { key:"Under-6", short:"U6", label:"U6 (2021 & Below)", reporting:"1:30 PM" },
+    { key:"Under-8", short:"U8", label:"U8 (2019–2020)", reporting:"1:30 PM" },
+    { key:"Under-10", short:"U10", label:"U10 (2017–2018)", reporting:"9:00 AM" },
+    { key:"Under-12", short:"U12", label:"U12 (2015–2016)", reporting:"9:00 AM" },
+    { key:"Under-14", short:"U14", label:"U14 (2013–2014)", reporting:"9:00 AM" }
   ];
+  const STROKE_LABELS = { FRS: "Freestyle", BRS: "Breaststroke", BCK: "Backstroke", FLY: "Butterfly" };
 
   let MIN_AGE_IDX = -1;
   let SELECTED_AGE_IDX = -1;
+  let LAST_RECEIPT = null;
   const SELECTED_EVENTS = new Set();
 
   const I18N = {
@@ -192,15 +302,15 @@
       date: "📅 Tue, 26 Jan 2027 · 10 AM – 4 PM",
       venue: "📍 Royal Cosmo Club, Thana Naka, Panvel",
       fee: "💳 Entry Fee: ₹100 / Race",
-      ageHdr: "Age Groups & Birth Years (Eligibility)",
-      ageSub: "Check your child's birth year below before registering. Participants can enter any number of events in their own age group.",
-      rules: "<strong>IMPORTANT:</strong> Last Date: <strong>21 Jan 2027 (11:59 PM)</strong> · Time Trial format · Separate events for Boys & Girls · Bring <strong>Original Aadhaar Card + Receipt</strong> to the venue.<br><strong>Competition Coordinator:</strong> Hasan Sheikh (8779324776) &nbsp;|&nbsp; <strong>Helpline:</strong> Prashant Kuthe (8793736880)",
+      ageHdr: "Age Groups, Birth Years & Reporting Times",
+      ageSub: "Check your child's birth year and reporting time below before registering.",
+      rules: "<strong>IMPORTANT:</strong> Last Date: <strong>21 Jan 2027 (11:59 PM)</strong> · Reporting: <strong>U-10/12/14 at 9:00 AM</strong> | <strong>U-6/8 at 1:30 PM</strong> · Time Trial format · Separate Boys & Girls events · Bring <strong>Original Aadhaar Card + Printed/Digital Receipt</strong>.<br><strong>Competition Coordinator:</strong> Hasan Sheikh (8779324776) &nbsp;|&nbsp; <strong>Helpline:</strong> Prashant Kuthe (8793736880)",
       btnReg: "🏊 Register Now (New Entry)",
       btnLookup: "📄 Already Registered? Download Receipt",
       back: "← Back to Details",
       formHdr: "Swimmer Registration Form",
       lookupHdr: "Already Registered — Download Receipt",
-      lookupSub: "Enter Parent Mobile Number + Date of Birth (OR your Registration Code) to download your receipt."
+      lookupSub: "Enter Parent Mobile Number and Swimmer Date of Birth to view and print your official receipt."
     },
     mr: {
       subtitle: "आमदार विक्रांतदादा पाटील महाजलतरण चषक",
@@ -208,15 +318,15 @@
       date: "📅 मंगळवार, २६ जानेवारी २०२७ · स. १० ते सायं. ४",
       venue: "📍 रॉयल कॉस्मो क्लब, ठाणा नाका, पनवेल",
       fee: "💳 प्रवेश शुल्क: ₹१०० / स्पर्धा",
-      ageHdr: "वयोगट आणि जन्मवर्ष (पात्रता)",
-      ageSub: "नोंदणी करण्यापूर्वी खालील जन्मवर्ष तपासा. स्पर्धक स्वतःच्या वयोगटातील कितीही स्पर्धांमध्ये सहभागी होऊ शकतात.",
-      rules: "<strong>महत्त्वाचे:</strong> अंतिम तारीख: <strong>२१ जानेवारी २०२७ (रात्री ११:५९)</strong> · टाईम ट्रायल पद्धत · मुले व मुलींसाठी स्वतंत्र स्पर्धा · स्पर्धेला <strong>मूळ आधार कार्ड व पावती</strong> अनिवार्य.<br><strong>स्पर्धा समन्वयक (Coordinator):</strong> हसन शेख (8779324776) &nbsp;|&nbsp; <strong>हेल्पलाइन:</strong> प्रशांत कुथे (8793736880)",
+      ageHdr: "वयोगट, जन्मवर्ष आणि उपस्थिती वेळ",
+      ageSub: "नोंदणी करण्यापूर्वी खालील जन्मवर्ष व उपस्थितीची वेळ तपासा.",
+      rules: "<strong>महत्त्वाचे:</strong> अंतिम तारीख: <strong>२१ जानेवारी २०२७ (रात्री ११:५९)</strong> · उपस्थिती: <strong>U-10/12/14 स. ९:०० वा.</strong> | <strong>U-6/8 दु. १:३० वा.</strong> · टाईम ट्रायल पद्धत · मुले व मुलींसाठी स्वतंत्र स्पर्धा · स्पर्धेला <strong>मूळ आधार कार्ड व पावती</strong> अनिवार्य.<br><strong>स्पर्धा समन्वयक (Coordinator):</strong> हसन शेख (8779324776) &nbsp;|&nbsp; <strong>हेल्पलाइन:</strong> प्रशांत कुथे (8793736880)",
       btnReg: "🏊 नवीन नोंदणी करा (Register Now)",
       btnLookup: "📄 आधीच नोंदणी केली आहे? पावती डाउनलोड करा",
       back: "← मागे जा",
       formHdr: "स्पर्धक नोंदणी अर्ज",
       lookupHdr: "नोंदणी पावती डाउनलोड करा",
-      lookupSub: "पावती मिळवण्यासाठी पालकांचा मोबाईल नंबर + जन्मतारीख (किंवा Reg Code) टाका."
+      lookupSub: "पावती मिळवण्यासाठी पालकांचा मोबाईल नंबर आणि स्पर्धकाची जन्मतारीख टाका."
     },
     hi: {
       subtitle: "विधायक विक्रांतदादा पाटिल महाजलतरण चषक",
@@ -224,24 +334,24 @@
       date: "📅 मंगलवार, 26 जनवरी 2027 · सुबह 10 से शाम 4 बजे",
       venue: "📍 रॉयल कॉस्मो क्लब, ठाणा नाका, पनवेल",
       fee: "💳 प्रवेश शुल्क: ₹100 / रेस",
-      ageHdr: "आयु वर्ग और जन्म वर्ष (पात्रता)",
-      ageSub: "रजिस्ट्रेशन से पहले नीचे जन्म वर्ष जांचें। प्रतिभागी अपने आयु वर्ग की कितनी भी स्पर्धाओं में भाग ले सकते हैं।",
-      rules: "<strong>महत्वपूर्ण:</strong> अंतिम तिथि: <strong>21 जनवरी 2027 (रात 11:59)</strong> · टाइम ट्रायल आधार · लड़के व लड़कियों के लिए अलग रेस · स्थल पर <strong>मूल आधार कार्ड व रसीद</strong> अनिवार्य।<br><strong>प्रतियोगिता समन्वयक (Coordinator):</strong> हसन शेख (8779324776) &nbsp;|&nbsp; <strong>हेल्पलाइन:</strong> प्रशांत कुथे (8793736880)",
+      ageHdr: "आयु वर्ग, जन्म वर्ष और रिपोर्टिंग समय",
+      ageSub: "रजिस्ट्रेशन से पहले नीचे जन्म वर्ष और रिपोर्टिंग समय जांचें।",
+      rules: "<strong>महत्वपूर्ण:</strong> अंतिम तिथि: <strong>21 जनवरी 2027 (रात 11:59)</strong> · रिपोर्टिंग: <strong>U-10/12/14 सुबह 9:00 बजे</strong> | <strong>U-6/8 दोपहर 1:30 बजे</strong> · टाइम ट्रायल आधार · लड़के व लड़कियों के लिए अलग रेस · स्थल पर <strong>मूल आधार कार्ड व रसीद</strong> अनिवार्य।<br><strong>प्रतियोगिता समन्वयक (Coordinator):</strong> हसन शेख (8779324776) &nbsp;|&nbsp; <strong>हेल्पलाइन:</strong> प्रशांत कुथे (8793736880)",
       btnReg: "🏊 नया रजिस्ट्रेशन करें (Register Now)",
       btnLookup: "📄 पहले से रजिस्टर्ड हैं? रसीद डाउनलोड करें",
       back: "← वापस जाएं",
       formHdr: "तैराक रजिस्ट्रेशन फॉर्म",
       lookupHdr: "रसीद डाउनलोड करें",
-      lookupSub: "रसीद निकालने के लिए माता-पिता का मोबाइल नंबर + जन्मतिथि (या Reg Code) दर्ज करें।"
+      lookupSub: "रसीद देखने और प्रिंट करने के लिए माता-पिता का मोबाइल नंबर और तैराक की जन्मतिथि दर्ज करें।"
     }
   };
 
   const AGE_CARDS = [
-    { cls:"u6", title:"UNDER 6 YEARS", year:"Born in 2021 & Below", evs:["25m Freestyle","25m Breaststroke"] },
-    { cls:"u8", title:"UNDER 8 YEARS", year:"Born in 2019 & 2020", evs:["50m Backstroke","50m Breaststroke","50m Butterfly","50m Freestyle"] },
-    { cls:"u10", title:"UNDER 10 YEARS", year:"Born in 2017 & 2018", evs:["50m Backstroke","50m Breaststroke","50m Freestyle","50m Butterfly"] },
-    { cls:"u12", title:"UNDER 12 YEARS", year:"Born in 2015 & 2016", evs:["50m Backstroke","50m Breaststroke","50m Freestyle","50m Butterfly"] },
-    { cls:"u14", title:"UNDER 14 YEARS", year:"Born in 2013 & 2014", evs:["50m Backstroke","50m Breaststroke","50m Freestyle","50m Butterfly"] }
+    { cls:"u6", title:"UNDER 6 YEARS", year:"Born in 2021 & Below", rep:"Reporting: 1:30 PM", evs:["25m Freestyle","25m Breaststroke"] },
+    { cls:"u8", title:"UNDER 8 YEARS", year:"Born in 2019 & 2020", rep:"Reporting: 1:30 PM", evs:["50m Backstroke","50m Breaststroke","50m Butterfly","50m Freestyle"] },
+    { cls:"u10", title:"UNDER 10 YEARS", year:"Born in 2017 & 2018", rep:"Reporting: 9:00 AM", evs:["50m Backstroke","50m Breaststroke","50m Freestyle","50m Butterfly"] },
+    { cls:"u12", title:"UNDER 12 YEARS", year:"Born in 2015 & 2016", rep:"Reporting: 9:00 AM", evs:["50m Backstroke","50m Breaststroke","50m Freestyle","50m Butterfly"] },
+    { cls:"u14", title:"UNDER 14 YEARS", year:"Born in 2013 & 2014", rep:"Reporting: 9:00 AM", evs:["50m Backstroke","50m Breaststroke","50m Freestyle","50m Butterfly"] }
   ];
 
   const GROUP_EVENTS = {
@@ -251,6 +361,21 @@
     "Under-12": ["U12 - 50m Backstroke", "U12 - 50m Breaststroke", "U12 - 50m Freestyle", "U12 - 50m Butterfly"],
     "Under-14": ["U14 - 50m Backstroke", "U14 - 50m Breaststroke", "U14 - 50m Freestyle", "U14 - 50m Butterfly"]
   };
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function enforceDigitsOnly(inputEl, runGlow) {
+    const cleaned = inputEl.value.replace(/\D/g, "").slice(0, 10);
+    if (inputEl.value !== cleaned) inputEl.value = cleaned;
+    if (runGlow) highlightNextField();
+  }
 
   function setLang(l, btn) {
     document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
@@ -274,13 +399,26 @@
   }
 
   function showView(v) {
-    ["home", "register", "lookup"].forEach(k => document.getElementById("view-" + k).classList.toggle("hidden", k !== v));
+    ["home", "register", "lookup", "receipt"].forEach(k => {
+      document.getElementById("view-" + k).classList.toggle("hidden", k !== v);
+    });
     if (v === "register") highlightNextField();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function startAnotherRegistration() {
+    ["fName", "fDob", "fSchool", "fCoach", "fPhone", "fAadhaar"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    MIN_AGE_IDX = -1;
+    SELECTED_AGE_IDX = -1;
+    SELECTED_EVENTS.clear();
+    autoSelectAgeGroup();
+    showView("register");
+  }
+
   function highlightNextField() {
-    const ids = ["fName", "fDob", "fSchool", "fPhone", "fAadhaar"];
+    const ids = ["fName", "fDob", "fSchool", "fCoach", "fPhone", "fAadhaar"];
     ids.forEach(id => document.getElementById(id).classList.remove("next-glow"));
     const evBox = document.getElementById("formEventsBox");
     const payBtn = document.getElementById("payBtn");
@@ -290,23 +428,17 @@
     for (const id of ids) {
       const el = document.getElementById(id);
       if (id === "fAadhaar") {
-        if (!el.files || !el.files.length) {
-          el.classList.add("next-glow");
-          return;
-        }
+        if (!el.files || !el.files.length) { el.classList.add("next-glow"); return; }
         continue;
       }
       const val = (el.value || "").trim();
-      if (!val || (id === "fPhone" && val.replace(/\D/g, "").length < 10)) {
+      if (!val || (id === "fPhone" && val.replace(/\D/g, "").length !== 10)) {
         el.classList.add("next-glow");
         return;
       }
     }
     if (SELECTED_AGE_IDX < 0) return;
-    if (!SELECTED_EVENTS.size) {
-      evBox.classList.add("next-glow");
-      return;
-    }
+    if (!SELECTED_EVENTS.size) { evBox.classList.add("next-glow"); return; }
     if (!payBtn.disabled) payBtn.classList.add("glow-green");
   }
 
@@ -315,6 +447,7 @@
       <div class="age-card ${c.cls}">
         <div class="age-title">${c.title}</div>
         <div class="age-year">${c.year}</div>
+        <div class="age-rep">🕘 ${c.rep}</div>
         <ul class="age-evs">${c.evs.map(e => `<li>${e}</li>`).join("")}</ul>
       </div>`).join("");
   }
@@ -336,10 +469,7 @@
   }
 
   function pruneIneligibleEvents() {
-    if (MIN_AGE_IDX === -1) {
-      SELECTED_EVENTS.clear();
-      return;
-    }
+    if (MIN_AGE_IDX === -1) { SELECTED_EVENTS.clear(); return; }
     const allowedPrefixes = AGE_GROUPS.slice(MIN_AGE_IDX).map(g => g.short + " ");
     Array.from(SELECTED_EVENTS).forEach(ev => {
       if (!allowedPrefixes.some(p => ev.startsWith(p))) SELECTED_EVENTS.delete(ev);
@@ -389,8 +519,8 @@
     payBtn.disabled = false;
     msg.style.color = "#0369a1";
     msg.textContent = MIN_AGE_IDX === 4
-      ? "Eligible for Under-14 only. Lower groups are locked."
-      : `Eligible from ${AGE_GROUPS[MIN_AGE_IDX].key} upwards. Lower groups are locked (you may play up).`;
+      ? "Eligible for Under-14 only. Lower groups are locked. Reporting Time: 9:00 AM."
+      : `Eligible from ${AGE_GROUPS[MIN_AGE_IDX].key} upwards (Reporting: ${AGE_GROUPS[MIN_AGE_IDX].reporting}). Lower groups are locked.`;
 
     renderAgePills();
     renderFormEvents();
@@ -432,11 +562,7 @@
 
   function renderSelectedSummary() {
     const box = document.getElementById("selectedEventsSummary");
-    if (!SELECTED_EVENTS.size) {
-      box.classList.add("hidden");
-      box.innerHTML = "";
-      return;
-    }
+    if (!SELECTED_EVENTS.size) { box.classList.add("hidden"); box.innerHTML = ""; return; }
     box.classList.remove("hidden");
     const list = Array.from(SELECTED_EVENTS);
     box.innerHTML = `<strong>Selected Events (${list.length} · ₹${list.length * 100}):</strong><div>` +
@@ -445,16 +571,57 @@
   }
 
   function updatePayBtn() {
-    const cnt = SELECTED_EVENTS.size;
-    document.getElementById("payBtn").textContent = `Pay ₹${cnt * 100} & Register`;
+    document.getElementById("payBtn").textContent = `Pay ₹${SELECTED_EVENTS.size * 100} & Register`;
   }
 
   function readFileBase64(file) {
     return new Promise((resolve, reject) => {
       const r = new FileReader();
-      r.onload = () => resolve({ name: file.name, mimeType: file.type, base64: r.result.split(",")[1] });
+      r.onload = () => resolve({ name: file.name, mimeType: file.type || "application/octet-stream", base64: r.result.split(",")[1] });
       r.onerror = reject;
       r.readAsDataURL(file);
+    });
+  }
+
+  // Compresses Aadhaar photos in the browser to drastically cut post-payment upload time
+  function compressImageFile(file) {
+    if (!file || !file.type || !file.type.startsWith("image/")) {
+      return readFileBase64(file);
+    }
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        try {
+          const maxDim = 1100;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          URL.revokeObjectURL(objUrl);
+          const baseName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+          resolve({ name: baseName, mimeType: "image/jpeg", base64: dataUrl.split(",")[1] });
+        } catch (_) {
+          URL.revokeObjectURL(objUrl);
+          readFileBase64(file).then(resolve);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        readFileBase64(file).then(resolve);
+      };
+      img.src = objUrl;
     });
   }
 
@@ -464,26 +631,29 @@
     const gender = document.getElementById("fGender").value;
     const school = document.getElementById("fSchool").value.trim();
     const coach = document.getElementById("fCoach").value.trim();
-    const parentPhone = document.getElementById("fPhone").value.trim().replace(/\D/g, "");
+    const parentPhone = document.getElementById("fPhone").value.replace(/\D/g, "");
     const events = Array.from(SELECTED_EVENTS);
     const fileInput = document.getElementById("fAadhaar");
 
     if (MIN_AGE_IDX < 0) return alert("Please enter a valid Date of Birth (born 2013 or later).");
     const ageGroup = AGE_GROUPS[MIN_AGE_IDX].key;
-    if (!fullName || !dob || !school || parentPhone.length < 10) { highlightNextField(); return alert("Please fill all required (*) fields."); }
+    if (!fullName || !dob || !school) { highlightNextField(); return alert("Please fill Swimmer Name, Date of Birth, and School / Academy."); }
+    if (!coach) { highlightNextField(); return alert("Coach Name is required (enter 'Self' if no coach)."); }
+    if (parentPhone.length !== 10) { highlightNextField(); return alert("Please enter a valid 10-digit Parent Mobile Number."); }
     if (!fileInput.files || !fileInput.files.length) { highlightNextField(); return alert("Aadhaar Card Photo / PDF is required."); }
     if (!events.length) { highlightNextField(); return alert("Please select at least one event."); }
     if (typeof Razorpay === "undefined") return alert("Payment gateway did not load. Please disable ad-blocker / Brave Shields or refresh.");
 
     const amount = events.length * 100;
     const btn = document.getElementById("payBtn");
-    btn.disabled = true; btn.textContent = "Opening Payment…";
+    btn.disabled = true;
+    btn.textContent = "Opening Payment…";
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
-      const aadhaarFile = await readFileBase64(fileInput.files[0]);
+      const aadhaarFile = await compressImageFile(fileInput.files[0]);
 
       const orderRes = await fetch("/api/create-order", {
         method: "POST",
@@ -495,9 +665,11 @@
       if (!orderRes.ok) throw new Error(`Payment server error (${orderRes.status})`);
 
       const orderData = await orderRes.json();
-      const orderId = orderData.orderId || orderData.id;
-      const keyId = orderData.keyId || orderData.key;
-      if (!orderId || !keyId) throw new Error(orderData.error || "Could not initialize payment.");
+      const orderId = orderData.orderId || orderData.order_id || orderData.id || (orderData.order && orderData.order.id);
+      const keyId = orderData.keyId || orderData.key_id || orderData.key || orderData.razorpayKeyId || orderData.razorpay_key_id;
+      if (!orderId || !keyId) {
+        throw new Error(orderData.error || `Missing ${!orderId ? "orderId" : "keyId"} from /api/create-order.`);
+      }
 
       const rzp = new Razorpay({
         key: keyId,
@@ -509,7 +681,8 @@
         prefill: { name: fullName, contact: parentPhone },
         modal: { ondismiss: () => { btn.disabled = false; updatePayBtn(); } },
         handler: async function (resp) {
-          btn.disabled = true; btn.textContent = "Saving Registration…";
+          btn.disabled = true;
+          btn.textContent = "Verifying Payment…";
           try {
             const vRes = await fetch("/api/verify-payment", {
               method: "POST",
@@ -517,8 +690,11 @@
               body: JSON.stringify(resp)
             });
             const vData = await vRes.json();
-            if (!vData.verified && !vData.success) return alert("Payment verification failed. Contact Helpline: 8793736880.");
+            if (!vData.verified && !vData.success) {
+              return alert("Payment verification failed. Contact Helpline: 8793736880.");
+            }
 
+            btn.textContent = "Generating Receipt & Bib #…";
             const regRes = await fetch(APPS_SCRIPT_URL, {
               method: "POST",
               body: JSON.stringify({
@@ -531,15 +707,22 @@
             const regData = await regRes.json();
             if (!regData.success) return alert(regData.error || "Registration save failed.");
 
-            renderReceiptCard("regReceiptOut", {
-              bibNo: regData.bibNo, regCode: regData.regCode, fullName, dob, ageGroup, gender,
-              school, coach, parentPhone, totalFee: regData.totalFee, paymentId: resp.razorpay_payment_id,
+            openReceiptView({
+              bibNo: regData.bibNo,
+              regCode: regData.regCode,
+              fullName, dob, ageGroup, gender, school, coach, parentPhone,
+              totalFee: regData.totalFee,
+              paymentId: resp.razorpay_payment_id,
               paymentTimestampIST: regData.paymentTimestampIST,
-              events: (regData.assignedBatches || []).map(b => ({ eventKey: b, batch: "", lane: "-" }))
+              events: (regData.assignedBatches && regData.assignedBatches.length)
+                ? regData.assignedBatches
+                : events
             });
-            document.getElementById("regReceiptOut").scrollIntoView({ behavior: "smooth" });
+          } catch (err) {
+            alert("Payment succeeded, but saving took too long. Use 'Already Registered' or contact Helpline: 8793736880. (" + err.message + ")");
           } finally {
-            btn.disabled = false; updatePayBtn();
+            btn.disabled = false;
+            updatePayBtn();
           }
         }
       });
@@ -547,63 +730,219 @@
     } catch (err) {
       clearTimeout(timeoutId);
       alert(err.name === "AbortError" ? "Payment request timed out. Please try again." : ("Payment Error: " + err.message));
-      btn.disabled = false; updatePayBtn();
+      btn.disabled = false;
+      updatePayBtn();
     }
   }
 
   async function lookupReceipt() {
-    const parentPhone = document.getElementById("lPhone").value.trim();
+    const parentPhone = document.getElementById("lPhone").value.replace(/\D/g, "");
     const dob = document.getElementById("lDob").value.trim();
-    const regCode = document.getElementById("lRegCode").value.trim();
-    if (!regCode && (!parentPhone || !dob)) return alert("Enter Phone + DOB, or Reg Code.");
+    const errBox = document.getElementById("lookupErrMsg");
+    errBox.innerHTML = "";
+
+    if (parentPhone.length !== 10 || !dob) {
+      errBox.innerHTML = `<p style="color:#dc2626;font-weight:700;margin:0;">Please enter both your 10-digit Parent Mobile Number and Swimmer Date of Birth.</p>`;
+      return;
+    }
 
     const btn = document.getElementById("lookupBtn");
-    btn.disabled = true; btn.textContent = "Searching…";
+    btn.disabled = true;
+    btn.textContent = "Searching…";
     try {
       const res = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "lookup_receipt", parentPhone, dob, regCode })
+        body: JSON.stringify({ action: "lookup_receipt", parentPhone, dob, regCode: "" })
       });
       const data = await res.json();
       if (!data.success) {
-        document.getElementById("lookupOut").innerHTML = `<p style="color:#dc2626;font-weight:700;margin-top:10px;">${data.error}</p>`;
+        errBox.innerHTML = `<p style="color:#dc2626;font-weight:700;margin:0;">${escHtml(data.error || "No registration found for this Mobile Number & Date of Birth.")}</p>`;
         return;
       }
-      renderReceiptCard("lookupOut", data.receipt);
+      openReceiptView(data.receipt);
     } catch (err) {
-      alert("Lookup failed: " + err.message);
+      errBox.innerHTML = `<p style="color:#dc2626;font-weight:700;margin:0;">Lookup failed: ${escHtml(err.message)}</p>`;
     } finally {
-      btn.disabled = false; btn.textContent = "Find & Show Receipt";
+      btn.disabled = false;
+      btn.textContent = "Find & Show Receipt";
     }
   }
 
-  function renderReceiptCard(containerId, r) {
-    document.getElementById(containerId).innerHTML = `
-      <div class="receipt-box">
-        <div style="text-align:center;border-bottom:2px solid #e2e8f0;padding-bottom:10px;">
-          <div style="font-size:12px;font-weight:700;color:#0369a1;">OFFICIAL REGISTRATION RECEIPT</div>
-          <h3 style="margin:4px 0;">Panvel Taluka Swimming Competition 2027</h3>
-          <div style="font-size:12px;color:#475569;">Tue, 26 Jan 2027 · 10 AM – 4 PM · Royal Cosmo Club, Panvel</div>
+  function decodeEventItem(item) {
+    if (typeof item === "string") {
+      const raw = item.trim();
+      const parts = raw.split("-");
+      if (parts.length >= 4 && /^U\d+$/i.test(parts[0])) {
+        const ageShort = parts[0].toUpperCase();
+        const gender = parts[1].toUpperCase() === "F" ? "Female" : "Male";
+        const stroke = STROKE_LABELS[parts[2].toUpperCase()] || parts[2];
+        const dist = ageShort === "U6" ? "25m" : "50m";
+        const batch = parts[3];
+        const rep = (ageShort === "U6" || ageShort === "U8") ? "1:30 PM" : "9:00 AM";
+        return { code: raw, desc: `${ageShort} · ${gender} · ${dist} ${stroke} (Batch ${batch})`, rep, lane: "At Desk" };
+      }
+      const m = raw.match(/U-?(\d+)/i);
+      const rep = (m && (m[1] === "6" || m[1] === "8")) ? "1:30 PM" : "9:00 AM";
+      return { code: raw, desc: raw, rep, lane: "At Desk" };
+    }
+    const evKey = String(item.eventKey || "").trim();
+    const batch = String(item.batch || "").trim();
+    const fullCode = batch ? `${evKey}-${batch}` : evKey;
+    const lane = item.lane && String(item.lane).trim() && String(item.lane).trim() !== "-" ? `Lane ${item.lane}` : "At Desk";
+    const parts = evKey.split("-");
+    if (parts.length >= 3 && /^U\d+$/i.test(parts[0])) {
+      const ageShort = parts[0].toUpperCase();
+      const gender = parts[1].toUpperCase() === "F" ? "Female" : "Male";
+      const stroke = STROKE_LABELS[parts[2].toUpperCase()] || parts[2];
+      const dist = ageShort === "U6" ? "25m" : "50m";
+      const rep = (ageShort === "U6" || ageShort === "U8") ? "1:30 PM" : "9:00 AM";
+      return { code: fullCode, desc: `${ageShort} · ${gender} · ${dist} ${stroke}${batch ? ` (Batch ${batch})` : ""}`, rep, lane };
+    }
+    return { code: fullCode || "-", desc: fullCode || "-", rep: "Check Schedule", lane };
+  }
+
+  function renderReceiptQr(qrText) {
+    const box = document.getElementById("receiptQrBox");
+    if (!box) return;
+    box.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      try {
+        const tmp = document.createElement("div");
+        new QRCode(tmp, { text: qrText, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
+        const canvas = tmp.querySelector("canvas");
+        if (canvas) {
+          box.innerHTML = `<img src="${canvas.toDataURL("image/png")}" alt="Registration QR Code">`;
+          return;
+        }
+        const img = tmp.querySelector("img");
+        if (img && img.src) {
+          box.innerHTML = `<img src="${img.src}" alt="Registration QR Code">`;
+          return;
+        }
+      } catch (_) {}
+    }
+    box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrText)}" alt="Registration QR Code">`;
+  }
+
+  function openReceiptView(r) {
+    LAST_RECEIPT = r;
+    const rows = (r.events || []).map(decodeEventItem);
+    const uniqueReps = Array.from(new Set(rows.map(x => x.rep).filter(x => x.includes("AM") || x.includes("PM"))));
+    const fallbackRep = (r.ageGroup === "Under-6" || r.ageGroup === "Under-8") ? "1:30 PM" : "9:00 AM";
+    const swimmerRepText = uniqueReps.length ? uniqueReps.join(" & ") : fallbackRep;
+
+    const qrPayload = [
+      `PNV2027`,
+      `BIB:${r.bibNo}`,
+      `REG:${r.regCode || "-"}`,
+      `NAME:${r.fullName || "-"}`,
+      `DOB:${r.dob || "-"}`,
+      `PH:${r.parentPhone || "-"}`,
+      `EV:${rows.map(x => x.code).join(",")}`
+    ].join("|");
+
+    document.getElementById("receiptSheet").innerHTML = `
+      <div class="rc-banner">
+        <div class="rc-banner-tag">OFFICIAL REGISTRATION &amp; PAYMENT RECEIPT</div>
+        <h2>Panvel Taluka Level Swimming Competition 2027</h2>
+        <div class="rc-banner-sub">
+          MLA Vikrantdada Patil Mahajaltaran Chashak · Tuesday, 26 January 2027 (10:00 AM – 4:00 PM)<br>
+          Venue: Royal Cosmo Club, Next to Patil Hospital, Thana Naka, Panvel
         </div>
-        <div class="receipt-grid">
-          <div><strong>Bib #:</strong> #${r.bibNo}</div>
-          <div><strong>Reg Code:</strong> ${r.regCode}</div>
-          <div><strong>Swimmer:</strong> ${r.fullName}</div>
-          <div><strong>DOB:</strong> ${r.dob}</div>
-          <div><strong>Age Group:</strong> ${r.ageGroup}</div>
-          <div><strong>Gender:</strong> ${r.gender}</div>
-          <div><strong>School:</strong> ${r.school || "-"}</div>
-          <div><strong>Phone:</strong> ${r.parentPhone || "-"}</div>
-          <div><strong>Payment ID:</strong> ${r.paymentId || "-"}</div>
-          <div><strong>Fee Paid:</strong> ₹${r.totalFee}</div>
+      </div>
+
+      <div class="rc-body">
+        <div class="rc-top-row">
+          <div>
+            <div class="rc-bib-strip">
+              <span class="rc-id-badge">BIB NO: #${escHtml(r.bibNo)}</span>
+              <span class="rc-id-badge">REG CODE: ${escHtml(r.regCode || "-")}</span>
+              <span class="rc-id-badge paid">PAID ₹${escHtml(r.totalFee)}</span>
+            </div>
+            <div class="rc-details-grid">
+              <div><strong>Swimmer:</strong> ${escHtml(r.fullName || "-")}</div>
+              <div><strong>Date of Birth:</strong> ${escHtml(r.dob || "-")}</div>
+              <div><strong>Age Group:</strong> ${escHtml(r.ageGroup || "-")}</div>
+              <div><strong>Gender:</strong> ${escHtml(r.gender || "-")}</div>
+              <div><strong>School / Club:</strong> ${escHtml(r.school || "-")}</div>
+              <div><strong>Coach:</strong> ${escHtml(r.coach || "-")}</div>
+              <div><strong>Parent Mobile:</strong> ${escHtml(r.parentPhone || "-")}</div>
+              <div><strong>Payment ID:</strong> ${escHtml(r.paymentId || "-")}</div>
+              <div style="grid-column:1 / -1;"><strong>Registered On (IST):</strong> ${escHtml(r.paymentTimestampIST || "-")}</div>
+            </div>
+          </div>
+          <div class="rc-qr-wrap">
+            <div id="receiptQrBox"></div>
+            <div class="rc-qr-cap">Scan at Desk Check-In<br><strong>Bib #${escHtml(r.bibNo)}</strong></div>
+          </div>
         </div>
-        <table>
-          <thead><tr><th>Event / Batch</th><th>Lane</th></tr></thead>
-          <tbody>${(r.events || []).map(e => `<tr><td><strong>${e.eventKey}${e.batch ? "-" + e.batch : ""}</strong></td><td>${e.lane}</td></tr>`).join("")}</tbody>
+
+        <div class="rc-reporting-box">
+          <strong>⏰ YOUR REPORTING TIME: ${escHtml(swimmerRepText)} (26 Jan 2027)</strong><br>
+          <span>Full Schedule: <strong>U-10, U-12 &amp; U-14</strong> report at <strong>9:00 AM</strong> &nbsp;|&nbsp; <strong>U-6 &amp; U-8</strong> report at <strong>1:30 PM</strong></span>
+        </div>
+
+        <div class="rc-section-title">Registered Event(s) &amp; Batch Assignment</div>
+        <table class="rc-table">
+          <thead>
+            <tr>
+              <th>Batch Code</th>
+              <th>Event Details</th>
+              <th>Reporting</th>
+              <th>Lane</th>
+              <th>Fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(row => `
+              <tr>
+                <td><strong>${escHtml(row.code)}</strong></td>
+                <td>${escHtml(row.desc)}</td>
+                <td><strong>${escHtml(row.rep)}</strong></td>
+                <td>${escHtml(row.lane)}</td>
+                <td>₹100</td>
+              </tr>`).join("") : `<tr><td colspan="5">No events recorded.</td></tr>`}
+          </tbody>
         </table>
-        <div style="margin-top:12px;font-size:12px;color:#475569;">Bring original Aadhaar Card + this receipt on 26 Jan 2027.<br><strong>Competition Coordinator:</strong> Hasan Sheikh (8779324776) | <strong>Helpline:</strong> Prashant Kuthe (8793736880)</div>
-        <button class="btn-dark no-print" style="width:100%;margin-top:12px;" onclick="window.print()">Print / Save as PDF</button>
+
+        <div class="rc-rules-box">
+          <div class="rc-section-title" style="margin-bottom:4px;">Rules &amp; Guidelines / नियम व सूचना</div>
+          <ol class="rc-rules-list">
+            <li><strong>Online registration is compulsory</strong> at https://panvel-swimming-2027.vercel.app/. Entry fee: <strong>₹100/- per race</strong>.
+              <span class="mr">ऑनलाइन नोंदणी करणे अनिवार्य आहे. प्रवेश शुल्क: प्रति शर्यत ₹100/-.</span></li>
+            <li>Participants may take part in <strong>any number of events</strong> in their eligible age group(s). <strong>Lower age groups are not allowed</strong> (same or higher group only).
+              <span class="mr">स्पर्धक त्यांच्या पात्र वयोगटातील कितीही स्पर्धांमध्ये सहभागी होऊ शकतात. कनिष्ठ वयोगटात सहभाग घेता येणार नाही (फक्त स्वतःचा किंवा वरचा वयोगट).</span></li>
+            <li>Events will be conducted <strong>separately for Boys and Girls</strong> in each age group.
+              <span class="mr">प्रत्येक वयोगटात मुले व मुलींसाठी स्वतंत्र स्पर्धा घेण्यात येतील.</span></li>
+            <li><strong>Original physical Aadhaar Card</strong> and a printed/digital copy of <strong>this receipt</strong> are mandatory at the venue for verification.
+              <span class="mr">स्पर्धेच्या ठिकाणी मूळ आधार कार्ड (प्रत्यक्ष प्रत) आणि या पावतीची प्रत सोबत आणणे अनिवार्य आहे.</span></li>
+            <li>All events will be conducted on a <strong>Time Trial basis</strong>. The Official / Referee's decision will be <strong>final and binding</strong>.
+              <span class="mr">सर्व स्पर्धा 'टाईम ट्रायल' पद्धतीने घेण्यात येतील. पंच / रेफ्री यांचा निर्णय अंतिम व बंधनकारक राहील.</span></li>
+            <li>The <strong>top three winners</strong> in each individual event will be awarded <strong>Medals</strong> in their respective age group.
+              <span class="mr">प्रत्येक वैयक्तिक स्पर्धेतील प्रथम तीन विजेत्यांना त्यांच्या वयोगटात पदके देऊन सन्मानित केले जाईल.</span></li>
+            <li>Swimmers must report on time at the desk: <strong>U-10, U-12, U-14 at 9:00 AM</strong> | <strong>U-6, U-8 at 1:30 PM</strong>.
+              <span class="mr">स्पर्धकांनी वेळेत हजेरी लावावी: U-10, U-12, U-14 — स. 9:00 वाजता | U-6, U-8 — दु. 1:30 वाजता.</span></li>
+          </ol>
+        </div>
+
+        <div class="rc-footer">
+          <div><strong>⚠️ Mandatory at Venue:</strong> Original Aadhaar Card + This Receipt</div>
+          <div><strong>Competition Coordinator:</strong> Hasan Sheikh (8779324776) &nbsp;|&nbsp; <strong>Helpline:</strong> Prashant Kuthe (8793736880)</div>
+        </div>
       </div>`;
+
+    renderReceiptQr(qrPayload);
+    showView("receipt");
+  }
+
+  function printReceipt() {
+    const prevTitle = document.title;
+    if (LAST_RECEIPT) {
+      const safeName = String(LAST_RECEIPT.fullName || "Swimmer").replace(/[^a-zA-Z0-9]+/g, "_");
+      document.title = `Receipt_Bib${LAST_RECEIPT.bibNo}_${safeName}`;
+    }
+    window.print();
+    setTimeout(() => { document.title = prevTitle; }, 600);
   }
 
   renderAgeCards();
