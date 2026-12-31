@@ -67,9 +67,15 @@
     .ag-pill.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 4px 12px rgba(3,105,161,0.28); }
     .ag-pill.locked, .ag-pill:disabled { background:#e2e8f0; color:#94a3b8; border-color:#cbd5e1; cursor:not-allowed; text-decoration:line-through; opacity:0.65; }
 
-    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:8px 0 14px; padding:4px; border-radius:10px; }
-    .ev-chip { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13.5px; font-weight:600; cursor:pointer; }
+    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:8px 0 12px; padding:4px; border-radius:10px; }
+    .ev-chip { display:flex; align-items:center; gap:8px; padding:10px; border:1.5px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13.5px; font-weight:600; cursor:pointer; }
+    .ev-chip.selected { border-color:var(--primary); background:#e0f2fe; color:#0c4a6e; }
     .ev-chip input { width:auto; margin:0; }
+
+    .sel-summary { background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:13px; }
+    .sel-tag { display:inline-flex; align-items:center; gap:6px; background:#0369a1; color:#fff; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; margin:4px 4px 0 0; }
+    .sel-tag span { cursor:pointer; font-weight:900; opacity:0.85; }
+
     .receipt-box { border:2px solid var(--primary); border-radius:12px; padding:18px; background:#fff; margin-top:12px; }
     .receipt-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; font-size:13.5px; margin:12px 0; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
@@ -132,7 +138,7 @@
       <div><label>School / Academy <span class="req">*</span></label><input id="fSchool" oninput="highlightNextField()" required></div>
       <div><label>Coach Name</label><input id="fCoach" oninput="highlightNextField()"></div>
       <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="fPhone" inputmode="numeric" maxlength="10" oninput="highlightNextField()" required></div>
-      <div><label>Aadhaar Card Photo / PDF (Optional)</label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()"></div>
+      <div><label>Aadhaar Card Photo / PDF <span class="req">*</span></label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()" required></div>
     </div>
 
     <!-- AGE GROUP PILLS RIGHT ABOVE EVENTS -->
@@ -140,8 +146,9 @@
     <div id="agePillsBox" class="ag-pills"></div>
     <div id="ageLockMsg" style="font-size:12.5px;font-weight:700;margin-bottom:12px;color:var(--muted);">Enter Date of Birth above to unlock eligible age group(s).</div>
 
-    <label>Select Event(s) <span class="req">*</span></label>
+    <label>Select Event(s) <span class="req">*</span> <span style="font-weight:500;color:var(--muted);">(You can select multiple events across eligible groups)</span></label>
     <div id="formEventsBox" class="ev-grid"></div>
+    <div id="selectedEventsSummary" class="sel-summary hidden"></div>
 
     <button id="payBtn" class="btn-ok" style="width:100%;padding:14px;font-size:15px;" onclick="startPayment()">Pay ₹0 &amp; Register</button>
     <div id="regReceiptOut"></div>
@@ -176,6 +183,7 @@
 
   let MIN_AGE_IDX = -1;
   let SELECTED_AGE_IDX = -1;
+  const SELECTED_EVENTS = new Set();
 
   const I18N = {
     en: {
@@ -272,7 +280,7 @@
   }
 
   function highlightNextField() {
-    const ids = ["fName", "fDob", "fSchool", "fPhone"];
+    const ids = ["fName", "fDob", "fSchool", "fPhone", "fAadhaar"];
     ids.forEach(id => document.getElementById(id).classList.remove("next-glow"));
     const evBox = document.getElementById("formEventsBox");
     const payBtn = document.getElementById("payBtn");
@@ -281,6 +289,13 @@
 
     for (const id of ids) {
       const el = document.getElementById(id);
+      if (id === "fAadhaar") {
+        if (!el.files || !el.files.length) {
+          el.classList.add("next-glow");
+          return;
+        }
+        continue;
+      }
       const val = (el.value || "").trim();
       if (!val || (id === "fPhone" && val.replace(/\D/g, "").length < 10)) {
         el.classList.add("next-glow");
@@ -288,7 +303,7 @@
       }
     }
     if (SELECTED_AGE_IDX < 0) return;
-    if (!document.querySelectorAll(".ev-cb:checked").length) {
+    if (!SELECTED_EVENTS.size) {
       evBox.classList.add("next-glow");
       return;
     }
@@ -320,6 +335,17 @@
     highlightNextField();
   }
 
+  function pruneIneligibleEvents() {
+    if (MIN_AGE_IDX === -1) {
+      SELECTED_EVENTS.clear();
+      return;
+    }
+    const allowedPrefixes = AGE_GROUPS.slice(MIN_AGE_IDX).map(g => g.short + " ");
+    Array.from(SELECTED_EVENTS).forEach(ev => {
+      if (!allowedPrefixes.some(p => ev.startsWith(p))) SELECTED_EVENTS.delete(ev);
+    });
+  }
+
   function autoSelectAgeGroup() {
     const dob = document.getElementById("fDob").value;
     const msg = document.getElementById("ageLockMsg");
@@ -328,11 +354,13 @@
     if (!dob) {
       MIN_AGE_IDX = -1;
       SELECTED_AGE_IDX = -1;
+      SELECTED_EVENTS.clear();
       msg.style.color = "var(--muted)";
       msg.textContent = "Enter Date of Birth above to unlock eligible age group(s).";
       payBtn.disabled = true;
       renderAgePills();
       renderFormEvents();
+      renderSelectedSummary();
       return;
     }
 
@@ -344,6 +372,8 @@
     else if (yr >= 2013) MIN_AGE_IDX = 4;
     else MIN_AGE_IDX = -1;
 
+    pruneIneligibleEvents();
+
     if (MIN_AGE_IDX === -1) {
       SELECTED_AGE_IDX = -1;
       msg.style.color = "#dc2626";
@@ -351,6 +381,7 @@
       payBtn.disabled = true;
       renderAgePills();
       renderFormEvents();
+      renderSelectedSummary();
       return;
     }
 
@@ -363,6 +394,22 @@
 
     renderAgePills();
     renderFormEvents();
+    renderSelectedSummary();
+  }
+
+  function toggleEvent(evName, checked) {
+    if (checked) SELECTED_EVENTS.add(evName);
+    else SELECTED_EVENTS.delete(evName);
+    renderFormEvents();
+    renderSelectedSummary();
+    highlightNextField();
+  }
+
+  function removeEvent(evName) {
+    SELECTED_EVENTS.delete(evName);
+    renderFormEvents();
+    renderSelectedSummary();
+    highlightNextField();
   }
 
   function renderFormEvents() {
@@ -373,16 +420,32 @@
     }
     const grp = AGE_GROUPS[SELECTED_AGE_IDX].key;
     const evs = GROUP_EVENTS[grp] || [];
-    document.getElementById("formEventsBox").innerHTML = evs.map(ev => `
-      <label class="ev-chip">
-        <input type="checkbox" class="ev-cb" value="${ev}" onchange="updatePayBtn();highlightNextField()">
+    document.getElementById("formEventsBox").innerHTML = evs.map(ev => {
+      const isChecked = SELECTED_EVENTS.has(ev);
+      return `<label class="ev-chip ${isChecked ? "selected" : ""}">
+        <input type="checkbox" class="ev-cb" value="${ev}" ${isChecked ? "checked" : ""} onchange="toggleEvent('${ev}', this.checked)">
         <span>${ev}</span>
-      </label>`).join("");
+      </label>`;
+    }).join("");
     updatePayBtn();
   }
 
+  function renderSelectedSummary() {
+    const box = document.getElementById("selectedEventsSummary");
+    if (!SELECTED_EVENTS.size) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    box.classList.remove("hidden");
+    const list = Array.from(SELECTED_EVENTS);
+    box.innerHTML = `<strong>Selected Events (${list.length} · ₹${list.length * 100}):</strong><div>` +
+      list.map(ev => `<span class="sel-tag">${ev} <span onclick="removeEvent('${ev}')">×</span></span>`).join("") +
+      `</div>`;
+  }
+
   function updatePayBtn() {
-    const cnt = document.querySelectorAll(".ev-cb:checked").length;
+    const cnt = SELECTED_EVENTS.size;
     document.getElementById("payBtn").textContent = `Pay ₹${cnt * 100} & Register`;
   }
 
@@ -402,12 +465,13 @@
     const school = document.getElementById("fSchool").value.trim();
     const coach = document.getElementById("fCoach").value.trim();
     const parentPhone = document.getElementById("fPhone").value.trim().replace(/\D/g, "");
-    const events = Array.from(document.querySelectorAll(".ev-cb:checked")).map(c => c.value);
+    const events = Array.from(SELECTED_EVENTS);
     const fileInput = document.getElementById("fAadhaar");
 
-    if (SELECTED_AGE_IDX < 0) return alert("Please enter a valid Date of Birth (born 2013 or later).");
-    const ageGroup = AGE_GROUPS[SELECTED_AGE_IDX].key;
+    if (MIN_AGE_IDX < 0) return alert("Please enter a valid Date of Birth (born 2013 or later).");
+    const ageGroup = AGE_GROUPS[MIN_AGE_IDX].key;
     if (!fullName || !dob || !school || parentPhone.length < 10) { highlightNextField(); return alert("Please fill all required (*) fields."); }
+    if (!fileInput.files || !fileInput.files.length) { highlightNextField(); return alert("Aadhaar Card Photo / PDF is required."); }
     if (!events.length) { highlightNextField(); return alert("Please select at least one event."); }
     if (typeof Razorpay === "undefined") return alert("Payment gateway did not load. Please disable ad-blocker / Brave Shields or refresh.");
 
@@ -419,8 +483,7 @@
     const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
-      let aadhaarFile = null;
-      if (fileInput.files && fileInput.files[0]) aadhaarFile = await readFileBase64(fileInput.files[0]);
+      const aadhaarFile = await readFileBase64(fileInput.files[0]);
 
       const orderRes = await fetch("/api/create-order", {
         method: "POST",
