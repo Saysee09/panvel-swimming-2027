@@ -1,72 +1,89 @@
-const crypto = require("crypto");
+const Razorpay = require("razorpay");
 
-module.exports = async function handler(req, res) {
+const FEE_PER_EVENT_INR = 100;
+
+module.exports = async (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
   if (req.method !== "POST") {
-    return res.status(405).json({ success: false, error: "Method not allowed" });
+    return res.status(405).json({ success: false, error: "Method not allowed. Use POST." });
   }
 
   try {
-    const { amount, currency = "INR", receipt } = req.body || {};
-    const numericAmount = Number(amount);
-
-    if (!Number.isFinite(numericAmount) || numericAmount < 100) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid amount. Minimum amount is 100 paise (₹1.00)."
-      });
-    }
-
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = (process.env.RAZORPAY_KEY_ID || "").trim();
+    const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
 
     if (!keyId || !keySecret) {
-      return res.status(401).json({
-        success: false,
-        error: "Razorpay credentials are not configured on the server."
-      });
-    }
-
-    const authHeader = "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-    const safeReceipt = String(receipt || `pnv_${Date.now()}`).slice(0, 40);
-
-    const rzRes = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        Authorization: authHeader,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        amount: Math.round(numericAmount),
-        currency,
-        receipt: safeReceipt
-      })
-    });
-
-    const data = await rzRes.json();
-
-    if (!rzRes.ok) {
-      if (rzRes.status === 401) {
-        return res.status(401).json({
-          success: false,
-          error: "Razorpay authentication failed."
-        });
-      }
       return res.status(500).json({
         success: false,
-        error: data?.error?.description || "Failed to create Razorpay order."
+        error: "Missing RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET in Vercel Environment Variables."
       });
     }
+
+    const body = typeof req.body === "string"
+      ? JSON.parse(req.body || "{}")
+      : (req.body || {});
+
+    const events = Array.isArray(body.events) ? body.events.filter(Boolean) : [];
+    let amountInr = 0;
+
+    // Calculate server-side from events (₹100 each) so the amount cannot be tampered with
+    if (events.length > 0) {
+      amountInr = events.length * FEE_PER_EVENT_INR;
+    } else if (body.amount !== undefined && Number(body.amount) > 0) {
+      amountInr = Number(body.amount);
+    }
+
+    const amountPaise = Math.round(amountInr * 100);
+    if (!Number.isFinite(amountPaise) || amountPaise < 100) {
+      return res.status(400).json({
+        success: false,
+        error: "Invalid amount or no events selected."
+      });
+    }
+
+    const razorpay = new Razorpay({
+      key_id: keyId,
+      key_secret: keySecret
+    });
+
+    const receipt = `pnv_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`.slice(0, 40);
+
+    const order = await razorpay.orders.create({
+      amount: amountPaise,
+      currency: "INR",
+      receipt,
+      notes: {
+        swimmer: String(body.fullName || "").trim().slice(0, 100),
+        phone: String(body.parentPhone || "").replace(/\D/g, "").slice(-10),
+        events: events.join(", ").slice(0, 250)
+      }
+    });
 
     return res.status(200).json({
       success: true,
-      order_id: data.id,
-      amount: data.amount,
-      currency: data.currency
+      orderId: order.id,
+      id: order.id,
+      keyId,
+      key: keyId,
+      amount: order.amount,
+      currency: order.currency
     });
   } catch (err) {
-    return res.status(500).json({
-      success: false,
-      error: err.message || "Internal server error while creating order."
-    });
+    const status = err && Number.isInteger(err.statusCode) && err.statusCode >= 400 && err.statusCode < 600
+      ? err.statusCode
+      : 500;
+    const message =
+      (err && err.error && err.error.description) ||
+      (err && err.message) ||
+      "Failed to create Razorpay order.";
+    console.error("create-order error:", err);
+    return res.status(status).json({ success: false, error: message });
   }
 };
