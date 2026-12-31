@@ -6,7 +6,7 @@
   <title>Panvel Taluka Swimming Competition 2027</title>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
-    :root { --primary:#0369a1; --dark:#0f172a; --muted:#475569; --bg:#f1f5f9; --border:#cbd5e1; --ok:#16a34a; --accent:#ea580c; }
+    :root { --primary:#0369a1; --dark:#0f172a; --muted:#475569; --bg:#f1f5f9; --border:#cbd5e1; --ok:#16a34a; --red:#dc2626; }
     * { box-sizing:border-box; font-family:Inter,system-ui,-apple-system,sans-serif; }
     body { margin:0; background:var(--bg); color:var(--dark); padding:14px; }
     .wrap { max-width:860px; margin:0 auto; }
@@ -28,17 +28,40 @@
     .age-title { font-weight:800; font-size:15px; color:var(--dark); }
     .age-year { display:inline-block; margin:4px 0 8px; padding:3px 9px; border-radius:999px; background:#e0f2fe; color:#0369a1; font-size:12.5px; font-weight:700; }
     .age-evs { margin:0; padding-left:18px; font-size:13px; color:var(--muted); line-height:1.55; }
-    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:14px; }
-    button { padding:12px 16px; border:none; border-radius:10px; font-weight:700; cursor:pointer; font-size:14.5px; transition:transform 0.1s ease, filter 0.15s ease; }
+    .important-box { background:#fef2f2; border:1.5px solid #fca5a5; border-left:5px solid var(--red); color:#7f1d1d; border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.65; margin-top:12px; }
+    .important-box strong { color:#b91c1c; }
+    .cta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:16px; }
+    button { padding:12px 16px; border:none; border-radius:10px; font-weight:700; cursor:pointer; font-size:14.5px; transition:transform 0.12s ease, filter 0.15s ease; }
     button:active { transform:scale(0.97); }
+    button:disabled { opacity:0.7; cursor:wait; }
     .btn-primary { background:var(--primary); color:#fff; }
     .btn-ok { background:var(--ok); color:#fff; }
     .btn-dark { background:var(--dark); color:#fff; }
     .btn-light { background:#e2e8f0; color:var(--dark); }
+
+    /* Slow glow & pop animations */
+    @keyframes popGlowGreen {
+      0%, 100% { transform:scale(1); box-shadow:0 0 0 0 rgba(22,163,74,0.45); }
+      50% { transform:scale(1.025); box-shadow:0 0 18px 4px rgba(22,163,74,0.55); }
+    }
+    @keyframes popGlowBlue {
+      0%, 100% { transform:scale(1); box-shadow:0 0 0 0 rgba(3,105,161,0.45); }
+      50% { transform:scale(1.025); box-shadow:0 0 18px 4px rgba(3,105,161,0.55); }
+    }
+    @keyframes fieldGlow {
+      0%, 100% { border-color:#0369a1; box-shadow:0 0 0 2px rgba(3,105,161,0.2); }
+      50% { border-color:#0284c7; box-shadow:0 0 12px 3px rgba(2,132,199,0.45); }
+    }
+    .glow-green { animation:popGlowGreen 2.4s ease-in-out infinite; }
+    .glow-blue { animation:popGlowBlue 2.4s ease-in-out infinite 1.2s; }
+    .next-glow { animation:fieldGlow 2s ease-in-out infinite !important; background:#f0f9ff !important; }
+
     .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px; }
     label { display:block; font-size:12.5px; font-weight:700; color:var(--muted); margin-bottom:4px; }
-    input, select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
-    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:8px 0 12px; }
+    .req { color:var(--red); font-weight:800; }
+    input, select { width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:9px; font-size:14px; background:#fff; transition:border-color 0.15s ease, box-shadow 0.15s ease; }
+    input:focus, select:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.18); }
+    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:8px 0 12px; padding:4px; border-radius:10px; }
     .ev-chip { display:flex; align-items:center; gap:8px; padding:10px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13.5px; font-weight:600; cursor:pointer; }
     .ev-chip input { width:auto; margin:0; }
     .receipt-box { border:2px solid var(--primary); border-radius:12px; padding:18px; background:#fff; margin-top:12px; }
@@ -79,11 +102,11 @@
       <p id="t-age-sub" style="margin:0 0 10px;font-size:13px;color:var(--muted);">Check your child's birth year below before registering. Participants can enter any number of events in their own age group.</p>
       <div class="age-grid" id="ageCardsBox"></div>
 
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;font-size:13px;line-height:1.6;margin-top:10px;" id="t-rules-quick"></div>
+      <div class="important-box" id="t-rules-quick"></div>
 
       <div class="cta-grid">
-        <button class="btn-ok" onclick="showView('register')" id="t-btn-reg">🏊 Register Now (New Entry)</button>
-        <button class="btn-primary" onclick="showView('lookup')" id="t-btn-lookup">📄 Already Registered? Download Receipt</button>
+        <button class="btn-ok glow-green" onclick="showView('register')" id="t-btn-reg">🏊 Register Now (New Entry)</button>
+        <button class="btn-primary glow-blue" onclick="showView('lookup')" id="t-btn-lookup">📄 Already Registered? Download Receipt</button>
       </div>
     </div>
   </div>
@@ -96,10 +119,10 @@
     </div>
     <h2 style="margin:0 0 12px;" id="t-form-hdr">Swimmer Registration Form</h2>
     <div class="form-grid">
-      <div><label id="l-name">Swimmer Full Name *</label><input id="fName" required></div>
-      <div><label id="l-dob">Date of Birth *</label><input id="fDob" type="date" onchange="autoSelectAgeGroup()" required></div>
-      <div><label id="l-agegrp">Age Group (Auto from Birth Year)</label>
-        <select id="fAgeGroup" onchange="renderFormEvents()">
+      <div><label>Swimmer Full Name <span class="req">*</span></label><input id="fName" oninput="highlightNextField()" required></div>
+      <div><label>Date of Birth <span class="req">*</span></label><input id="fDob" type="date" onchange="autoSelectAgeGroup();highlightNextField()" required></div>
+      <div><label>Age Group (Auto from Birth Year)</label>
+        <select id="fAgeGroup" onchange="renderFormEvents();highlightNextField()">
           <option value="Under-6">Under 6 (Born 2021 &amp; Below)</option>
           <option value="Under-8">Under 8 (Born 2019 &amp; 2020)</option>
           <option value="Under-10">Under 10 (Born 2017 &amp; 2018)</option>
@@ -107,16 +130,16 @@
           <option value="Under-14">Under 14 (Born 2013 &amp; 2014)</option>
         </select>
       </div>
-      <div><label id="l-gender">Gender *</label>
-        <select id="fGender"><option value="Male">Male / Boy</option><option value="Female">Female / Girl</option></select>
+      <div><label>Gender <span class="req">*</span></label>
+        <select id="fGender" onchange="highlightNextField()"><option value="Male">Male / Boy</option><option value="Female">Female / Girl</option></select>
       </div>
-      <div><label id="l-school">School / Academy *</label><input id="fSchool" required></div>
-      <div><label id="l-coach">Coach Name</label><input id="fCoach"></div>
-      <div><label id="l-phone">Parent Mobile Number (10 digits) *</label><input id="fPhone" inputmode="numeric" maxlength="10" required></div>
-      <div><label id="l-aadhaar">Aadhaar Card Photo / PDF *</label><input id="fAadhaar" type="file" accept="image/*,.pdf"></div>
+      <div><label>School / Academy <span class="req">*</span></label><input id="fSchool" oninput="highlightNextField()" required></div>
+      <div><label>Coach Name</label><input id="fCoach" oninput="highlightNextField()"></div>
+      <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="fPhone" inputmode="numeric" maxlength="10" oninput="highlightNextField()" required></div>
+      <div><label>Aadhaar Card Photo / PDF (Optional)</label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()"></div>
     </div>
 
-    <label id="l-events">Select Event(s) *</label>
+    <label>Select Event(s) <span class="req">*</span></label>
     <div id="formEventsBox" class="ev-grid"></div>
 
     <button id="payBtn" class="btn-ok" style="width:100%;padding:14px;font-size:15px;" onclick="startPayment()">Pay ₹0 &amp; Register</button>
@@ -131,9 +154,9 @@
     <h2 style="margin:0 0 6px;" id="t-lookup-hdr">Already Registered — Download Receipt</h2>
     <p style="margin:0 0 12px;font-size:13px;color:var(--muted);" id="t-lookup-sub">Enter Parent Mobile Number + Date of Birth (OR your Registration Code) to download your receipt.</p>
     <div class="form-grid no-print">
-      <div><label id="l-lphone">Parent Mobile Number</label><input id="lPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
-      <div><label id="l-ldob">Swimmer Date of Birth</label><input id="lDob" type="date"></div>
-      <div><label id="l-lreg">OR Registration Code</label><input id="lRegCode" placeholder="e.g. PNV-697556"></div>
+      <div><label>Parent Mobile Number</label><input id="lPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile"></div>
+      <div><label>Swimmer Date of Birth</label><input id="lDob" type="date"></div>
+      <div><label>OR Registration Code</label><input id="lRegCode" placeholder="e.g. PNV-697556"></div>
     </div>
     <button id="lookupBtn" class="btn-primary no-print" style="width:100%;" onclick="lookupReceipt()">Find &amp; Show Receipt</button>
     <div id="lookupOut"></div>
@@ -153,7 +176,7 @@
       fee: "💳 Entry Fee: ₹100 / Race",
       ageHdr: "Age Groups & Birth Years (Eligibility)",
       ageSub: "Check your child's birth year below before registering. Participants can enter any number of events in their own age group.",
-      rules: "<strong>Important:</strong> Last Date: <strong>21 Jan 2027 (11:59 PM)</strong> · Time Trial format · Separate events for Boys & Girls · Bring <strong>Original Aadhaar Card + Receipt</strong> to venue.<br><strong>Helpline:</strong> Hasan Sheikh (8779324776) | Prashant Kuthe (8793736880)",
+      rules: "<strong>IMPORTANT:</strong> Last Date: <strong>21 Jan 2027 (11:59 PM)</strong> · Time Trial format · Separate events for Boys & Girls · Bring <strong>Original Aadhaar Card + Receipt</strong> to the venue.<br><strong>Competition Coordinator:</strong> Hasan Sheikh (8779324776) &nbsp;|&nbsp; <strong>Helpline:</strong> Prashant Kuthe (8793736880)",
       btnReg: "🏊 Register Now (New Entry)",
       btnLookup: "📄 Already Registered? Download Receipt",
       back: "← Back to Details",
@@ -169,7 +192,7 @@
       fee: "💳 प्रवेश शुल्क: ₹१०० / स्पर्धा",
       ageHdr: "वयोगट आणि जन्मवर्ष (पात्रता)",
       ageSub: "नोंदणी करण्यापूर्वी खालील जन्मवर्ष तपासा. स्पर्धक स्वतःच्या वयोगटातील कितीही स्पर्धांमध्ये सहभागी होऊ शकतात.",
-      rules: "<strong>महत्त्वाचे:</strong> अंतिम तारीख: <strong>२१ जानेवारी २०२७ (रात्री ११:५९)</strong> · टाईम ट्रायल पद्धत · मुले व मुलींसाठी स्वतंत्र स्पर्धा · स्पर्धेला <strong>मूळ आधार कार्ड व पावती</strong> अनिवार्य.<br><strong>संपर्क:</strong> हसन शेख (8779324776) | प्रशांत कुथे (8793736880)",
+      rules: "<strong>महत्त्वाचे:</strong> अंतिम तारीख: <strong>२१ जानेवारी २०२७ (रात्री ११:५९)</strong> · टाईम ट्रायल पद्धत · मुले व मुलींसाठी स्वतंत्र स्पर्धा · स्पर्धेला <strong>मूळ आधार कार्ड व पावती</strong> अनिवार्य.<br><strong>स्पर्धा समन्वयक (Coordinator):</strong> हसन शेख (8779324776) &nbsp;|&nbsp; <strong>हेल्पलाइन:</strong> प्रशांत कुथे (8793736880)",
       btnReg: "🏊 नवीन नोंदणी करा (Register Now)",
       btnLookup: "📄 आधीच नोंदणी केली आहे? पावती डाउनलोड करा",
       back: "← मागे जा",
@@ -185,7 +208,7 @@
       fee: "💳 प्रवेश शुल्क: ₹100 / रेस",
       ageHdr: "आयु वर्ग और जन्म वर्ष (पात्रता)",
       ageSub: "रजिस्ट्रेशन से पहले नीचे जन्म वर्ष जांचें। प्रतिभागी अपने आयु वर्ग की कितनी भी स्पर्धाओं में भाग ले सकते हैं।",
-      rules: "<strong>महत्वपूर्ण:</strong> अंतिम तिथि: <strong>21 जनवरी 2027 (रात 11:59)</strong> · टाइम ट्रायल आधार · लड़के व लड़कियों के लिए अलग रेस · स्थल पर <strong>मूल आधार कार्ड व रसीद</strong> अनिवार्य।<br><strong>संपर्क:</strong> हसन शेख (8779324776) | प्रशांत कुथे (8793736880)",
+      rules: "<strong>महत्वपूर्ण:</strong> अंतिम तिथि: <strong>21 जनवरी 2027 (रात 11:59)</strong> · टाइम ट्रायल आधार · लड़के व लड़कियों के लिए अलग रेस · स्थल पर <strong>मूल आधार कार्ड व रसीद</strong> अनिवार्य।<br><strong>प्रतियोगिता समन्वयक (Coordinator):</strong> हसन शेख (8779324776) &nbsp;|&nbsp; <strong>हेल्पलाइन:</strong> प्रशांत कुथे (8793736880)",
       btnReg: "🏊 नया रजिस्ट्रेशन करें (Register Now)",
       btnLookup: "📄 पहले से रजिस्टर्ड हैं? रसीद डाउनलोड करें",
       back: "← वापस जाएं",
@@ -237,7 +260,33 @@
     ["home", "register", "lookup"].forEach(k => {
       document.getElementById("view-" + k).classList.toggle("hidden", k !== v);
     });
+    if (v === "register") highlightNextField();
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Highlights the next empty required field so parents always see what to fill next
+  function highlightNextField() {
+    const ids = ["fName", "fDob", "fSchool", "fPhone"];
+    ids.forEach(id => document.getElementById(id).classList.remove("next-glow"));
+    const evBox = document.getElementById("formEventsBox");
+    const payBtn = document.getElementById("payBtn");
+    evBox.classList.remove("next-glow");
+    payBtn.classList.remove("glow-green");
+
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      const val = (el.value || "").trim();
+      if (!val || (id === "fPhone" && val.replace(/\D/g, "").length < 10)) {
+        el.classList.add("next-glow");
+        return;
+      }
+    }
+    const checked = document.querySelectorAll(".ev-cb:checked").length;
+    if (!checked) {
+      evBox.classList.add("next-glow");
+      return;
+    }
+    payBtn.classList.add("glow-green");
   }
 
   function renderAgeCards() {
@@ -267,7 +316,7 @@
     const evs = GROUP_EVENTS[grp] || [];
     document.getElementById("formEventsBox").innerHTML = evs.map(ev => `
       <label class="ev-chip">
-        <input type="checkbox" class="ev-cb" value="${ev}" onchange="updatePayBtn()">
+        <input type="checkbox" class="ev-cb" value="${ev}" onchange="updatePayBtn();highlightNextField()">
         <span>${ev}</span>
       </label>`).join("");
     updatePayBtn();
@@ -294,16 +343,29 @@
     const gender = document.getElementById("fGender").value;
     const school = document.getElementById("fSchool").value.trim();
     const coach = document.getElementById("fCoach").value.trim();
-    const parentPhone = document.getElementById("fPhone").value.trim();
+    const parentPhone = document.getElementById("fPhone").value.trim().replace(/\D/g, "");
     const events = Array.from(document.querySelectorAll(".ev-cb:checked")).map(c => c.value);
     const fileInput = document.getElementById("fAadhaar");
 
-    if (!fullName || !dob || !school || parentPhone.length < 10) return alert("Please fill all required fields.");
-    if (!events.length) return alert("Please select at least one event.");
-    const amount = events.length * 100;
+    if (!fullName || !dob || !school || parentPhone.length < 10) {
+      highlightNextField();
+      return alert("Please fill all required (*) fields.");
+    }
+    if (!events.length) {
+      highlightNextField();
+      return alert("Please select at least one event.");
+    }
+    if (typeof Razorpay === "undefined") {
+      return alert("Payment gateway did not load. Please disable ad-blocker / Brave Shields or refresh the page.");
+    }
 
+    const amount = events.length * 100;
     const btn = document.getElementById("payBtn");
-    btn.disabled = true; btn.textContent = "Creating Order…";
+    btn.disabled = true;
+    btn.textContent = "Opening Payment…";
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     try {
       let aadhaarFile = null;
@@ -312,54 +374,77 @@
       const orderRes = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, fullName, parentPhone })
+        body: JSON.stringify({ amount, events, fullName, parentPhone }),
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
+
+      if (!orderRes.ok) {
+        const errTxt = await orderRes.text();
+        throw new Error(`Payment server error (${orderRes.status}): ${errTxt.slice(0, 120)}`);
+      }
       const orderData = await orderRes.json();
-      if (!orderData.orderId && !orderData.id) throw new Error(orderData.error || "Order creation failed");
+      const orderId = orderData.orderId || orderData.id;
+      const keyId = orderData.keyId || orderData.key;
+      if (!orderId || !keyId) throw new Error(orderData.error || "Could not initialize payment.");
 
       const rzp = new Razorpay({
-        key: orderData.keyId || orderData.key,
+        key: keyId,
         amount: amount * 100,
         currency: "INR",
         name: "Panvel Swimming 2027",
         description: events.join(", "),
-        order_id: orderData.orderId || orderData.id,
+        order_id: orderId,
         prefill: { name: fullName, contact: parentPhone },
+        modal: {
+          ondismiss: function () {
+            btn.disabled = false;
+            updatePayBtn();
+          }
+        },
         handler: async function (resp) {
-          btn.textContent = "Verifying Payment…";
-          const vRes = await fetch("/api/verify-payment", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(resp)
-          });
-          const vData = await vRes.json();
-          if (!vData.verified && !vData.success) return alert("Payment verification failed.");
+          btn.disabled = true;
+          btn.textContent = "Saving Registration…";
+          try {
+            const vRes = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(resp)
+            });
+            const vData = await vRes.json();
+            if (!vData.verified && !vData.success) return alert("Payment verification failed. Please contact Helpline: 8793736880.");
 
-          const regRes = await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            body: JSON.stringify({
-              action: "register", fullName, dob, ageGroup, gender, school, coach, parentPhone,
-              events, paymentId: resp.razorpay_payment_id, orderId: resp.razorpay_order_id,
-              paidContact: vData.contact || "", paidMethod: vData.method || "", paidVpa: vData.vpa || "",
-              aadhaarFile, paymentTimestampEpoch: Date.now()
-            })
-          });
-          const regData = await regRes.json();
-          if (!regData.success) return alert(regData.error || "Registration save failed.");
+            const regRes = await fetch(APPS_SCRIPT_URL, {
+              method: "POST",
+              body: JSON.stringify({
+                action: "register", fullName, dob, ageGroup, gender, school, coach, parentPhone,
+                events, paymentId: resp.razorpay_payment_id, orderId: resp.razorpay_order_id,
+                paidContact: vData.contact || "", paidMethod: vData.method || "", paidVpa: vData.vpa || "",
+                aadhaarFile, paymentTimestampEpoch: Date.now()
+              })
+            });
+            const regData = await regRes.json();
+            if (!regData.success) return alert(regData.error || "Registration save failed.");
 
-          renderReceiptCard("regReceiptOut", {
-            bibNo: regData.bibNo, regCode: regData.regCode, fullName, dob, ageGroup, gender,
-            school, coach, parentPhone, totalFee: regData.totalFee, paymentId: resp.razorpay_payment_id,
-            paymentTimestampIST: regData.paymentTimestampIST,
-            events: (regData.assignedBatches || []).map(b => ({ eventKey: b, batch: "", lane: "-" }))
-          });
+            renderReceiptCard("regReceiptOut", {
+              bibNo: regData.bibNo, regCode: regData.regCode, fullName, dob, ageGroup, gender,
+              school, coach, parentPhone, totalFee: regData.totalFee, paymentId: resp.razorpay_payment_id,
+              paymentTimestampIST: regData.paymentTimestampIST,
+              events: (regData.assignedBatches || []).map(b => ({ eventKey: b, batch: "", lane: "-" }))
+            });
+            document.getElementById("regReceiptOut").scrollIntoView({ behavior: "smooth" });
+          } finally {
+            btn.disabled = false;
+            updatePayBtn();
+          }
         }
       });
       rzp.open();
     } catch (err) {
-      alert("Error: " + err.message);
-    } finally {
-      btn.disabled = false; updatePayBtn();
+      clearTimeout(timeoutId);
+      alert(err.name === "AbortError" ? "Payment request timed out. Please check your internet and try again." : ("Payment Error: " + err.message));
+      btn.disabled = false;
+      updatePayBtn();
     }
   }
 
@@ -413,7 +498,7 @@
           <thead><tr><th>Event / Batch</th><th>Lane</th></tr></thead>
           <tbody>${(r.events || []).map(e => `<tr><td><strong>${e.eventKey}${e.batch ? "-" + e.batch : ""}</strong></td><td>${e.lane}</td></tr>`).join("")}</tbody>
         </table>
-        <div style="margin-top:12px;font-size:12px;color:#475569;">Bring original Aadhaar Card + this receipt on 26 Jan 2027. Helpline: 8779324776 / 8793736880.</div>
+        <div style="margin-top:12px;font-size:12px;color:#475569;">Bring original Aadhaar Card + this receipt on 26 Jan 2027.<br><strong>Competition Coordinator:</strong> Hasan Sheikh (8779324776) | <strong>Helpline:</strong> Prashant Kuthe (8793736880)</div>
         <button class="btn-dark no-print" style="width:100%;margin-top:12px;" onclick="window.print()">Print / Save as PDF</button>
       </div>`;
   }
