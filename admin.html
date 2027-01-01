@@ -85,6 +85,33 @@
     .date-wrap input[type="text"] { padding-right:42px; letter-spacing:0.3px; }
     .date-cal-btn { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:6px; cursor:pointer; font-size:17px; color:#334155; }
     .date-hidden-picker { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:30px; height:30px; opacity:0; pointer-events:none; }
+
+    /* Age Group Color Coding (matches index.html) */
+    .card-u6 { border-left: 5px solid #0284c7 !important; }
+    .card-u8 { border-left: 5px solid #16a34a !important; }
+    .card-u10 { border-left: 5px solid #ea580c !important; }
+    .card-u12 { border-left: 5px solid #9333ea !important; }
+    .card-u14 { border-left: 5px solid #2563eb !important; }
+
+    .ag-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; }
+    .ag-u6 { background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; }
+    .ag-u8 { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
+    .ag-u10 { background:#ffedd5; color:#c2410c; border:1px solid #fdba74; }
+    .ag-u12 { background:#f3e8ff; color:#7e22ce; border:1px solid #d8b4fe; }
+    .ag-u14 { background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd; }
+
+    .gen-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; }
+    .gen-m { background:#eff6ff; color:#1e40af; border:1px solid #bfdbfe; }
+    .gen-f { background:#fdf2f8; color:#be185d; border:1px solid #fbcfe8; }
+
+    .race-badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:999px; font-size:12.5px; font-weight:800; background:#fef9c3; color:#854d0e; border:1px solid #fde047; }
+    .batch-badge { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; background:#0f172a; color:#fff; }
+
+    .color-key { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; font-size:12px; }
+    .race-hdr-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .btn-row-save { padding:7px 12px; font-size:12.5px; border-radius:8px; background:var(--ok); color:#fff; font-weight:700; white-space:nowrap; }
+    .btn-row-save.saved-ok { background:#0f766e; }
+
   </style>
 </head>
 <body>
@@ -92,7 +119,7 @@
   <div id="lockScreen" class="card" style="max-width:420px;margin:60px auto;text-align:center;">
     <h2 style="margin-top:0;">Operator &amp; Coach Access</h2>
     <p style="color:var(--muted);font-size:13.5px;">Enter Operator PIN (default: <strong>2027</strong>) to open the portal.</p>
-    <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN" style="text-align:center;font-size:18px;letter-spacing:4px;" onkeydown="if(event.key==='Enter')unlockPin()">
+    <input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="Enter PIN" style="text-align:center;font-size:18px;letter-spacing:4px;" oninput="if(this.value.trim()===ADMIN_PIN)unlockPin()" onkeydown="if(event.key==='Enter')unlockPin()">
     <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="unlockPin()">Unlock Portal</button>
   </div>
 
@@ -113,8 +140,8 @@
         </div>
       </div>
       <div class="tabs">
-        <button class="tab active" data-tab="batches" onclick="switchTab('batches')">Batches &amp; Timing</button>
-        <button class="tab" data-tab="racelist" onclick="switchTab('racelist')">Race List (A–Z)</button>
+        <button class="tab active" data-tab="racelist" onclick="switchTab('racelist')">📋 Race List (A–Z)</button>
+        <button class="tab" data-tab="batches" onclick="switchTab('batches')">⏱️ Batches &amp; Timing</button>
         <button class="tab" data-tab="winners" onclick="switchTab('winners')">Winners</button>
         <button class="tab" data-tab="spot" onclick="switchTab('spot')">Spot Entry</button>
         <button class="tab" data-tab="receipts" onclick="switchTab('receipts')">Print Receipt</button>
@@ -126,7 +153,7 @@
     </div>
 
     <!-- BATCHES & TIMING -->
-    <div id="tab-batches" class="card">
+    <div id="tab-batches" class="card hidden">
       <div class="filters no-print">
         <input id="fSearch" placeholder="Search Bib, Name or School…" oninput="renderBatches()">
         <select id="fAge" onchange="renderBatches()">
@@ -150,12 +177,23 @@
         </select>
         <button class="btn-light" onclick="resetFilters()">Reset Filters</button>
       </div>
+            <div class="color-key no-print">
+        <strong style="color:var(--muted);margin-right:4px;">Color Key:</strong>
+        <span class="ag-badge ag-u6">U6</span>
+        <span class="ag-badge ag-u8">U8</span>
+        <span class="ag-badge ag-u10">U10</span>
+        <span class="ag-badge ag-u12">U12</span>
+        <span class="ag-badge ag-u14">U14</span>
+        <span style="color:#cbd5e1;">|</span>
+        <span class="gen-badge gen-m">👦 Male</span>
+        <span class="gen-badge gen-f">👧 Female</span>
+      </div>
       <div id="batchList"></div>
     </div>
 
 
     <!-- RACE LIST (A-Z, NO BATCHES) -->
-    <div id="tab-racelist" class="card hidden">
+    <div id="tab-racelist" class="card">
       <div class="top" style="margin-bottom:10px;">
         <div>
           <h3 style="margin:0;">All Swimmers by Race (Alphabetical A–Z · No Batches)</h3>
@@ -185,6 +223,17 @@
           <option value="FLY">Butterfly (FLY)</option>
         </select>
         <button class="btn-light" onclick="resetRaceListFilters()">Reset Filters</button>
+      </div>
+            <div class="color-key no-print">
+        <strong style="color:var(--muted);margin-right:4px;">Color Key:</strong>
+        <span class="ag-badge ag-u6">U6</span>
+        <span class="ag-badge ag-u8">U8</span>
+        <span class="ag-badge ag-u10">U10</span>
+        <span class="ag-badge ag-u12">U12</span>
+        <span class="ag-badge ag-u14">U14</span>
+        <span style="color:#cbd5e1;">|</span>
+        <span class="gen-badge gen-m">👦 Male</span>
+        <span class="gen-badge gen-f">👧 Female</span>
       </div>
       <div id="raceListContainer"></div>
     </div>
@@ -585,10 +634,10 @@
   }
 
   function statusLabel(code) {
-    if (code === "OK") return "Participated";
-    if (code === "DNS") return "No Show (DNS)";
-    if (code === "DQ") return "DQ";
-    return "Not Started";
+    if (code === "OK") return "✅ Participated";
+    if (code === "DNS") return "❌ No Show (DNS)";
+    if (code === "DQ") return "🚫 DQ";
+    return "⏳ Not Started";
   }
 
   function formatDisplayTime(val) {
@@ -669,8 +718,14 @@
 
 
   const STROKE_FULL = { FRS: "Freestyle", BRS: "Breaststroke", BCK: "Backstroke", FLY: "Butterfly" };
+  const STROKE_EMOJI = { FRS: "🏊", BRS: "🐸", BCK: "🔄", FLY: "🦋" };
   const AGE_FULL = { U6: "Under-6", U8: "Under-8", U10: "Under-10", U12: "Under-12", U14: "Under-14" };
   const GENDER_FULL = { M: "Male", F: "Female" };
+
+  function ageCardClass(eventKey) {
+    const ageCode = String(eventKey || "").split("-")[0].toLowerCase();
+    return ["u6","u8","u10","u12","u14"].includes(ageCode) ? ("card-" + ageCode) : "";
+  }
 
   function formatRaceFull(eventKey, batchCode) {
     const parts = String(eventKey || "").split("-");
@@ -678,13 +733,24 @@
     const genCode = (parts[1] || "").toUpperCase();
     const strCode = (parts[2] || "").toUpperCase();
     const ageText = AGE_FULL[ageCode] || ageCode;
-    const genText = GENDER_FULL[genCode] || genCode;
+    const ageCls = "ag-" + ageCode.toLowerCase();
+    const isFemale = genCode === "F";
+    const genBadge = isFemale
+      ? `<span class="gen-badge gen-f">👧 Female</span>`
+      : `<span class="gen-badge gen-m">👦 Male</span>`;
     const dist = ageCode === "U6" ? "25m" : "50m";
     const strText = STROKE_FULL[strCode] || strCode;
+    const strIcon = STROKE_EMOJI[strCode] || "🏊";
     const bNum = batchCode ? String(batchCode).replace(/^B/i, "") : "";
-    const batchText = bNum ? ` — Batch ${bNum}` : "";
+    const batchBadge = bNum ? `<span class="batch-badge">Batch ${bNum}</span>` : "";
     const shortCode = batchCode ? `${eventKey}-${batchCode}` : eventKey;
-    return `${ageText} · ${genText} · ${dist} ${strText}${batchText} <span class="code-tag">${shortCode}</span>`;
+    return `<span class="race-hdr-row">
+      <span class="ag-badge ${ageCls}">${ageText}</span>
+      ${genBadge}
+      <span class="race-badge">${strIcon} ${dist} ${strText}</span>
+      ${batchBadge}
+      <span class="code-tag">${shortCode}</span>
+    </span>`;
   }
 
   function resetRaceListFilters() {
@@ -738,7 +804,7 @@
       const rows = grouped[key].slice().sort((a, b) =>
         String(a.FullName || "").localeCompare(String(b.FullName || ""), undefined, { sensitivity: "base" })
       );
-      return `<div class="card" style="padding:12px;">
+      return `<div class="card ${ageCardClass(key)}" style="padding:12px;">
         <div class="top" style="margin-bottom:6px;">
           <strong>${formatRaceFull(key, "")}</strong>
           <span class="badge" style="background:#e0f2fe;color:#0369a1;">${rows.length} Swimmer${rows.length === 1 ? "" : "s"}</span>
@@ -824,6 +890,61 @@
     }
   }
 
+
+  async function saveSingleRow(btnEl) {
+    const tr = btnEl.closest("tr");
+    if (!tr) return;
+    const entryId = tr.dataset.entryId;
+    const finishTime = tr.querySelector(".inp-time").value.trim();
+    let statusVal = tr.querySelector(".inp-status").value;
+    if (finishTime && (statusVal === "NOT_STARTED" || statusVal === "DNS")) {
+      statusVal = "OK";
+      tr.querySelector(".inp-status").value = "OK";
+    }
+    btnEl.disabled = true;
+    btnEl.textContent = "Saving…";
+    try {
+      const operator = getActiveOperator("Timer");
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "save_batch_times",
+          operator,
+          updates: [{
+            entryId,
+            finishTime: finishTime ? ("'" + finishTime) : "",
+            finishSeconds: finishTime ? parseTimeToSec(finishTime) : "",
+            status: statusVal
+          }]
+        })
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Save failed");
+
+      const entry = (STATE.entries || []).find(e => String(e.EntryID) === String(entryId));
+      if (entry) {
+        entry.FinishTime = finishTime;
+        entry.FinishSeconds = finishTime ? parseTimeToSec(finishTime) : "";
+        entry.Status = statusVal;
+      }
+      renderWinners();
+      renderNoShow();
+      renderRaceList();
+      btnEl.classList.add("saved-ok");
+      btnEl.textContent = "Saved ✓";
+      showToast("Saved!");
+      setTimeout(() => {
+        btnEl.classList.remove("saved-ok");
+        btnEl.textContent = "Save";
+      }, 1800);
+    } catch (err) {
+      alert("Save failed: " + err.message);
+      btnEl.textContent = "Save";
+    } finally {
+      btnEl.disabled = false;
+    }
+  }
+
   function renderBatches() {
     const q = (document.getElementById("fSearch").value || "").trim().toLowerCase();
     const fAge = document.getElementById("fAge").value;
@@ -859,28 +980,28 @@
     document.getElementById("batchList").innerHTML = codes.map(code => {
       const rows = grouped[code].sort((a, b) => String(a.FullName || "").localeCompare(String(b.FullName || "")));
       const sample = rows[0] || {};
-      return `<div class="card" style="padding:12px;" data-batch-code="${code}">
+      return `<div class="card ${ageCardClass(sample.EventKey || code)}" style="padding:12px;" data-batch-code="${code}">
         <div class="top">
-          <strong>${formatRaceFull(sample.EventKey || code, sample.BatchCode || "B1")}</strong>
-          <span class="save-pill no-print">Auto-save on</span>
+          <div>${formatRaceFull(sample.EventKey || code, sample.BatchCode || "B1")}</div>
         </div>
         <table style="margin-top:8px;">
-          <thead><tr><th>Bib</th><th>Swimmer</th><th>School / Coach</th><th>Time (MM:SS.ms)</th><th>Status</th><th>Rank</th></tr></thead>
+          <thead><tr><th>Bib</th><th>Swimmer</th><th>School / Coach</th><th>Time (MM:SS.ms)</th><th>Status</th><th>Rank</th><th class="no-print">Action</th></tr></thead>
           <tbody>
             ${rows.map(r => {
               const st = normalizeStatus(r);
               return `<tr data-entry-id="${r.EntryID}">
                 <td><strong>#${r.BibNo}</strong></td>
-                <td>${r.FullName}</td>
+                <td><strong>${r.FullName}</strong></td>
                 <td>${r.School}</td>
-                <td><input class="inp-time" value="${formatDisplayTime(r.FinishTime)}" placeholder="00:26.30" oninput="onTimeInput(this);scheduleAutoSave(this)" onchange="autoSaveRow(this.closest('tr'))" style="width:110px;"></td>
-                <td><select class="inp-status" onchange="autoSaveRow(this.closest('tr'))" style="width:155px;">
-                  <option value="NOT_STARTED" ${st==="NOT_STARTED"?"selected":""}>Not Started</option>
-                  <option value="OK" ${st==="OK"?"selected":""}>Participated (OK)</option>
-                  <option value="DNS" ${st==="DNS"?"selected":""}>No Show (DNS)</option>
-                  <option value="DQ" ${st==="DQ"?"selected":""}>DQ</option>
+                <td><input class="inp-time" value="${formatDisplayTime(r.FinishTime)}" placeholder="00:26.30" oninput="onTimeInput(this)" style="width:112px;"></td>
+                <td><select class="inp-status" style="width:165px;">
+                  <option value="NOT_STARTED" ${st==="NOT_STARTED"?"selected":""}>⏳ Not Started</option>
+                  <option value="OK" ${st==="OK"?"selected":""}>✅ Participated (OK)</option>
+                  <option value="DNS" ${st==="DNS"?"selected":""}>❌ No Show (DNS)</option>
+                  <option value="DQ" ${st==="DQ"?"selected":""}>🚫 DQ</option>
                 </select></td>
                 <td>${r.OverallRank ? "<strong>#" + r.OverallRank + "</strong>" : "-"}</td>
+                <td class="no-print"><button class="btn-row-save" onclick="saveSingleRow(this)">Save</button></td>
               </tr>`;
             }).join("")}
           </tbody>
@@ -953,8 +1074,8 @@
 
     document.getElementById("winnersList").innerHTML = keys.map(key => {
       const top3 = byEvent[key].sort((a, b) => a._sec - b._sec).slice(0, 3);
-      return `<div class="card" style="padding:12px;">
-        <strong>${formatRaceFull(key, '')}</strong>
+      return `<div class="card ${ageCardClass(key)}" style="padding:12px;">
+        <div style="margin-bottom:6px;">${formatRaceFull(key, '')}</div>
         <table style="margin-top:8px;">
           <thead><tr><th>Position</th><th>Bib</th><th>Swimmer</th><th>School / Academy</th><th>Batch</th><th>Time</th></tr></thead>
           <tbody>
