@@ -25,7 +25,12 @@
     .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px; }
     label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
     select, input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
-    select:disabled { background:#e2e8f0; color:#94a3b8; cursor:not-allowed; }
+    select:disabled { background:#e2e8f0; color:#64748b; cursor:not-allowed; border-color:#cbd5e1; opacity:0.85; }
+    .date-wrap { position:relative; display:flex; align-items:center; }
+    .date-wrap input[type="text"] { padding-right:42px; text-transform:uppercase; letter-spacing:0.6px; }
+    .date-cal-btn { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:6px; cursor:pointer; font-size:17px; color:#334155; }
+    .date-cal-btn:hover { color:#0369a1; }
+    .date-hidden-picker { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:30px; height:30px; opacity:0; pointer-events:none; }
     select:focus, input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.12); }
     button { padding:10px 14px; border:none; border-radius:9px; font-weight:700; cursor:pointer; font-size:13.5px; transition:transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease; }
     button:hover:not(:disabled) { filter:brightness(1.06); }
@@ -91,7 +96,7 @@
       <div class="top">
         <div>
           <h2 style="margin:0;">Panvel Swimming 2027 — Operations</h2>
-          <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · Auto Bib, Batch &amp; Rank · Manual Payment Recovery</div>
+          <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · Auto Bib, Batch &amp; Rank · Manual Payment Recovery &amp; Email Receipts</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <div class="op-group">
@@ -212,9 +217,16 @@
       <div id="spotNewForm">
         <div class="form-grid">
           <div><label>Full Name *</label><input id="spName" placeholder="Swimmer Full Name"></div>
-          <div><label>Date of Birth *</label><input id="spDob" type="date" onchange="calcSpotAge()"></div>
+          <div>
+            <label>Date of Birth (DD-MM-YYYY) *</label>
+            <div class="date-wrap">
+              <input id="spDob" type="text" inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" oninput="maskDateInput(this, calcSpotAge)" onchange="calcSpotAge()">
+              <button type="button" class="date-cal-btn" title="Open Calendar" onclick="openCalPicker('spDobPicker')">📅</button>
+              <input id="spDobPicker" type="date" class="date-hidden-picker" onchange="syncFromCalPicker(this, 'spDob', calcSpotAge)">
+            </div>
+          </div>
           <div><label>Age Group (Locked by DOB; play-up allowed)</label>
-            <select id="spAgeGroup" onchange="onSpotAgeGroupSelectChange()">
+            <select id="spAgeGroup" disabled title="Locked by Date of Birth. Use higher Age Group pills below to opt into higher events.">
               <option value="Under-6">Under-6 (2021 &amp; Below)</option>
               <option value="Under-8">Under-8 (2019–2020)</option>
               <option value="Under-10">Under-10 (2017–2018)</option>
@@ -228,6 +240,7 @@
           <div><label>School / Academy</label><input id="spSchool" placeholder="School or Club Name"></div>
           <div><label>Coach Name</label><input id="spCoach" placeholder="Coach Name (or Self)"></div>
           <div><label>Parent Phone (10 digits)</label><input id="spPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
+          <div><label>Parent Email (Optional — auto-sends receipt)</label><input id="spEmail" type="email" placeholder="parent@example.com"></div>
         </div>
       </div>
 
@@ -242,6 +255,9 @@
         </div>
         <select id="spExSelect" onchange="onSelectExistingSwimmer()" size="5" style="margin-bottom:10px;"></select>
         <div id="spExDetails" class="legend-box hidden" style="margin-bottom:10px;"></div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div><label>Update / Send Receipt Email (Optional)</label><input id="spExEmail" type="email" placeholder="parent@example.com"></div>
+        </div>
       </div>
 
       <div style="margin-top:8px;">
@@ -309,9 +325,9 @@
     <div id="tab-receipts" class="card hidden">
       <div id="receiptSearchArea" class="no-print">
         <h3 style="margin:0 0 4px;">Already Registered — Reprint / Save Receipt PDF</h3>
-        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Search any registered swimmer by Name, Phone, Bib #, or Reg Code to generate and print/save their official receipt.</p>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Search any registered swimmer by Name, Phone, Email, Bib #, or Reg Code to generate and print/save their official receipt.</p>
         <div class="filters">
-          <input id="rcSearch" placeholder="Search Name, Phone, Bib # or Reg Code…" oninput="renderReceiptSearch()">
+          <input id="rcSearch" placeholder="Search Name, Phone, Email, Bib # or Reg Code…" oninput="renderReceiptSearch()">
           <button class="btn-light" onclick="document.getElementById('rcSearch').value='';renderReceiptSearch();">Clear</button>
         </div>
         <div id="rcResults"></div>
@@ -382,6 +398,42 @@
   let SPOT_SEL_IDX = 1;
   const SPOT_SELECTED_EVENTS = new Set();
   let toastTimer = null;
+
+
+  function openCalPicker(pickerId) {
+    const el = document.getElementById(pickerId);
+    if (!el) return;
+    if (typeof el.showPicker === "function") el.showPicker();
+    else el.click();
+  }
+
+  function maskDateInput(inputEl, cb) {
+    let v = inputEl.value.toUpperCase().replace(/[^0-9]/g, "").slice(0, 8);
+    if (v.length > 4) v = v.slice(0, 2) + "-" + v.slice(2, 4) + "-" + v.slice(4);
+    else if (v.length > 2) v = v.slice(0, 2) + "-" + v.slice(2);
+    inputEl.value = v;
+    if (v.length === 10 && typeof cb === "function") cb();
+  }
+
+  function syncFromCalPicker(pickerEl, textId, cb) {
+    const iso = pickerEl.value;
+    if (!iso) return;
+    const parts = iso.split("-");
+    if (parts.length === 3) {
+      const txt = document.getElementById(textId);
+      txt.value = `${parts[2]}-${parts[1]}-${parts[0]}`.toUpperCase();
+      if (typeof cb === "function") cb();
+    }
+  }
+
+  function ddmmyyyyToIso(val) {
+    const s = String(val || "").trim().toUpperCase();
+    const m = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return iso[0];
+    return "";
+  }
 
   function showToast(msg) {
     const t = document.getElementById("toast");
@@ -707,6 +759,7 @@
       list = list.filter(s =>
         String(s.FullName || "").toLowerCase().includes(q) ||
         String(s.ParentPhone || "").toLowerCase().includes(q) ||
+        String(s.ParentEmail || "").toLowerCase().includes(q) ||
         String(s.BibNo || "").toLowerCase().includes(q) ||
         String(s.RegCode || "").toLowerCase().includes(q)
       );
@@ -717,12 +770,13 @@
       return;
     }
     document.getElementById("rcResults").innerHTML = `<table>
-      <thead><tr><th>Bib</th><th>Reg Code</th><th>Swimmer</th><th>Phone</th><th>School</th><th>Action</th></tr></thead>
+      <thead><tr><th>Bib</th><th>Reg Code</th><th>Swimmer</th><th>Phone</th><th>Email</th><th>School</th><th>Action</th></tr></thead>
       <tbody>${rows.map(s => `<tr>
         <td><strong>#${s.BibNo}</strong></td>
         <td>${s.RegCode || "-"}</td>
         <td>${s.FullName || "-"}</td>
         <td>${s.ParentPhone || "-"}</td>
+        <td>${s.ParentEmail || "-"}</td>
         <td>${s.School || "-"}</td>
         <td><button class="btn-primary" onclick="showReceipt('${s.BibNo}')">View / Print PDF</button></td>
       </tr>`).join("")}</tbody>
@@ -752,6 +806,7 @@
           <div><strong>School / Academy:</strong> ${sw.School || "-"}</div>
           <div><strong>Coach:</strong> ${sw.Coach || "-"}</div>
           <div><strong>Parent Phone:</strong> ${sw.ParentPhone || "-"}</div>
+          <div><strong>Parent Email:</strong> ${sw.ParentEmail || "-"}</div>
           <div><strong>Paid On (IST):</strong> ${sw.PaymentTimestampIST || "-"}</div>
           <div><strong>Payment ID:</strong> ${sw.PaymentId || "-"}</div>
           <div><strong>Total Fee Paid:</strong> ₹${totalFee}</div>
@@ -923,12 +978,12 @@
   }
 
   function calcSpotAge() {
-    const dobStr = document.getElementById("spDob").value;
-    if (!dobStr) {
+    const iso = ddmmyyyyToIso(document.getElementById("spDob").value);
+    if (!iso) {
       applySpotAgeLock(0, true);
       return;
     }
-    const yr = parseInt(dobStr.slice(0, 4), 10);
+    const yr = parseInt(iso.slice(0, 4), 10);
     let minIdx = 4;
     if (yr >= 2021) minIdx = 0;
     else if (yr >= 2019) minIdx = 1;
@@ -963,6 +1018,7 @@
     const sw = (STATE.swimmers || []).find(s => String(s.BibNo) === String(bib));
     const box = document.getElementById("spExDetails");
     if (!sw) { box.classList.add("hidden"); return; }
+    document.getElementById("spExEmail").value = sw.ParentEmail || "";
     const existingEvs = (STATE.entries || []).filter(e => String(e.BibNo) === String(bib)).map(e => `${e.EventKey}-${e.BatchCode || "B1"}`);
     box.classList.remove("hidden");
     box.innerHTML = `<strong>Bib #${sw.BibNo} (${sw.RegCode})</strong> — ${sw.FullName}<br>
@@ -1094,9 +1150,10 @@
       const bib = document.getElementById("spExSelect").value;
       if (!bib) return alert("Please select an existing swimmer.");
       payload.existingBib = bib;
+      payload.parentEmail = document.getElementById("spExEmail").value.trim();
     } else {
       const fullName = document.getElementById("spName").value.trim();
-      const dob = document.getElementById("spDob").value.trim();
+      const dob = ddmmyyyyToIso(document.getElementById("spDob").value.trim());
       const gender = document.getElementById("spGender").value;
       if (!fullName || !dob) return alert("Full Name and Date of Birth are required.");
 
@@ -1118,6 +1175,7 @@
       payload.school = document.getElementById("spSchool").value.trim();
       payload.coach = document.getElementById("spCoach").value.trim();
       payload.parentPhone = document.getElementById("spPhone").value.replace(/\D/g, "").slice(0, 10);
+      payload.parentEmail = document.getElementById("spEmail").value.trim();
     }
 
     const btn = document.getElementById("spotSubmitBtn");
@@ -1126,13 +1184,15 @@
       const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
       const data = await res.json();
       if (!data.success) return alert(data.error || "Spot entry failed");
-      showToast(`Assigned Bib #${data.bibNo} (${data.regCode})`);
+      showToast(`Assigned Bib #${data.bibNo} (${data.regCode})${data.emailSent ? " · Email sent" : ""}`);
       SPOT_SELECTED_EVENTS.clear();
       if (SPOT_MODE === "new") {
-        ["spName", "spDob", "spSchool", "spCoach", "spPhone", "spPaymentId", "spBankRrn", "spOrderId", "spPayTime", "spPaidVpa"].forEach(id => {
+        ["spName", "spDob", "spSchool", "spCoach", "spPhone", "spEmail", "spPaymentId", "spBankRrn", "spOrderId", "spPayTime", "spPaidVpa"].forEach(id => {
           document.getElementById(id).value = "";
         });
         applySpotAgeLock(0, true);
+      } else {
+        document.getElementById("spExEmail").value = "";
       }
       await loadData();
       renderSpotEvents();
