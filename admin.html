@@ -387,6 +387,21 @@
   let toastTimer = null;
 
 
+  function ddmmyyyyToIso(val) {
+    const s = String(val || "").trim();
+    const mon = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+    if (mon) {
+      const mList = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      const mi = mList.indexOf(mon[2].toLowerCase());
+      if (mi >= 0) return `${mon[3]}-${String(mi + 1).padStart(2, "0")}-${String(mon[1]).padStart(2, "0")}`;
+    }
+    const m = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (iso) return iso[0];
+    return "";
+  }
+
   const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   function isoToDdMonYyyy(isoOrDob) {
     const iso = ddmmyyyyToIso(isoOrDob) || String(isoOrDob || "").trim();
