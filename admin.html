@@ -25,6 +25,7 @@
     .form-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:12px; }
     label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
     select, input { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; background:#fff; }
+    select:disabled { background:#e2e8f0; color:#94a3b8; cursor:not-allowed; }
     select:focus, input:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(3,105,161,0.12); }
     button { padding:10px 14px; border:none; border-radius:9px; font-weight:700; cursor:pointer; font-size:13.5px; transition:transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease; }
     button:hover:not(:disabled) { filter:brightness(1.06); }
@@ -39,10 +40,18 @@
     .seg { display:inline-flex; background:#e2e8f0; padding:4px; border-radius:10px; gap:4px; margin-bottom:12px; }
     .seg button { background:transparent; color:var(--dark); padding:7px 14px; }
     .seg button.active { background:#fff; color:var(--primary); box-shadow:0 2px 6px rgba(15,23,42,0.1); }
-    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin:10px 0; }
-    .ev-chip { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13px; font-weight:600; cursor:pointer; }
+    .ag-pills { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 8px; }
+    .ag-pill { padding:8px 13px; border:1.5px solid var(--border); border-radius:10px; background:#f8fafc; color:var(--dark); font-size:12.5px; font-weight:700; cursor:pointer; }
+    .ag-pill.active { background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 3px 10px rgba(3,105,161,0.25); }
+    .ag-pill.locked, .ag-pill:disabled { background:#e2e8f0; color:#94a3b8; border-color:#cbd5e1; cursor:not-allowed; text-decoration:line-through; opacity:0.7; }
+    .ev-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px; margin:10px 0; }
+    .ev-chip { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1.5px solid var(--border); border-radius:9px; background:#f8fafc; font-size:13px; font-weight:600; cursor:pointer; }
+    .ev-chip.selected { border-color:var(--primary); background:#e0f2fe; color:#0c4a6e; }
     .ev-chip input { width:auto; margin:0; }
     .ev-chip.disabled { opacity:0.5; cursor:not-allowed; text-decoration:line-through; }
+    .sel-summary { background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:9px 12px; margin-bottom:10px; font-size:12.5px; }
+    .sel-tag { display:inline-flex; align-items:center; gap:6px; background:#0369a1; color:#fff; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:700; margin:3px 4px 0 0; }
+    .sel-tag span { cursor:pointer; font-weight:900; }
     .qr-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; margin-top:10px; }
     .qr-box img { max-width:210px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; padding:6px; }
     .pay-recon-box { background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:12px; margin:10px 0 12px; }
@@ -168,7 +177,7 @@
       <div class="top" style="margin-bottom:10px;">
         <div>
           <h3 style="margin:0;">Spot Entry &amp; Manual Payment Update</h3>
-          <div style="font-size:12.5px;color:var(--muted);">Enter payment details manually (Razorpay ID, RRN, timestamp); Bib #, batches, and ranks are assigned automatically.</div>
+          <div style="font-size:12.5px;color:var(--muted);">Enter payment details manually (Razorpay ID, RRN, timestamp); Bib #, batches, and ranks are assigned automatically. Aadhaar is optional here.</div>
         </div>
         <button class="btn-light" onclick="toggleQrSettings()">Edit UPI / QR Settings</button>
       </div>
@@ -204,9 +213,13 @@
         <div class="form-grid">
           <div><label>Full Name *</label><input id="spName" placeholder="Swimmer Full Name"></div>
           <div><label>Date of Birth *</label><input id="spDob" type="date" onchange="calcSpotAge()"></div>
-          <div><label>Age Group</label>
-            <select id="spAgeGroup" onchange="renderSpotEvents()">
-              <option>Under-6</option><option>Under-8</option><option>Under-10</option><option>Under-12</option><option>Under-14</option>
+          <div><label>Age Group (Locked by DOB; play-up allowed)</label>
+            <select id="spAgeGroup" onchange="onSpotAgeGroupSelectChange()">
+              <option value="Under-6">Under-6 (2021 &amp; Below)</option>
+              <option value="Under-8">Under-8 (2019–2020)</option>
+              <option value="Under-10">Under-10 (2017–2018)</option>
+              <option value="Under-12">Under-12 (2015–2016)</option>
+              <option value="Under-14">Under-14 (2013–2014)</option>
             </select>
           </div>
           <div><label>Gender *</label>
@@ -232,8 +245,12 @@
       </div>
 
       <div style="margin-top:8px;">
-        <label>Select Race Event(s) — ₹100 per event</label>
+        <label>Age Group Pills (Lower groups greyed out; opt into higher group &amp; events)</label>
+        <div id="spotAgePillsBox" class="ag-pills"></div>
+        <div id="spotAgeMsg" style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">Enter DOB to lock minimum age group (or select an existing swimmer).</div>
+        <label>Select Race Event(s) — ₹100 per event (multi-select across eligible groups)</label>
         <div id="spotEventsBox" class="ev-grid"></div>
+        <div id="spotSelectedSummary" class="sel-summary hidden"></div>
       </div>
 
       <div class="form-grid" style="margin-top:12px;">
@@ -351,9 +368,19 @@
   const OP_ACTIVE_KEY = "pnv2027_active_operator";
   const QR_CFG_KEY = "pnv2027_qr_config";
   const STROKES_LIST = ["Freestyle", "Breaststroke", "Backstroke", "Butterfly"];
+  const AGE_GROUPS = [
+    { key: "Under-6", short: "U6", label: "U6 (2021 & Below)" },
+    { key: "Under-8", short: "U8", label: "U8 (2019–2020)" },
+    { key: "Under-10", short: "U10", label: "U10 (2017–2018)" },
+    { key: "Under-12", short: "U12", label: "U12 (2015–2016)" },
+    { key: "Under-14", short: "U14", label: "U14 (2013–2014)" }
+  ];
 
   let STATE = { swimmers: [], entries: [], merges: [] };
   let SPOT_MODE = "new";
+  let SPOT_MIN_IDX = 0;
+  let SPOT_SEL_IDX = 1;
+  const SPOT_SELECTED_EVENTS = new Set();
   let toastTimer = null;
 
   function showToast(msg) {
@@ -406,7 +433,7 @@
     document.getElementById("appScreen").classList.remove("hidden");
     initOperators();
     loadQrSettingsUI();
-    renderSpotEvents();
+    applySpotAgeLock(0, true);
     loadData();
   }
 
@@ -825,20 +852,90 @@
     document.getElementById("spotBtnExisting").classList.toggle("active", mode === "existing");
     document.getElementById("spotNewForm").classList.toggle("hidden", mode !== "new");
     document.getElementById("spotExistingForm").classList.toggle("hidden", mode !== "existing");
+    if (mode === "existing") {
+      onSelectExistingSwimmer();
+    } else {
+      calcSpotAge();
+    }
+  }
+
+  function ageGroupToIdx(ageGroup) {
+    const m = String(ageGroup || "").match(/(\d+)/);
+    if (!m) return 0;
+    const idx = AGE_GROUPS.findIndex(g => g.short === "U" + m[1]);
+    return idx >= 0 ? idx : 0;
+  }
+
+  function pruneSpotIneligibleEvents() {
+    const allowedPrefixes = AGE_GROUPS.slice(SPOT_MIN_IDX).map(g => g.short + " ");
+    Array.from(SPOT_SELECTED_EVENTS).forEach(ev => {
+      if (!allowedPrefixes.some(p => ev.startsWith(p))) SPOT_SELECTED_EVENTS.delete(ev);
+    });
+  }
+
+  function applySpotAgeLock(minIdx, resetSelected) {
+    SPOT_MIN_IDX = Math.max(0, Math.min(AGE_GROUPS.length - 1, minIdx));
+    if (resetSelected || SPOT_SEL_IDX < SPOT_MIN_IDX) SPOT_SEL_IDX = SPOT_MIN_IDX;
+    pruneSpotIneligibleEvents();
+
+    const sel = document.getElementById("spAgeGroup");
+    Array.from(sel.options).forEach((opt, idx) => {
+      opt.disabled = idx < SPOT_MIN_IDX;
+    });
+    sel.value = AGE_GROUPS[SPOT_SEL_IDX].key;
+
+    const msg = document.getElementById("spotAgeMsg");
+    msg.style.color = "#0369a1";
+    msg.textContent = SPOT_MIN_IDX === AGE_GROUPS.length - 1
+      ? "Locked to Under-14 only. Lower groups are greyed out."
+      : `Minimum group: ${AGE_GROUPS[SPOT_MIN_IDX].key}. Lower groups are locked; tap a higher pill (e.g. U10) to opt into higher events.`;
+
+    renderSpotAgePills();
     renderSpotEvents();
+    renderSpotSelectedSummary();
+  }
+
+  function onSpotAgeGroupSelectChange() {
+    const idx = ageGroupToIdx(document.getElementById("spAgeGroup").value);
+    if (idx < SPOT_MIN_IDX) {
+      document.getElementById("spAgeGroup").value = AGE_GROUPS[SPOT_SEL_IDX].key;
+      return;
+    }
+    SPOT_SEL_IDX = idx;
+    renderSpotAgePills();
+    renderSpotEvents();
+  }
+
+  function selectSpotAgePill(idx) {
+    if (idx < SPOT_MIN_IDX) return;
+    SPOT_SEL_IDX = idx;
+    document.getElementById("spAgeGroup").value = AGE_GROUPS[idx].key;
+    renderSpotAgePills();
+    renderSpotEvents();
+  }
+
+  function renderSpotAgePills() {
+    document.getElementById("spotAgePillsBox").innerHTML = AGE_GROUPS.map((g, idx) => {
+      const locked = idx < SPOT_MIN_IDX;
+      const active = !locked && idx === SPOT_SEL_IDX;
+      return `<button type="button" class="ag-pill ${active ? "active" : ""} ${locked ? "locked" : ""}" ${locked ? "disabled" : ""} onclick="selectSpotAgePill(${idx})">${locked ? "🔒 " : ""}${g.label}</button>`;
+    }).join("");
   }
 
   function calcSpotAge() {
     const dobStr = document.getElementById("spDob").value;
-    if (!dobStr) return;
+    if (!dobStr) {
+      applySpotAgeLock(0, true);
+      return;
+    }
     const yr = parseInt(dobStr.slice(0, 4), 10);
-    let grp = "Under-14";
-    if (yr >= 2021) grp = "Under-6";
-    else if (yr >= 2019) grp = "Under-8";
-    else if (yr >= 2017) grp = "Under-10";
-    else if (yr >= 2015) grp = "Under-12";
-    document.getElementById("spAgeGroup").value = grp;
-    renderSpotEvents();
+    let minIdx = 4;
+    if (yr >= 2021) minIdx = 0;
+    else if (yr >= 2019) minIdx = 1;
+    else if (yr >= 2017) minIdx = 2;
+    else if (yr >= 2015) minIdx = 3;
+    else if (yr >= 2013) minIdx = 4;
+    applySpotAgeLock(minIdx, true);
   }
 
   function renderExistingPicker() {
@@ -871,41 +968,73 @@
     box.innerHTML = `<strong>Bib #${sw.BibNo} (${sw.RegCode})</strong> — ${sw.FullName}<br>
       DOB: ${sw.DOB || "-"} · ${sw.AgeGroup || "-"} · ${sw.Gender || "-"} · School: ${sw.School || "-"} · Phone: ${sw.ParentPhone || "-"}<br>
       <strong>Already Registered:</strong> ${existingEvs.length ? existingEvs.join(", ") : "None"}`;
+    const minIdx = sw.DOB ? calcMinIdxFromYear(parseInt(String(sw.DOB).slice(0, 4), 10)) : ageGroupToIdx(sw.AgeGroup);
+    applySpotAgeLock(minIdx, true);
+  }
+
+  function calcMinIdxFromYear(yr) {
+    if (isNaN(yr)) return 0;
+    if (yr >= 2021) return 0;
+    if (yr >= 2019) return 1;
+    if (yr >= 2017) return 2;
+    if (yr >= 2015) return 3;
+    return 4;
+  }
+
+  function toggleSpotEvent(label, checked) {
+    if (checked) SPOT_SELECTED_EVENTS.add(label);
+    else SPOT_SELECTED_EVENTS.delete(label);
     renderSpotEvents();
+    renderSpotSelectedSummary();
+    updateSpotQrDisplay();
+  }
+
+  function removeSpotEvent(label) {
+    SPOT_SELECTED_EVENTS.delete(label);
+    renderSpotEvents();
+    renderSpotSelectedSummary();
+    updateSpotQrDisplay();
   }
 
   function renderSpotEvents() {
-    let ageShort = "U6";
-    let takenStrokes = [];
+    const grp = AGE_GROUPS[SPOT_SEL_IDX];
+    const ageShort = grp.short;
+    let takenEventKeys = [];
     if (SPOT_MODE === "existing") {
       const bib = document.getElementById("spExSelect").value;
-      const sw = (STATE.swimmers || []).find(s => String(s.BibNo) === String(bib));
-      if (sw && sw.AgeGroup) {
-        const m = String(sw.AgeGroup).match(/(\d+)/);
-        if (m) ageShort = "U" + m[1];
-      }
-      takenStrokes = (STATE.entries || []).filter(e => String(e.BibNo) === String(bib)).map(e => e.StrokeCode);
-    } else {
-      const m = String(document.getElementById("spAgeGroup").value || "").match(/(\d+)/);
-      if (m) ageShort = "U" + m[1];
+      takenEventKeys = (STATE.entries || []).filter(e => String(e.BibNo) === String(bib)).map(e => String(e.EventKey || ""));
     }
 
     const codeMap = { Freestyle: "FRS", Breaststroke: "BRS", Backstroke: "BCK", Butterfly: "FLY" };
     const dist = ageShort === "U6" ? "25m" : "50m";
     document.getElementById("spotEventsBox").innerHTML = STROKES_LIST.map(st => {
-      const already = takenStrokes.includes(codeMap[st]);
       const label = `${ageShort} - ${dist} ${st}`;
-      return `<label class="ev-chip ${already ? "disabled" : ""}">
-        <input type="checkbox" class="sp-ev-cb" value="${label}" ${already ? "disabled" : ""} onchange="updateSpotQrDisplay()">
+      const already = takenEventKeys.some(k => k.startsWith(ageShort + "-") && k.endsWith("-" + codeMap[st]));
+      const checked = !already && SPOT_SELECTED_EVENTS.has(label);
+      return `<label class="ev-chip ${already ? "disabled" : ""} ${checked ? "selected" : ""}">
+        <input type="checkbox" class="sp-ev-cb" value="${label}" ${already ? "disabled" : ""} ${checked ? "checked" : ""} onchange="toggleSpotEvent('${label}', this.checked)">
         <span>${label}${already ? " (Added)" : ""}</span>
       </label>`;
     }).join("");
     updateSpotQrDisplay();
   }
 
+  function renderSpotSelectedSummary() {
+    const box = document.getElementById("spotSelectedSummary");
+    const list = Array.from(SPOT_SELECTED_EVENTS);
+    if (!list.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    box.classList.remove("hidden");
+    box.innerHTML = `<strong>Selected Events (${list.length} · ₹${list.length * 100}):</strong><div>` +
+      list.map(ev => `<span class="sel-tag">${ev} <span onclick="removeSpotEvent('${ev}')">×</span></span>`).join("") +
+      `</div>`;
+  }
+
   function updateSpotQrDisplay() {
-    const selected = Array.from(document.querySelectorAll(".sp-ev-cb:checked")).map(cb => cb.value);
-    const fee = selected.length * 100;
+    const fee = SPOT_SELECTED_EVENTS.size * 100;
     document.getElementById("spTotalFee").value = "₹" + fee;
 
     const mode = document.getElementById("spPayMode").value;
@@ -935,7 +1064,7 @@
   }
 
   async function submitSpotEntry() {
-    const events = Array.from(document.querySelectorAll(".sp-ev-cb:checked")).map(cb => cb.value);
+    const events = Array.from(SPOT_SELECTED_EVENTS);
     if (!events.length) return alert("Please select at least one event.");
 
     const operator = getActiveOperator("Desk");
@@ -984,7 +1113,7 @@
 
       payload.fullName = fullName;
       payload.dob = dob;
-      payload.ageGroup = document.getElementById("spAgeGroup").value;
+      payload.ageGroup = AGE_GROUPS[SPOT_MIN_IDX].key;
       payload.gender = gender;
       payload.school = document.getElementById("spSchool").value.trim();
       payload.coach = document.getElementById("spCoach").value.trim();
@@ -998,13 +1127,16 @@
       const data = await res.json();
       if (!data.success) return alert(data.error || "Spot entry failed");
       showToast(`Assigned Bib #${data.bibNo} (${data.regCode})`);
+      SPOT_SELECTED_EVENTS.clear();
       if (SPOT_MODE === "new") {
         ["spName", "spDob", "spSchool", "spCoach", "spPhone", "spPaymentId", "spBankRrn", "spOrderId", "spPayTime", "spPaidVpa"].forEach(id => {
           document.getElementById(id).value = "";
         });
+        applySpotAgeLock(0, true);
       }
       await loadData();
       renderSpotEvents();
+      renderSpotSelectedSummary();
       showReceipt(data.bibNo);
       switchTab("receipts");
     } catch (err) {
