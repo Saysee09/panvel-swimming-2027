@@ -66,6 +66,11 @@
     .receipt-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:13.5px; margin-bottom:14px; }
     .receipt-note { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:12.5px; margin-top:12px; }
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s ease, transform 0.2s ease; z-index:9999; box-shadow:0 10px 25px rgba(15,23,42,0.25); }
+    .save-pill { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:#f1f5f9; color:#475569; }
+    .save-pill.saving { background:#fef3c7; color:#92400e; }
+    .save-pill.saved { background:#dcfce7; color:#166534; }
+    .save-pill.err { background:#fee2e2; color:#991b1b; }
+    .code-tag { display:inline-block; font-size:11.5px; font-weight:700; color:#475569; background:#f1f5f9; border:1px solid #cbd5e1; padding:2px 7px; border-radius:6px; margin-left:6px; }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
     @media print {
       .no-print, .toast { display:none !important; }
@@ -109,6 +114,7 @@
       </div>
       <div class="tabs">
         <button class="tab active" data-tab="batches" onclick="switchTab('batches')">Batches &amp; Timing</button>
+        <button class="tab" data-tab="racelist" onclick="switchTab('racelist')">Race List (A–Z)</button>
         <button class="tab" data-tab="winners" onclick="switchTab('winners')">Winners</button>
         <button class="tab" data-tab="spot" onclick="switchTab('spot')">Spot Entry</button>
         <button class="tab" data-tab="receipts" onclick="switchTab('receipts')">Print Receipt</button>
@@ -125,7 +131,7 @@
         <input id="fSearch" placeholder="Search Bib, Name or School…" oninput="renderBatches()">
         <select id="fAge" onchange="renderBatches()">
           <option value="">All Age Groups</option>
-          <option>U6</option><option>U8</option><option>U10</option><option>U12</option><option>U14</option>
+          <option value="U6">Under-6 (U6)</option><option value="U8">Under-8 (U8)</option><option value="U10">Under-10 (U10)</option><option value="U12">Under-12 (U12)</option><option value="U14">Under-14 (U14)</option>
         </select>
         <select id="fGender" onchange="renderBatches()">
           <option value="">All Genders</option>
@@ -147,6 +153,42 @@
       <div id="batchList"></div>
     </div>
 
+
+    <!-- RACE LIST (A-Z, NO BATCHES) -->
+    <div id="tab-racelist" class="card hidden">
+      <div class="top" style="margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;">All Swimmers by Race (Alphabetical A–Z · No Batches)</h3>
+          <div style="font-size:12.5px;color:var(--muted);">Grouped by Age Group, Gender, and Race with full names — sorted A–Z by swimmer name.</div>
+        </div>
+      </div>
+      <div class="filters no-print">
+        <input id="rlSearch" placeholder="Search Bib, Name or School…" oninput="renderRaceList()">
+        <select id="rlAge" onchange="renderRaceList()">
+          <option value="">All Age Groups</option>
+          <option value="U6">Under-6 (U6)</option>
+          <option value="U8">Under-8 (U8)</option>
+          <option value="U10">Under-10 (U10)</option>
+          <option value="U12">Under-12 (U12)</option>
+          <option value="U14">Under-14 (U14)</option>
+        </select>
+        <select id="rlGender" onchange="renderRaceList()">
+          <option value="">All Genders</option>
+          <option value="M">Male (M)</option>
+          <option value="F">Female (F)</option>
+        </select>
+        <select id="rlStroke" onchange="renderRaceList()">
+          <option value="">All Races / Strokes</option>
+          <option value="FRS">Freestyle (FRS)</option>
+          <option value="BRS">Breaststroke (BRS)</option>
+          <option value="BCK">Backstroke (BCK)</option>
+          <option value="FLY">Butterfly (FLY)</option>
+        </select>
+        <button class="btn-light" onclick="resetRaceListFilters()">Reset Filters</button>
+      </div>
+      <div id="raceListContainer"></div>
+    </div>
+
     <!-- WINNERS / PODIUM -->
     <div id="tab-winners" class="card hidden">
       <div class="top" style="margin-bottom:10px;">
@@ -158,7 +200,7 @@
       <div class="filters no-print">
         <select id="wAge" onchange="renderWinners()">
           <option value="">All Age Groups</option>
-          <option>U6</option><option>U8</option><option>U10</option><option>U12</option><option>U14</option>
+          <option value="U6">Under-6 (U6)</option><option value="U8">Under-8 (U8)</option><option value="U10">Under-10 (U10)</option><option value="U12">Under-12 (U12)</option><option value="U14">Under-14 (U14)</option>
         </select>
         <select id="wGender" onchange="renderWinners()">
           <option value="">All Genders</option>
@@ -511,7 +553,7 @@
 
   function switchTab(name) {
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-    ["batches", "winners", "spot", "receipts", "noshow", "merges", "coach", "legend"].forEach(k => {
+    ["batches", "racelist", "winners", "spot", "receipts", "noshow", "merges", "coach", "legend"].forEach(k => {
       document.getElementById("tab-" + k).classList.toggle("hidden", k !== name);
     });
   }
@@ -593,6 +635,7 @@
       populateBatchFilter();
       populateSchools();
       renderBatches();
+      renderRaceList();
       renderWinners();
       renderExistingPicker();
       renderReceiptSearch();
@@ -622,6 +665,163 @@
     const hasTime = Boolean(inputEl.value.trim());
     if (hasTime && (sel.value === "NOT_STARTED" || sel.value === "DNS")) sel.value = "OK";
     else if (!hasTime && sel.value === "OK") sel.value = "NOT_STARTED";
+  }
+
+
+  const STROKE_FULL = { FRS: "Freestyle", BRS: "Breaststroke", BCK: "Backstroke", FLY: "Butterfly" };
+  const AGE_FULL = { U6: "Under-6", U8: "Under-8", U10: "Under-10", U12: "Under-12", U14: "Under-14" };
+  const GENDER_FULL = { M: "Male", F: "Female" };
+
+  function formatRaceFull(eventKey, batchCode) {
+    const parts = String(eventKey || "").split("-");
+    const ageCode = (parts[0] || "").toUpperCase();
+    const genCode = (parts[1] || "").toUpperCase();
+    const strCode = (parts[2] || "").toUpperCase();
+    const ageText = AGE_FULL[ageCode] || ageCode;
+    const genText = GENDER_FULL[genCode] || genCode;
+    const dist = ageCode === "U6" ? "25m" : "50m";
+    const strText = STROKE_FULL[strCode] || strCode;
+    const bNum = batchCode ? String(batchCode).replace(/^B/i, "") : "";
+    const batchText = bNum ? ` — Batch ${bNum}` : "";
+    const shortCode = batchCode ? `${eventKey}-${batchCode}` : eventKey;
+    return `${ageText} · ${genText} · ${dist} ${strText}${batchText} <span class="code-tag">${shortCode}</span>`;
+  }
+
+  function resetRaceListFilters() {
+    document.getElementById("rlSearch").value = "";
+    document.getElementById("rlAge").value = "";
+    document.getElementById("rlGender").value = "";
+    document.getElementById("rlStroke").value = "";
+    renderRaceList();
+    showToast("Filters reset");
+  }
+
+  function renderRaceList() {
+    const q = (document.getElementById("rlSearch").value || "").trim().toLowerCase();
+    const fAge = document.getElementById("rlAge").value;
+    const fGender = document.getElementById("rlGender").value;
+    const fStroke = document.getElementById("rlStroke").value;
+
+    const filtered = (STATE.entries || []).filter(e => {
+      const matchSearch = !q ||
+        String(e.FullName || "").toLowerCase().includes(q) ||
+        String(e.School || "").toLowerCase().includes(q) ||
+        String(e.BibNo || "").toLowerCase().includes(q);
+      return matchSearch &&
+        (!fAge || e.AgeShort === fAge) &&
+        (!fGender || e.GenderCode === fGender) &&
+        (!fStroke || e.StrokeCode === fStroke);
+    });
+
+    const grouped = {};
+    filtered.forEach(e => {
+      const key = String(e.EventKey || "");
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(e);
+    });
+
+    const ageOrder = { U6: 1, U8: 2, U10: 3, U12: 4, U14: 5 };
+    const keys = Object.keys(grouped).sort((a, b) => {
+      const pa = a.split("-"), pb = b.split("-");
+      const oa = ageOrder[pa[0]] || 99, ob = ageOrder[pb[0]] || 99;
+      if (oa !== ob) return oa - ob;
+      return a.localeCompare(b);
+    });
+
+    const box = document.getElementById("raceListContainer");
+    if (!keys.length) {
+      box.innerHTML = "<p style='color:var(--muted);'>No matching swimmers found.</p>";
+      return;
+    }
+
+    box.innerHTML = keys.map(key => {
+      const rows = grouped[key].slice().sort((a, b) =>
+        String(a.FullName || "").localeCompare(String(b.FullName || ""), undefined, { sensitivity: "base" })
+      );
+      return `<div class="card" style="padding:12px;">
+        <div class="top" style="margin-bottom:6px;">
+          <strong>${formatRaceFull(key, "")}</strong>
+          <span class="badge" style="background:#e0f2fe;color:#0369a1;">${rows.length} Swimmer${rows.length === 1 ? "" : "s"}</span>
+        </div>
+        <table>
+          <thead><tr><th style="width:42px;">#</th><th>Bib</th><th>Swimmer Name (A–Z)</th><th>School / Coach</th><th>Status</th><th>Time</th><th>Rank</th></tr></thead>
+          <tbody>
+            ${rows.map((r, idx) => `<tr>
+              <td>${idx + 1}</td>
+              <td><strong>#${r.BibNo}</strong></td>
+              <td><strong>${r.FullName || "-"}</strong></td>
+              <td>${r.School || "-"}</td>
+              <td>${statusLabel(normalizeStatus(r))}</td>
+              <td>${formatDisplayTime(r.FinishTime) || "-"}</td>
+              <td>${r.OverallRank ? "<strong>#" + r.OverallRank + "</strong>" : "-"}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+    }).join("");
+  }
+
+  const AUTO_SAVE_TIMERS = {};
+  function scheduleAutoSave(inputEl) {
+    const tr = inputEl.closest("tr");
+    if (!tr) return;
+    const entryId = tr.dataset.entryId;
+    const card = tr.closest("[data-batch-code]");
+    const pill = card ? card.querySelector(".save-pill") : null;
+    if (pill) { pill.className = "save-pill saving"; pill.textContent = "Saving…"; }
+    clearTimeout(AUTO_SAVE_TIMERS[entryId]);
+    AUTO_SAVE_TIMERS[entryId] = setTimeout(() => autoSaveRow(tr), 650);
+  }
+
+  async function autoSaveRow(tr) {
+    if (!tr) return;
+    const entryId = tr.dataset.entryId;
+    clearTimeout(AUTO_SAVE_TIMERS[entryId]);
+    const card = tr.closest("[data-batch-code]");
+    const pill = card ? card.querySelector(".save-pill") : null;
+    if (pill) { pill.className = "save-pill saving"; pill.textContent = "Saving…"; }
+
+    const finishTime = tr.querySelector(".inp-time").value.trim();
+    let statusVal = tr.querySelector(".inp-status").value;
+    if (finishTime && (statusVal === "NOT_STARTED" || statusVal === "DNS")) {
+      statusVal = "OK";
+      tr.querySelector(".inp-status").value = "OK";
+    }
+
+    try {
+      const operator = getActiveOperator("Timer");
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "save_batch_times",
+          operator,
+          updates: [{
+            entryId,
+            finishTime: finishTime ? ("'" + finishTime) : "",
+            finishSeconds: finishTime ? parseTimeToSec(finishTime) : "",
+            status: statusVal
+          }]
+        })
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || "Save failed");
+
+      // Update local STATE so Winners, No Show, and Race List stay in sync
+      const entry = (STATE.entries || []).find(e => String(e.EntryID) === String(entryId));
+      if (entry) {
+        entry.FinishTime = finishTime;
+        entry.FinishSeconds = finishTime ? parseTimeToSec(finishTime) : "";
+        entry.Status = statusVal;
+      }
+      renderWinners();
+      renderNoShow();
+      renderRaceList();
+      if (pill) { pill.className = "save-pill saved"; pill.textContent = "Auto-saved ✓"; }
+      showToast("Auto-saved");
+    } catch (err) {
+      if (pill) { pill.className = "save-pill err"; pill.textContent = "Save failed"; }
+      showToast("Auto-save failed: " + err.message);
+    }
   }
 
   function renderBatches() {
@@ -657,24 +857,24 @@
     }
 
     document.getElementById("batchList").innerHTML = codes.map(code => {
-      const rows = grouped[code].sort((a, b) => Number(a.Lane || 99) - Number(b.Lane || 99));
+      const rows = grouped[code].sort((a, b) => String(a.FullName || "").localeCompare(String(b.FullName || "")));
+      const sample = rows[0] || {};
       return `<div class="card" style="padding:12px;" data-batch-code="${code}">
         <div class="top">
-          <strong>Callout: ${code}</strong>
-          <button class="btn-ok no-print" onclick="saveBatch('${code}', this)">Save Batch Times</button>
+          <strong>${formatRaceFull(sample.EventKey || code, sample.BatchCode || "B1")}</strong>
+          <span class="save-pill no-print">Auto-save on</span>
         </div>
         <table style="margin-top:8px;">
-          <thead><tr><th>Lane</th><th>Bib</th><th>Swimmer</th><th>School</th><th>Time (MM:SS.ms)</th><th>Status</th><th>Rank</th></tr></thead>
+          <thead><tr><th>Bib</th><th>Swimmer</th><th>School / Coach</th><th>Time (MM:SS.ms)</th><th>Status</th><th>Rank</th></tr></thead>
           <tbody>
             ${rows.map(r => {
               const st = normalizeStatus(r);
               return `<tr data-entry-id="${r.EntryID}">
-                <td><input class="inp-lane" value="${r.Lane || ""}" style="width:58px;"></td>
                 <td><strong>#${r.BibNo}</strong></td>
                 <td>${r.FullName}</td>
                 <td>${r.School}</td>
-                <td><input class="inp-time" value="${formatDisplayTime(r.FinishTime)}" placeholder="00:26.30" oninput="onTimeInput(this)" style="width:105px;"></td>
-                <td><select class="inp-status" style="width:155px;">
+                <td><input class="inp-time" value="${formatDisplayTime(r.FinishTime)}" placeholder="00:26.30" oninput="onTimeInput(this);scheduleAutoSave(this)" onchange="autoSaveRow(this.closest('tr'))" style="width:110px;"></td>
+                <td><select class="inp-status" onchange="autoSaveRow(this.closest('tr'))" style="width:155px;">
                   <option value="NOT_STARTED" ${st==="NOT_STARTED"?"selected":""}>Not Started</option>
                   <option value="OK" ${st==="OK"?"selected":""}>Participated (OK)</option>
                   <option value="DNS" ${st==="DNS"?"selected":""}>No Show (DNS)</option>
@@ -754,7 +954,7 @@
     document.getElementById("winnersList").innerHTML = keys.map(key => {
       const top3 = byEvent[key].sort((a, b) => a._sec - b._sec).slice(0, 3);
       return `<div class="card" style="padding:12px;">
-        <strong>Race: ${key}</strong>
+        <strong>${formatRaceFull(key, '')}</strong>
         <table style="margin-top:8px;">
           <thead><tr><th>Position</th><th>Bib</th><th>Swimmer</th><th>School / Academy</th><th>Batch</th><th>Time</th></tr></thead>
           <tbody>
