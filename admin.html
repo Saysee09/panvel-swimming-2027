@@ -75,6 +75,11 @@
       body.printing-receipt #receiptSearchArea { display:none !important; }
       body.printing-receipt .receipt-sheet { margin:0 auto; max-width:100%; }
     }
+      select:disabled { background:#e2e8f0; color:#64748b; cursor:not-allowed; border-color:#cbd5e1; opacity:0.85; }
+    .date-wrap { position:relative; display:flex; align-items:center; }
+    .date-wrap input[type="text"] { padding-right:42px; letter-spacing:0.3px; }
+    .date-cal-btn { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:transparent; border:none; padding:6px; cursor:pointer; font-size:17px; color:#334155; }
+    .date-hidden-picker { position:absolute; right:6px; top:50%; transform:translateY(-50%); width:30px; height:30px; opacity:0; pointer-events:none; }
   </style>
 </head>
 <body>
@@ -212,9 +217,16 @@
       <div id="spotNewForm">
         <div class="form-grid">
           <div><label>Full Name *</label><input id="spName" placeholder="Swimmer Full Name"></div>
-          <div><label>Date of Birth *</label><input id="spDob" type="date" onchange="calcSpotAge()"></div>
+          <div>
+            <label>Date of Birth (DD-Mon-YYYY) *</label>
+            <div class="date-wrap">
+              <input id="spDob" type="text" inputmode="numeric" maxlength="11" placeholder="14-Feb-2019" oninput="maskDateInput(this, calcSpotAge)" onchange="calcSpotAge()">
+              <button type="button" class="date-cal-btn" title="Open Calendar" onclick="openCalPicker('spDobPicker')">📅</button>
+              <input id="spDobPicker" type="date" class="date-hidden-picker" onchange="syncFromCalPicker(this, 'spDob', calcSpotAge)">
+            </div>
+          </div>
           <div><label>Age Group (Locked by DOB; play-up allowed)</label>
-            <select id="spAgeGroup" onchange="onSpotAgeGroupSelectChange()">
+            <select id="spAgeGroup" disabled title="Locked by Date of Birth. Use Age Group pills below to play up.">
               <option value="Under-6">Under-6 (2021 &amp; Below)</option>
               <option value="Under-8">Under-8 (2019–2020)</option>
               <option value="Under-10">Under-10 (2017–2018)</option>
@@ -410,6 +422,37 @@
     const mi = parseInt(m[2], 10) - 1;
     if (mi < 0 || mi > 11) return iso;
     return `${m[3]}-${MONTHS_SHORT[mi]}-${m[1]}`;
+  }
+
+
+  function openCalPicker(pickerId) {
+    const el = document.getElementById(pickerId);
+    if (!el) return;
+    if (typeof el.showPicker === "function") el.showPicker();
+    else el.click();
+  }
+  function maskDateInput(inputEl, cb) {
+    const raw = inputEl.value.trim();
+    if (/^\d{2}-[A-Za-z]{3}-\d{4}$/.test(raw)) {
+      if (typeof cb === "function") cb();
+      return;
+    }
+    let v = raw.replace(/[^0-9]/g, "").slice(0, 8);
+    if (v.length > 4) v = v.slice(0, 2) + "-" + v.slice(2, 4) + "-" + v.slice(4);
+    else if (v.length > 2) v = v.slice(0, 2) + "-" + v.slice(2);
+    if (v.length === 10) {
+      const iso = ddmmyyyyToIso(v);
+      inputEl.value = iso ? isoToDdMonYyyy(iso) : v;
+      if (typeof cb === "function") cb();
+    } else {
+      inputEl.value = v;
+    }
+  }
+  function syncFromCalPicker(pickerEl, textId, cb) {
+    const iso = pickerEl.value;
+    if (!iso) return;
+    document.getElementById(textId).value = isoToDdMonYyyy(iso);
+    if (typeof cb === "function") cb();
   }
 
   function showToast(msg) {
@@ -955,12 +998,12 @@
   }
 
   function calcSpotAge() {
-    const dobStr = document.getElementById("spDob").value;
-    if (!dobStr) {
+    const iso = ddmmyyyyToIso(document.getElementById("spDob").value);
+    if (!iso) {
       applySpotAgeLock(0, true);
       return;
     }
-    const yr = parseInt(dobStr.slice(0, 4), 10);
+    const yr = parseInt(iso.slice(0, 4), 10);
     let minIdx = 4;
     if (yr >= 2021) minIdx = 0;
     else if (yr >= 2019) minIdx = 1;
@@ -1130,7 +1173,7 @@
       payload.parentEmail = document.getElementById("spExEmail").value.trim();
     } else {
       const fullName = document.getElementById("spName").value.trim();
-      const dob = document.getElementById("spDob").value.trim();
+      const dob = ddmmyyyyToIso(document.getElementById("spDob").value.trim());
       const gender = document.getElementById("spGender").value;
       if (!fullName || !dob) return alert("Full Name and Date of Birth are required.");
 
@@ -1167,7 +1210,7 @@
       showToast(`Assigned Bib #${data.bibNo} (${data.regCode})${data.emailSent ? " · Email sent" : ""}`);
       SPOT_SELECTED_EVENTS.clear();
       if (SPOT_MODE === "new") {
-        ["spName", "spDob", "spSchoolCoach", "spPhone", "spEmail", "spPaymentId", "spBankRrn", "spOrderId", "spPayTime", "spPaidVpa"].forEach(id => {
+        ["spName", "spDob", "spDobPicker", "spSchoolCoach", "spPhone", "spEmail", "spPaymentId", "spBankRrn", "spOrderId", "spPayTime", "spPaidVpa"].forEach(id => {
           document.getElementById(id).value = "";
         });
         applySpotAgeLock(0, true);
