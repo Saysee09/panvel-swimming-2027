@@ -45,15 +45,27 @@
     .ev-chip.disabled { opacity:0.5; cursor:not-allowed; text-decoration:line-through; }
     .qr-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; margin-top:10px; }
     .qr-box img { max-width:210px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; padding:6px; }
+    .pay-recon-box { background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:12px; margin:10px 0 12px; }
     table { width:100%; border-collapse:collapse; font-size:13px; }
     th, td { padding:9px 8px; border-bottom:1px solid #e2e8f0; text-align:left; }
     th { background:#f8fafc; font-weight:700; }
     .hidden { display:none; }
     .legend-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; }
     .legend-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:11px; font-size:13px; line-height:1.55; }
+    .receipt-sheet { border:2px solid #0369a1; border-radius:12px; padding:20px; background:#fff; max-width:680px; margin:14px auto 0; }
+    .receipt-hdr { text-align:center; border-bottom:2px solid #e2e8f0; padding-bottom:12px; margin-bottom:14px; }
+    .receipt-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:13.5px; margin-bottom:14px; }
+    .receipt-note { background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 12px; font-size:12.5px; margin-top:12px; }
     .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s ease, transform 0.2s ease; z-index:9999; box-shadow:0 10px 25px rgba(15,23,42,0.25); }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-    @media print { .no-print, .toast { display:none !important; } body { background:#fff; padding:0; } }
+    @media print {
+      .no-print, .toast { display:none !important; }
+      body { background:#fff; padding:0; }
+      body.printing-receipt .wrap > #appScreen > .card:not(#tab-receipts) { display:none !important; }
+      body.printing-receipt #tab-receipts { border:none; box-shadow:none; padding:0; margin:0; }
+      body.printing-receipt #receiptSearchArea { display:none !important; }
+      body.printing-receipt .receipt-sheet { margin:0 auto; max-width:100%; }
+    }
   </style>
 </head>
 <body>
@@ -70,7 +82,7 @@
       <div class="top">
         <div>
           <h2 style="margin:0;">Panvel Swimming 2027 — Operations</h2>
-          <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · Unlimited Batches · Auto-Rank</div>
+          <div style="font-size:12.5px;color:var(--muted);">iOS &amp; Android Ready · Auto Bib, Batch &amp; Rank · Manual Payment Recovery</div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <div class="op-group">
@@ -85,6 +97,7 @@
         <button class="tab active" data-tab="batches" onclick="switchTab('batches')">Batches &amp; Timing</button>
         <button class="tab" data-tab="winners" onclick="switchTab('winners')">Winners</button>
         <button class="tab" data-tab="spot" onclick="switchTab('spot')">Spot Entry</button>
+        <button class="tab" data-tab="receipts" onclick="switchTab('receipts')">Print Receipt</button>
         <button class="tab" data-tab="noshow" onclick="switchTab('noshow')">No Show <span id="noshowBadge" class="badge badge-err">0</span></button>
         <button class="tab" data-tab="merges" onclick="switchTab('merges')">Merge Popup <span id="mergeBadge" class="badge badge-warn">0</span></button>
         <button class="tab" data-tab="coach" onclick="switchTab('coach')">Coach / Team Sheet</button>
@@ -150,14 +163,16 @@
       <div id="winnersList"></div>
     </div>
 
-    <!-- SPOT ENTRY -->
+    <!-- SPOT ENTRY + MANUAL PAYMENT RECOVERY -->
     <div id="tab-spot" class="card hidden">
       <div class="top" style="margin-bottom:10px;">
-        <h3 style="margin:0;">Same-Day Spot Entry</h3>
+        <div>
+          <h3 style="margin:0;">Spot Entry &amp; Manual Payment Update</h3>
+          <div style="font-size:12.5px;color:var(--muted);">Enter payment details manually (Razorpay ID, RRN, timestamp); Bib #, batches, and ranks are assigned automatically.</div>
+        </div>
         <button class="btn-light" onclick="toggleQrSettings()">Edit UPI / QR Settings</button>
       </div>
 
-      <!-- Editable UPI / QR Settings -->
       <div id="qrSettingsBox" class="card hidden" style="background:#f8fafc;border:1px dashed var(--primary);">
         <h4 style="margin:0 0 8px;">Update Payment UPI ID, Phone Number &amp; QR Image</h4>
         <div class="form-grid">
@@ -185,7 +200,6 @@
         <button id="spotBtnExisting" onclick="setSpotMode('existing')">Existing Swimmer</button>
       </div>
 
-      <!-- NEW SWIMMER FORM -->
       <div id="spotNewForm">
         <div class="form-grid">
           <div><label>Full Name *</label><input id="spName" placeholder="Swimmer Full Name"></div>
@@ -199,12 +213,11 @@
             <select id="spGender"><option>Male</option><option>Female</option></select>
           </div>
           <div><label>School / Academy</label><input id="spSchool" placeholder="School or Club Name"></div>
-          <div><label>Coach Name</label><input id="spCoach" placeholder="Coach Name"></div>
-          <div><label>Parent Phone</label><input id="spPhone" placeholder="10-digit mobile"></div>
+          <div><label>Coach Name</label><input id="spCoach" placeholder="Coach Name (or Self)"></div>
+          <div><label>Parent Phone (10 digits)</label><input id="spPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
         </div>
       </div>
 
-      <!-- EXISTING SWIMMER PICKER -->
       <div id="spotExistingForm" class="hidden">
         <div class="filters">
           <input id="spExSearch" placeholder="Search Name, Bib # or DOB…" oninput="renderExistingPicker()">
@@ -218,26 +231,24 @@
         <div id="spExDetails" class="legend-box hidden" style="margin-bottom:10px;"></div>
       </div>
 
-      <!-- EVENTS SELECTION -->
       <div style="margin-top:8px;">
         <label>Select Race Event(s) — ₹100 per event</label>
         <div id="spotEventsBox" class="ev-grid"></div>
       </div>
 
-      <!-- PAYMENT OPTIONS -->
       <div class="form-grid" style="margin-top:12px;">
         <div>
           <label>Payment Status</label>
           <select id="spPayStatus">
-            <option value="Paid">Paid</option>
+            <option value="Paid">Paid / Captured</option>
             <option value="Pending">Pending Payment</option>
           </select>
         </div>
         <div>
           <label>Payment Mode</label>
           <select id="spPayMode" onchange="updateSpotQrDisplay()">
+            <option value="Online">Online (Razorpay / UPI)</option>
             <option value="Offline">Offline (Cash)</option>
-            <option value="Online">Online (UPI QR)</option>
           </select>
         </div>
         <div>
@@ -246,9 +257,49 @@
         </div>
       </div>
 
+      <div class="pay-recon-box">
+        <div style="font-size:12.5px;font-weight:800;color:#0c4a6e;margin-bottom:8px;">Captured Payment Details (Optional — For Manual Recovery)</div>
+        <div class="form-grid" style="margin-bottom:0;">
+          <div>
+            <label>Razorpay Payment ID</label>
+            <input id="spPaymentId" placeholder="e.g. pay_UIzt65eB3ZG6gN">
+          </div>
+          <div>
+            <label>Bank RRN / UPI Txn ID</label>
+            <input id="spBankRrn" placeholder="e.g. 700114293620">
+          </div>
+          <div>
+            <label>Order ID</label>
+            <input id="spOrderId" placeholder="e.g. order_...">
+          </div>
+          <div>
+            <label>Paid Timestamp (IST)</label>
+            <input id="spPayTime" placeholder="e.g. 01 Jan 2027, 02:47 PM">
+          </div>
+          <div>
+            <label>Paid Contact / UPI VPA</label>
+            <input id="spPaidVpa" placeholder="e.g. 9659@mbkns">
+          </div>
+        </div>
+      </div>
+
       <div id="spotQrDisplay" class="qr-box hidden"></div>
 
-      <button id="spotSubmitBtn" class="btn-ok" style="width:100%;margin-top:12px;padding:12px;" onclick="submitSpotEntry()">Confirm &amp; Submit Spot Entry</button>
+      <button id="spotSubmitBtn" class="btn-ok" style="width:100%;margin-top:12px;padding:12px;" onclick="submitSpotEntry()">Confirm &amp; Assign Bib Automatically</button>
+    </div>
+
+    <!-- PRINT RECEIPT (ALREADY REGISTERED) -->
+    <div id="tab-receipts" class="card hidden">
+      <div id="receiptSearchArea" class="no-print">
+        <h3 style="margin:0 0 4px;">Already Registered — Reprint / Save Receipt PDF</h3>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Search any registered swimmer by Name, Phone, Bib #, or Reg Code to generate and print/save their official receipt.</p>
+        <div class="filters">
+          <input id="rcSearch" placeholder="Search Name, Phone, Bib # or Reg Code…" oninput="renderReceiptSearch()">
+          <button class="btn-light" onclick="document.getElementById('rcSearch').value='';renderReceiptSearch();">Clear</button>
+        </div>
+        <div id="rcResults"></div>
+      </div>
+      <div id="rcPreview"></div>
     </div>
 
     <!-- NO SHOW -->
@@ -310,7 +361,7 @@
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
   }
 
   function initOperators() {
@@ -361,7 +412,7 @@
 
   function switchTab(name) {
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-    ["batches", "winners", "spot", "noshow", "merges", "coach", "legend"].forEach(k => {
+    ["batches", "winners", "spot", "receipts", "noshow", "merges", "coach", "legend"].forEach(k => {
       document.getElementById("tab-" + k).classList.toggle("hidden", k !== name);
     });
   }
@@ -445,6 +496,7 @@
       renderBatches();
       renderWinners();
       renderExistingPicker();
+      renderReceiptSearch();
       renderNoShow();
       renderMerges();
       renderCoachSheet();
@@ -469,11 +521,8 @@
     if (!tr) return;
     const sel = tr.querySelector(".inp-status");
     const hasTime = Boolean(inputEl.value.trim());
-    if (hasTime && (sel.value === "NOT_STARTED" || sel.value === "DNS")) {
-      sel.value = "OK";
-    } else if (!hasTime && sel.value === "OK") {
-      sel.value = "NOT_STARTED";
-    }
+    if (hasTime && (sel.value === "NOT_STARTED" || sel.value === "DNS")) sel.value = "OK";
+    else if (!hasTime && sel.value === "OK") sel.value = "NOT_STARTED";
   }
 
   function renderBatches() {
@@ -574,7 +623,6 @@
     }
   }
 
-  // WINNERS / PODIUM VIEW
   function renderWinners() {
     const wAge = document.getElementById("wAge").value;
     const wGender = document.getElementById("wGender").value;
@@ -625,7 +673,106 @@
     }).join("");
   }
 
-  // SPOT ENTRY & QR SETTINGS
+  function renderReceiptSearch() {
+    const q = (document.getElementById("rcSearch").value || "").trim().toLowerCase();
+    let list = (STATE.swimmers || []).filter(s => String(s.Status || "").indexOf("Merged ->") !== 0);
+    if (q) {
+      list = list.filter(s =>
+        String(s.FullName || "").toLowerCase().includes(q) ||
+        String(s.ParentPhone || "").toLowerCase().includes(q) ||
+        String(s.BibNo || "").toLowerCase().includes(q) ||
+        String(s.RegCode || "").toLowerCase().includes(q)
+      );
+    }
+    const rows = list.slice(0, 25);
+    if (!rows.length) {
+      document.getElementById("rcResults").innerHTML = "<p style='color:var(--muted);'>No matching swimmer found.</p>";
+      return;
+    }
+    document.getElementById("rcResults").innerHTML = `<table>
+      <thead><tr><th>Bib</th><th>Reg Code</th><th>Swimmer</th><th>Phone</th><th>School</th><th>Action</th></tr></thead>
+      <tbody>${rows.map(s => `<tr>
+        <td><strong>#${s.BibNo}</strong></td>
+        <td>${s.RegCode || "-"}</td>
+        <td>${s.FullName || "-"}</td>
+        <td>${s.ParentPhone || "-"}</td>
+        <td>${s.School || "-"}</td>
+        <td><button class="btn-primary" onclick="showReceipt('${s.BibNo}')">View / Print PDF</button></td>
+      </tr>`).join("")}</tbody>
+    </table>`;
+  }
+
+  function showReceipt(bibNo) {
+    const sw = (STATE.swimmers || []).find(s => String(s.BibNo) === String(bibNo));
+    if (!sw) return;
+    const evs = (STATE.entries || []).filter(e => String(e.BibNo) === String(bibNo));
+    const totalFee = evs.length ? (evs.length * 100) : (sw.TotalFee || 0);
+
+    document.getElementById("rcPreview").innerHTML = `
+      <div class="receipt-sheet">
+        <div class="receipt-hdr">
+          <div style="font-size:12px;font-weight:700;color:#0369a1;letter-spacing:0.5px;">OFFICIAL REGISTRATION &amp; PAYMENT RECEIPT</div>
+          <h2 style="margin:4px 0;">Panvel Taluka Swimming Competition 2027</h2>
+          <div style="font-size:12.5px;color:#475569;">Tuesday, 26 January 2027 · Royal Cosmo Club Swimming Pool (Opp. Birmole Hospital), Panvel</div>
+        </div>
+        <div class="receipt-grid">
+          <div><strong>Bib Number:</strong> #${sw.BibNo}</div>
+          <div><strong>Reg Code:</strong> ${sw.RegCode || "-"}</div>
+          <div><strong>Swimmer Name:</strong> ${sw.FullName || "-"}</div>
+          <div><strong>Date of Birth:</strong> ${sw.DOB || "-"}</div>
+          <div><strong>Age Group:</strong> ${sw.AgeGroup || "-"}</div>
+          <div><strong>Gender:</strong> ${sw.Gender || "-"}</div>
+          <div><strong>School / Academy:</strong> ${sw.School || "-"}</div>
+          <div><strong>Coach:</strong> ${sw.Coach || "-"}</div>
+          <div><strong>Parent Phone:</strong> ${sw.ParentPhone || "-"}</div>
+          <div><strong>Paid On (IST):</strong> ${sw.PaymentTimestampIST || "-"}</div>
+          <div><strong>Payment ID:</strong> ${sw.PaymentId || "-"}</div>
+          <div><strong>Total Fee Paid:</strong> ₹${totalFee}</div>
+        </div>
+        <table style="margin-top:6px;">
+          <thead><tr><th>Event Code</th><th>Batch</th><th>Fee</th></tr></thead>
+          <tbody>
+            ${evs.length ? evs.map(e => `<tr>
+              <td><strong>${e.EventKey}</strong></td>
+              <td>${e.BatchCode || "B1"}</td>
+              <td>₹100</td>
+            </tr>`).join("") : `<tr><td colspan="3">No events listed</td></tr>`}
+          </tbody>
+        </table>
+        <div class="receipt-note">
+          <strong>Bring:</strong> Original Aadhaar Card, Swimgear &amp; Water Bottle. <strong>Competition In-charge:</strong> Hasan Sheikh (8779324776) | <strong>Helpline:</strong> Prashant Kuthe (8793736880).
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+          <button class="btn-ok" onclick="printReceiptOnly()">Print / Save as PDF</button>
+          <button class="btn-primary" onclick="copyReceiptWhatsApp('${sw.BibNo}')">Copy WhatsApp Text</button>
+        </div>
+      </div>`;
+    document.getElementById("rcPreview").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function printReceiptOnly() {
+    document.body.classList.add("printing-receipt");
+    window.print();
+    setTimeout(() => document.body.classList.remove("printing-receipt"), 500);
+  }
+
+  function copyReceiptWhatsApp(bibNo) {
+    const sw = (STATE.swimmers || []).find(s => String(s.BibNo) === String(bibNo));
+    if (!sw) return;
+    const evs = (STATE.entries || []).filter(e => String(e.BibNo) === String(bibNo));
+    const lines = [
+      "*Panvel Swimming Competition 2027 — Receipt*",
+      `Bib #: #${sw.BibNo} | Reg Code: ${sw.RegCode || "-"}`,
+      `Swimmer: ${sw.FullName} (${sw.AgeGroup || "-"}, ${sw.Gender || "-"})`,
+      `School: ${sw.School || "-"}`,
+      `Events: ${evs.map(e => `${e.EventKey}-${e.BatchCode || "B1"}`).join(", ") || "-"}`,
+      `Fee Paid: ₹${evs.length ? evs.length * 100 : (sw.TotalFee || 0)} | Payment ID: ${sw.PaymentId || "-"}`,
+      "Date: Tue, 26 Jan 2027 | Royal Cosmo Club Swimming Pool (Opp. Birmole Hospital), Panvel",
+      "Bring: Original Aadhaar Card, Swimgear & Water Bottle."
+    ].join("\n");
+    navigator.clipboard.writeText(lines).then(() => showToast("Copied for WhatsApp!"));
+  }
+
   function getQrConfig() {
     try { return JSON.parse(localStorage.getItem(QR_CFG_KEY) || "{}"); } catch (_) { return {}; }
   }
@@ -684,16 +831,12 @@
   function calcSpotAge() {
     const dobStr = document.getElementById("spDob").value;
     if (!dobStr) return;
-    const dob = new Date(dobStr);
-    const ref = new Date("2027-01-26");
-    let age = ref.getFullYear() - dob.getFullYear();
-    const m = ref.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && ref.getDate() < dob.getDate())) age--;
+    const yr = parseInt(dobStr.slice(0, 4), 10);
     let grp = "Under-14";
-    if (age < 6) grp = "Under-6";
-    else if (age < 8) grp = "Under-8";
-    else if (age < 10) grp = "Under-10";
-    else if (age < 12) grp = "Under-12";
+    if (yr >= 2021) grp = "Under-6";
+    else if (yr >= 2019) grp = "Under-8";
+    else if (yr >= 2017) grp = "Under-10";
+    else if (yr >= 2015) grp = "Under-12";
     document.getElementById("spAgeGroup").value = grp;
     renderSpotEvents();
   }
@@ -748,7 +891,7 @@
     }
 
     const codeMap = { Freestyle: "FRS", Breaststroke: "BRS", Backstroke: "BCK", Butterfly: "FLY" };
-    const dist = (ageShort === "U6" || ageShort === "U8") ? "25m" : "50m";
+    const dist = ageShort === "U6" ? "25m" : "50m";
     document.getElementById("spotEventsBox").innerHTML = STROKES_LIST.map(st => {
       const already = takenStrokes.includes(codeMap[st]);
       const label = `${ageShort} - ${dist} ${st}`;
@@ -767,14 +910,16 @@
 
     const mode = document.getElementById("spPayMode").value;
     const qrDiv = document.getElementById("spotQrDisplay");
-    if (mode !== "Online") { qrDiv.classList.add("hidden"); return; }
+    if (mode !== "Online" || document.getElementById("spPaymentId").value.trim()) {
+      qrDiv.classList.add("hidden");
+      return;
+    }
 
     const cfg = getQrConfig();
     qrDiv.classList.remove("hidden");
     let imgHtml = "";
-    if (cfg.customQrDataUrl) {
-      imgHtml = `<img src="${cfg.customQrDataUrl}" alt="Payment QR">`;
-    } else if (cfg.upiId) {
+    if (cfg.customQrDataUrl) imgHtml = `<img src="${cfg.customQrDataUrl}" alt="Payment QR">`;
+    else if (cfg.upiId) {
       const upiUri = `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent("Panvel Swimming 2027")}&am=${fee}&cu=INR`;
       imgHtml = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}" alt="UPI QR">`;
     } else {
@@ -796,9 +941,25 @@
     const operator = getActiveOperator("Desk");
     const paymentStatus = document.getElementById("spPayStatus").value;
     const paymentMode = document.getElementById("spPayMode").value;
-    const cfg = getQrConfig();
+    const paymentId = document.getElementById("spPaymentId").value.trim();
+    const bankRrn = document.getElementById("spBankRrn").value.trim();
+    const orderId = document.getElementById("spOrderId").value.trim();
+    const paymentTimestampIST = document.getElementById("spPayTime").value.trim();
+    const paidVpa = document.getElementById("spPaidVpa").value.trim();
 
-    const payload = { action: "spot_entry", mode: SPOT_MODE, events, paymentStatus, paymentMode, operator, paidVpa: cfg.upiId || "" };
+    const payload = {
+      action: "spot_entry",
+      mode: SPOT_MODE,
+      events,
+      paymentStatus,
+      paymentMode,
+      paymentId,
+      bankRrn,
+      orderId,
+      paymentTimestampIST,
+      paidVpa,
+      operator
+    };
 
     if (SPOT_MODE === "existing") {
       const bib = document.getElementById("spExSelect").value;
@@ -810,7 +971,6 @@
       const gender = document.getElementById("spGender").value;
       if (!fullName || !dob) return alert("Full Name and Date of Birth are required.");
 
-      // Duplicate check with confirmation popup before merging
       const normKey = [
         fullName.toLowerCase().replace(/[^a-z0-9]/g, ""),
         dob,
@@ -828,25 +988,29 @@
       payload.gender = gender;
       payload.school = document.getElementById("spSchool").value.trim();
       payload.coach = document.getElementById("spCoach").value.trim();
-      payload.parentPhone = document.getElementById("spPhone").value.trim();
+      payload.parentPhone = document.getElementById("spPhone").value.replace(/\D/g, "").slice(0, 10);
     }
 
     const btn = document.getElementById("spotSubmitBtn");
-    btn.disabled = true; btn.textContent = "Submitting…";
+    btn.disabled = true; btn.textContent = "Assigning Bib & Saving…";
     try {
       const res = await fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
       const data = await res.json();
       if (!data.success) return alert(data.error || "Spot entry failed");
-      showToast(`Added Bib #${data.bibNo} (${data.fullName})`);
+      showToast(`Assigned Bib #${data.bibNo} (${data.regCode})`);
       if (SPOT_MODE === "new") {
-        ["spName", "spDob", "spSchool", "spCoach", "spPhone"].forEach(id => document.getElementById(id).value = "");
+        ["spName", "spDob", "spSchool", "spCoach", "spPhone", "spPaymentId", "spBankRrn", "spOrderId", "spPayTime", "spPaidVpa"].forEach(id => {
+          document.getElementById(id).value = "";
+        });
       }
       await loadData();
       renderSpotEvents();
+      showReceipt(data.bibNo);
+      switchTab("receipts");
     } catch (err) {
       alert("Error: " + err.message);
     } finally {
-      btn.disabled = false; btn.textContent = "Confirm & Submit Spot Entry";
+      btn.disabled = false; btn.textContent = "Confirm & Assign Bib Automatically";
     }
   }
 
