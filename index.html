@@ -15,7 +15,7 @@
     .lang-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
     .lang-pills { display:flex; gap:6px; background:#e2e8f0; padding:4px; border-radius:999px; }
     .lang-btn { border:none; background:transparent; padding:6px 14px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer; color:var(--dark); }
-    .lang-btn.active { background:var(--primary); color:#fff; }
+    .lang-btn.active { background:#ffffff; color:var(--primary); box-shadow:0 2px 6px rgba(15,23,42,0.14); }
     .hero { background:linear-gradient(135deg,#0369a1,#0c4a6e); color:#fff; border-radius:14px; padding:22px 18px; text-align:center; margin-bottom:14px; }
     .hero h1 { margin:8px 0 6px; font-size:22px; line-height:1.25; }
     .inv-badge {
@@ -179,10 +179,38 @@
       .rc-footer { grid-template-columns:1fr 1fr !important; }
       .rc-footer-right { text-align:right !important; }
     }
+  
+    /* Payment & Receipt Generation Blocking Overlay */
+    .wait-overlay {
+      position:fixed; inset:0; background:rgba(15,23,42,0.78); backdrop-filter:blur(3px);
+      display:flex; align-items:center; justify-content:center; z-index:99999; padding:18px;
+    }
+    .wait-card {
+      background:#fff; border-radius:16px; max-width:430px; width:100%; padding:24px 20px;
+      text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.35); border:2px solid var(--primary);
+    }
+    .wait-spinner {
+      width:44px; height:44px; border:4px solid #e2e8f0; border-top-color:var(--primary);
+      border-radius:50%; margin:0 auto 14px; animation:spinWait 0.9s linear infinite;
+    }
+    @keyframes spinWait { to { transform:rotate(360deg); } }
+    .wait-title { font-size:17px; font-weight:800; color:var(--dark); margin:0 0 8px; }
+    .wait-msg { font-size:13.5px; color:var(--muted); line-height:1.55; margin:0; }
+
   </style>
 </head>
 <body>
 <div class="wrap">
+
+  <!-- BLOCKING WAIT OVERLAY DURING PAYMENT & RECEIPT GENERATION -->
+  <div id="waitOverlay" class="wait-overlay hidden" role="dialog" aria-modal="true" aria-live="assertive">
+    <div class="wait-card">
+      <div class="wait-spinner"></div>
+      <div id="waitTitle" class="wait-title">Do NOT close or refresh this page</div>
+      <p id="waitMsg" class="wait-msg">Payment &amp; receipt generation can take a few moments. Please wait until payment succeeds and your confirmed receipt is generated.</p>
+    </div>
+  </div>
+
   <div class="lang-bar no-print">
     <strong style="font-size:13px;color:var(--muted);">Panvel Swimming 2027</strong>
     <div class="lang-pills">
@@ -256,10 +284,9 @@
       <div><label>Gender <span class="req">*</span></label>
         <select id="fGender" onchange="highlightNextField()"><option value="Male">Male / Boy</option><option value="Female">Female / Girl</option></select>
       </div>
-      <div><label>School / Academy <span class="req">*</span></label><input id="fSchool" placeholder="School or Club Name" oninput="highlightNextField()" required></div>
-      <div><label>Coach Name <span class="req">*</span></label><input id="fCoach" placeholder="Coach Name (or Self)" oninput="highlightNextField()" required></div>
+      <div style="grid-column:1 / -1;"><label>School / Coach Name <span class="req">*</span></label><input id="fSchoolCoach" placeholder="e.g. Royal Cosmo / Coach Rahul (or Self)" oninput="highlightNextField()" required></div>
       <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="enforceDigitsOnly(this, true)" required></div>
-      <div><label>Parent Email <span style="font-weight:500;color:var(--muted);">(Optional)</span></label><input id="fEmail" type="email" autocomplete="email" placeholder="parent@example.com"></div>
+      <div><label>Parent Email <span class="req">*</span></label><input id="fEmail" type="email" autocomplete="email" placeholder="parent@example.com" oninput="highlightNextField()" required></div>
       <div><label>Aadhaar Card Photo / PDF <span class="req">*</span></label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()" required><div style="font-size:11px;color:var(--muted);margin-top:3px;">Photos auto-compress for faster upload after payment.</div></div>
     </div>
 
@@ -454,6 +481,33 @@
     return "";
   }
 
+
+  const MONTHS_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function isoToDdMonYyyy(isoOrDob) {
+    const iso = ddmmyyyyToIso(isoOrDob) || String(isoOrDob || "").trim();
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return String(isoOrDob || "");
+    const mi = parseInt(m[2], 10) - 1;
+    if (mi < 0 || mi > 11) return iso;
+    return `${m[3]}-${MONTHS_SHORT[mi]}-${m[1]}`;
+  }
+
+  let WAIT_ACTIVE = false;
+  function setWaitOverlay(show, title, msg) {
+    WAIT_ACTIVE = Boolean(show);
+    const el = document.getElementById("waitOverlay");
+    if (!el) return;
+    if (title) document.getElementById("waitTitle").textContent = title;
+    if (msg) document.getElementById("waitMsg").textContent = msg;
+    el.classList.toggle("hidden", !show);
+  }
+  window.addEventListener("beforeunload", function(e) {
+    if (!WAIT_ACTIVE) return;
+    e.preventDefault();
+    e.returnValue = "Payment/receipt generation is in progress. Please wait until your confirmed receipt appears.";
+    return e.returnValue;
+  });
+
   function escHtml(s) {
     return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
@@ -498,7 +552,7 @@
   }
 
   function startAnotherRegistration() {
-    ["fName", "fDob", "fDobPicker", "fSchool", "fCoach", "fPhone", "fEmail", "fAadhaar"].forEach(id => {
+    ["fName", "fDob", "fDobPicker", "fSchoolCoach", "fPhone", "fEmail", "fAadhaar"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
@@ -508,7 +562,7 @@
   }
 
   function highlightNextField() {
-    const ids = ["fName", "fDob", "fSchool", "fCoach", "fPhone", "fAadhaar"];
+    const ids = ["fName", "fDob", "fSchoolCoach", "fPhone", "fEmail", "fAadhaar"];
     ids.forEach(id => document.getElementById(id).classList.remove("next-glow"));
     const evBox = document.getElementById("formEventsBox");
     const payBtn = document.getElementById("payBtn");
@@ -522,7 +576,7 @@
         continue;
       }
       const val = (el.value || "").trim();
-      if (!val || (id === "fPhone" && val.replace(/\D/g, "").length !== 10) || (id === "fDob" && !ddmmyyyyToIso(val))) {
+      if (!val || (id === "fPhone" && val.replace(/\D/g, "").length !== 10) || (id === "fDob" && !ddmmyyyyToIso(val)) || (id === "fEmail" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val))) {
         el.classList.add("next-glow"); return;
       }
     }
@@ -687,8 +741,9 @@
     const fullName = document.getElementById("fName").value.trim();
     const dob = ddmmyyyyToIso(document.getElementById("fDob").value.trim());
     const gender = document.getElementById("fGender").value;
-    const school = document.getElementById("fSchool").value.trim();
-    const coach = document.getElementById("fCoach").value.trim();
+    const schoolCoach = document.getElementById("fSchoolCoach").value.trim();
+    const school = schoolCoach;
+    const coach = schoolCoach;
     const parentPhone = document.getElementById("fPhone").value.replace(/\D/g, "");
     const parentEmail = document.getElementById("fEmail").value.trim();
     const events = Array.from(SELECTED_EVENTS);
@@ -696,9 +751,9 @@
 
     if (MIN_AGE_IDX < 0 || !dob) return alert("Please enter a valid Date of Birth in DD-MM-YYYY format (born 2013 or later).");
     const ageGroup = AGE_GROUPS[MIN_AGE_IDX].key;
-    if (!fullName || !school) { highlightNextField(); return alert("Please fill Swimmer Name, Date of Birth, and School / Academy."); }
-    if (!coach) { highlightNextField(); return alert("Coach Name is required (enter 'Self' if no coach)."); }
+    if (!fullName || !schoolCoach) { highlightNextField(); return alert("Please fill Swimmer Name, Date of Birth, and School / Coach Name."); }
     if (parentPhone.length !== 10) { highlightNextField(); return alert("Please enter a valid 10-digit Parent Mobile Number."); }
+    if (!parentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { highlightNextField(); return alert("Please enter a valid Parent Email address (compulsory)."); }
     if (!fileInput.files || !fileInput.files.length) { highlightNextField(); return alert("Aadhaar Card Photo / PDF is required."); }
     if (!events.length) { highlightNextField(); return alert("Please select at least one event."); }
     if (typeof Razorpay === "undefined") return alert("Payment gateway did not load. Please disable ad-blocker / Brave Shields or refresh.");
@@ -726,6 +781,7 @@
       const keyId = orderData.keyId || orderData.key_id || orderData.key || orderData.razorpayKeyId || orderData.razorpay_key_id;
       if (!orderId || !keyId) throw new Error(orderData.error || `Missing ${!orderId ? "orderId" : "keyId"} from /api/create-order.`);
 
+      alert("Please note: Payment and receipt generation can take some time. After completing payment, please wait until the payment succeeds and your confirmed receipt is generated.");
       const rzp = new Razorpay({
         key: keyId,
         amount: amount * 100,
@@ -737,6 +793,7 @@
         modal: { ondismiss: () => { btn.disabled = false; updatePayBtn(); } },
         handler: async function (resp) {
           btn.disabled = true; btn.textContent = "Verifying Payment…";
+          setWaitOverlay(true, "Payment received — generating your receipt…", "Please do NOT close or refresh this page. Verifying payment, assigning Bib #, and generating your confirmed receipt.");
           try {
             const vRes = await fetch("/api/verify-payment", {
               method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(resp)
@@ -766,6 +823,7 @@
           } catch (err) {
             alert("Payment succeeded, but saving took too long. Use 'Already Registered' or Helpline: 8793736880. (" + err.message + ")");
           } finally {
+            setWaitOverlay(false);
             btn.disabled = false; updatePayBtn();
           }
         }
@@ -868,7 +926,7 @@
       return `<div><strong>⏰ ${s.label}:</strong> Reporting <strong>${s.reporting}</strong> &nbsp;|&nbsp; Warm-up <strong>${s.warmup}</strong> &nbsp;|&nbsp; Race Start <strong>${s.start}</strong></div>`;
     }).join("");
 
-    const qrPayload = [`PNV2027`, `BIB:${r.bibNo}`, `REG:${r.regCode || "-"}`, `NAME:${r.fullName || "-"}`, `DOB:${r.dob || "-"}`, `PH:${r.parentPhone || "-"}`, `EV:${rows.map(x => x.code).join(",")}`].join("|");
+    const qrPayload = [`PNV2027`, `BIB:${r.bibNo}`, `REG:${r.regCode || "-"}`, `NAME:${r.fullName || "-"}`, `DOB:${isoToDdMonYyyy(r.dob) || "-"}`, `PH:${r.parentPhone || "-"}`, `EV:${rows.map(x => x.code).join(",")}`].join("|");
 
     document.getElementById("receiptSheet").innerHTML = `
       <div class="rc-banner">
@@ -891,7 +949,7 @@
             </div>
             <div class="rc-details-grid">
               <div><strong>Swimmer:</strong> ${escHtml(r.fullName || "-")}</div>
-              <div><strong>Date of Birth:</strong> ${escHtml(r.dob || "-")}</div>
+              <div><strong>Date of Birth:</strong> ${escHtml(isoToDdMonYyyy(r.dob) || "-")}</div>
               <div><strong>Age Group:</strong> ${escHtml(r.ageGroup || "-")}</div>
               <div><strong>Gender:</strong> ${escHtml(r.gender || "-")}</div>
               <div><strong>School / Club:</strong> ${escHtml(r.school || "-")}</div>
