@@ -197,6 +197,41 @@
     .wait-title { font-size:17px; font-weight:800; color:var(--dark); margin:0 0 8px; }
     .wait-msg { font-size:13.5px; color:var(--muted); line-height:1.55; margin:0; }
 
+
+    /* Pre-Payment Notice Modal */
+    .pay-modal-card {
+      background:#fff; border-radius:18px; max-width:460px; width:100%; padding:22px 20px 18px;
+      box-shadow:0 24px 60px rgba(0,0,0,0.4); border:1px solid #cbd5e1; text-align:left;
+      max-height:92vh; overflow-y:auto;
+    }
+    .pay-modal-hdr { text-align:center; font-size:17.5px; font-weight:800; color:var(--dark); margin:0 0 12px; }
+    .pay-amt-box {
+      background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:12px;
+      text-align:center; margin-bottom:12px;
+    }
+    .pay-amt-lbl { font-size:12.5px; font-weight:700; color:#0369a1; }
+    .pay-amt-val { font-size:26px; font-weight:900; color:#0c4a6e; margin:2px 0; }
+    .pay-amt-evs { font-size:12px; color:#334155; font-weight:600; }
+    .pay-warn-box {
+      background:#fffbeb; border:1.5px solid #fcd34d; border-left:5px solid #d97706;
+      border-radius:10px; padding:11px 13px; margin-bottom:12px; font-size:12.5px; line-height:1.5; color:#78350f;
+    }
+    .pay-warn-title { font-weight:900; color:#b45309; font-size:12.5px; margin-bottom:4px; }
+    .pay-steps { list-style:none; padding:0; margin:0 0 12px; font-size:12.5px; color:#1e293b; line-height:1.65; }
+    .pay-steps li { margin-bottom:3px; }
+    .pay-est { font-size:12px; font-weight:700; color:#475569; margin-bottom:12px; }
+    .pay-proceed-btn {
+      width:100%; background:var(--ok); color:#fff; border:none; border-radius:12px;
+      padding:13px 16px; font-size:15px; font-weight:800; cursor:pointer; text-align:center;
+      box-shadow:0 6px 18px rgba(22,163,74,0.35);
+    }
+    .pay-proceed-sub { display:block; font-size:11px; font-weight:600; opacity:0.92; margin-top:2px; }
+    .pay-cancel-btn {
+      display:block; width:100%; background:transparent; border:none; color:#475569;
+      font-size:13px; font-weight:700; margin-top:8px; padding:6px; cursor:pointer; text-align:center;
+    }
+    .pay-cancel-btn:hover { color:var(--dark); text-decoration:underline; }
+
   </style>
 </head>
 <body>
@@ -212,6 +247,34 @@
       <div style="margin-top:10px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
         <div id="waitProgressBar" style="height:100%;width:0%;background:var(--primary);transition:width 1s linear;"></div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- PRE-PAYMENT NOTICE MODAL -->
+  <div id="payNoticeModal" class="wait-overlay hidden" role="dialog" aria-modal="true">
+    <div class="pay-modal-card">
+      <div id="pm-title" class="pay-modal-hdr">⚠️ 💳 Payment &amp; Receipt Generation Notice</div>
+      <div class="pay-amt-box">
+        <div id="pm-amt-lbl" class="pay-amt-lbl">Total Amount to Pay:</div>
+        <div id="pm-amt-val" class="pay-amt-val">₹0</div>
+        <div id="pm-amt-evs" class="pay-amt-evs"></div>
+      </div>
+      <div class="pay-warn-box">
+        <div id="pm-warn-title" class="pay-warn-title">🚨 CRITICAL REQUIREMENT — PLEASE READ CAREFULLY</div>
+        <div id="pm-warn-body">After you complete the payment, you <strong>MUST stay on this page for 30 to 60 seconds</strong>. Do NOT close this tab, do NOT refresh, and do NOT press Back.<br>Your Bib Number &amp; official PDF Receipt require <strong>30 to 60 seconds</strong> to generate automatically after payment.</div>
+      </div>
+      <ul class="pay-steps">
+        <li id="pm-step1">• <strong>Step 1:</strong> Click button below to pay via Razorpay</li>
+        <li id="pm-step2">• <strong>Step 2:</strong> ⏳ Wait on this website (30 to 60 seconds) while processing</li>
+        <li id="pm-step3">• <strong>Step 3:</strong> ✅ Confirmed Receipt &amp; Bib # appears on your screen</li>
+      </ul>
+      <div id="pm-est" class="pay-est">⏱️ Est. Processing Time: 30 to 60 seconds after payment.</div>
+      <button type="button" id="pm-proceed-btn" class="pay-proceed-btn" onclick="confirmAndStartPayment()">
+        <span id="pm-proceed-main">I Understand — Proceed to Pay ₹0 →</span>
+        <span id="pm-proceed-sub" class="pay-proceed-sub">Opens secure Razorpay payment gateway</span>
+      </button>
+      <button type="button" id="pm-cancel-btn" class="pay-cancel-btn" onclick="closePaymentNotice()">Cancel &amp; Review Form</button>
     </div>
   </div>
 
@@ -272,40 +335,40 @@
   <div id="view-register" class="card hidden">
     <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <button class="btn-light" onclick="showView('home')" id="t-back-1">← Back to Details</button>
-      <span style="font-size:13px;font-weight:700;color:var(--primary);">₹100 per event</span>
+      <span id="t-fee-per" style="font-size:13px;font-weight:700;color:var(--primary);">₹100 per event</span>
     </div>
     <h2 style="margin:0 0 12px;" id="t-form-hdr">Swimmer Registration Form</h2>
     <div class="form-grid">
-      <div><label>Swimmer Full Name <span class="req">*</span></label><input id="fName" placeholder="Full Name" oninput="highlightNextField()" required></div>
+      <div><label><span id="t-lbl-name">Swimmer Full Name</span> <span class="req">*</span></label><input id="fName" placeholder="Full Name" oninput="highlightNextField()" required></div>
       <div>
-        <label>Date of Birth <span class="req">*</span></label>
+        <label><span id="t-lbl-dob">Date of Birth</span> <span class="req">*</span></label>
         <div class="date-wrap">
           <input id="fDob" type="text" inputmode="numeric" maxlength="11" placeholder="05-Apr-2022" oninput="maskDateInput(this, function(){autoSelectAgeGroup();highlightNextField();})" onchange="autoSelectAgeGroup();highlightNextField()" required>
           <button type="button" class="date-cal-btn" title="Open Calendar" onclick="openCalPicker('fDobPicker')">📅</button>
           <input id="fDobPicker" type="date" class="date-hidden-picker" onchange="syncFromCalPicker(this, 'fDob', function(){autoSelectAgeGroup();highlightNextField();})">
         </div>
       </div>
-      <div><label>Gender <span class="req">*</span></label>
-        <select id="fGender" onchange="highlightNextField()"><option value="Male">Male / Boy</option><option value="Female">Female / Girl</option></select>
+      <div><label><span id="t-lbl-gender">Gender</span> <span class="req">*</span></label>
+        <select id="fGender" onchange="highlightNextField()"><option id="t-opt-male" value="Male">Male / Boy</option><option id="t-opt-female" value="Female">Female / Girl</option></select>
       </div>
-      <div style="grid-column:1 / -1;"><label>School / Coach Name <span class="req">*</span></label><input id="fSchoolCoach" placeholder="e.g. Royal Cosmo / Coach Rahul (or Self)" oninput="highlightNextField()" required></div>
-      <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="enforceDigitsOnly(this, true)" required></div>
-      <div><label>Parent Email <span class="req">*</span></label><input id="fEmail" type="email" autocomplete="email" placeholder="parent@example.com" oninput="highlightNextField()" required></div>
-      <div><label>Aadhaar Card Photo / PDF <span class="req">*</span></label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()" required><div style="font-size:11px;color:var(--muted);margin-top:3px;">Photos auto-compress for faster upload after payment.</div></div>
+      <div style="grid-column:1 / -1;"><label><span id="t-lbl-school">School / Coach Name</span> <span class="req">*</span></label><input id="fSchoolCoach" placeholder="e.g. Royal Cosmo / Coach Rahul (or Self)" oninput="highlightNextField()" required></div>
+      <div><label><span id="t-lbl-phone">Parent Mobile Number (10 digits)</span> <span class="req">*</span></label><input id="fPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="enforceDigitsOnly(this, true)" required></div>
+      <div><label><span id="t-lbl-email">Parent Email</span> <span class="req">*</span></label><input id="fEmail" type="email" autocomplete="email" placeholder="parent@example.com" oninput="highlightNextField()" required></div>
+      <div><label><span id="t-lbl-aadhaar">Aadhaar Card Photo / PDF</span> <span class="req">*</span></label><input id="fAadhaar" type="file" accept="image/*,.pdf" onchange="highlightNextField()" required><div id="t-aadhaar-hint" style="font-size:11px;color:var(--muted);margin-top:3px;">Photos auto-compress for faster upload after payment.</div></div>
     </div>
 
-    <label>Age Group <span class="req">*</span> <span style="font-weight:500;color:var(--muted);">(Auto-locked by Birth Year; lower groups greyed out)</span></label>
+    <label><span id="t-lbl-ag">Age Group</span> <span class="req">*</span> <span id="t-lbl-ag-hint" style="font-weight:500;color:var(--muted);">(Auto-locked by Birth Year; lower groups greyed out)</span></label>
     <div id="agePillsBox" class="ag-pills"></div>
     <div id="ageLockMsg" style="font-size:12.5px;font-weight:700;margin-bottom:12px;color:var(--muted);">Enter Date of Birth above to unlock eligible age group(s).</div>
 
-    <label>Select Event(s) <span class="req">*</span> <span style="font-weight:500;color:var(--muted);">(You can select multiple events across eligible groups)</span></label>
+    <label><span id="t-lbl-ev">Select Event(s)</span> <span class="req">*</span> <span id="t-lbl-ev-hint" style="font-weight:500;color:var(--muted);">(You can select multiple events across eligible groups)</span></label>
     <div id="formEventsBox" class="ev-grid"></div>
     <div id="selectedEventsSummary" class="sel-summary hidden"></div>
 
-    <div class="important-box" style="margin:0 0 12px;padding:10px 12px;font-size:12.5px;">
-      <strong>⚠️ Important:</strong> After completing payment, <strong>please wait on this page</strong> (up to 30–60 seconds) until your <strong>confirmed receipt &amp; Bib #</strong> is automatically generated. Do not close or press Back.
+    <div id="t-form-wait-note" class="important-box" style="margin:0 0 12px;padding:10px 12px;font-size:12.5px;">
+      <strong>⚠️ Important:</strong> After completing payment, <strong>please wait on this page</strong> (30 to 60 seconds) until your <strong>confirmed receipt &amp; Bib #</strong> is automatically generated. Do not close or press Back.
     </div>
-    <button id="payBtn" class="btn-ok" style="width:100%;padding:14px;font-size:15px;" onclick="startPayment()">Pay ₹0 &amp; Register</button>
+    <button id="payBtn" class="btn-ok" style="width:100%;padding:14px;font-size:15px;" onclick="openPaymentNotice()">Pay ₹0 &amp; Register</button>
   </div>
 
   <!-- VIEW 3: ALREADY REGISTERED (MOBILE + DOB ONLY) -->
@@ -316,9 +379,9 @@
     <h2 style="margin:0 0 6px;" id="t-lookup-hdr">Already Registered — Download Receipt</h2>
     <p style="margin:0 0 12px;font-size:13px;color:var(--muted);" id="t-lookup-sub">Enter Parent Mobile Number and Swimmer Date of Birth to view and print your official receipt.</p>
     <div class="form-grid no-print">
-      <div><label>Parent Mobile Number (10 digits) <span class="req">*</span></label><input id="lPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="enforceDigitsOnly(this, false)" required></div>
+      <div><label><span id="t-lk-phone">Parent Mobile Number (10 digits)</span> <span class="req">*</span></label><input id="lPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number" oninput="enforceDigitsOnly(this, false)" required></div>
       <div>
-        <label>Swimmer Date of Birth <span class="req">*</span></label>
+        <label><span id="t-lk-dob">Swimmer Date of Birth</span> <span class="req">*</span></label>
         <div class="date-wrap">
           <input id="lDob" type="text" inputmode="numeric" maxlength="11" placeholder="05-Apr-2022" oninput="maskDateInput(this)" required>
           <button type="button" class="date-cal-btn" title="Open Calendar" onclick="openCalPicker('lDobPicker')">📅</button>
@@ -375,6 +438,7 @@
   let LAST_RECEIPT = null;
   const SELECTED_EVENTS = new Set();
 
+  let CURRENT_LANG = "en";
   const I18N = {
     en: {
       subtitle: "MLA Vikrantdada Patil Mahajaltaran Chashak",
@@ -383,6 +447,7 @@
       date: "📅 Tue, 26 Jan 2027",
       venue: "📍 Royal Cosmo Club Swimming Pool (Opp. Birmole Hospital), Panvel",
       fee: "💳 Entry Fee: ₹100 / Race",
+      feePer: "₹100 per event",
       schedHdr: "Competition Schedule (26 Jan 2027)",
       bring: "<strong>🎒 What to Bring:</strong> &nbsp;1. Original Aadhaar Card &nbsp;·&nbsp; 2. Swimgear &nbsp;·&nbsp; 3. Water Bottle &nbsp;·&nbsp; 4. Printed/Digital Receipt",
       ageHdr: "Age Groups & Birth Years (Eligibility)",
@@ -393,8 +458,43 @@
       btnCirc: "📥 Official Circular (PDF)",
       back: "← Back to Details",
       formHdr: "Swimmer Registration Form",
+      lblName: "Swimmer Full Name",
+      phName: "Full Name",
+      lblDob: "Date of Birth",
+      lblGender: "Gender",
+      optMale: "Male / Boy",
+      optFemale: "Female / Girl",
+      lblSchool: "School / Coach Name",
+      phSchool: "e.g. Royal Cosmo / Coach Rahul (or Self)",
+      lblPhone: "Parent Mobile Number (10 digits)",
+      phPhone: "10-digit mobile number",
+      lblEmail: "Parent Email",
+      lblAadhaar: "Aadhaar Card Photo / PDF",
+      aadhaarHint: "Photos auto-compress for faster upload after payment.",
+      lblAg: "Age Group",
+      lblAgHint: "(Auto-locked by Birth Year; lower groups greyed out)",
+      agePrompt: "Enter Date of Birth above to unlock eligible age group(s).",
+      lblEv: "Select Event(s)",
+      lblEvHint: "(You can select multiple events across eligible groups)",
+      evPrompt: "Enter a valid Date of Birth to view eligible events.",
+      formWaitNote: "<strong>⚠️ Important:</strong> After completing payment, <strong>please wait on this page</strong> (30 to 60 seconds) until your <strong>confirmed receipt &amp; Bib #</strong> is automatically generated. Do not close or press Back.",
+      payBtnPrefix: "Pay",
+      payBtnSuffix: "& Register",
       lookupHdr: "Already Registered — Download Receipt",
-      lookupSub: "Enter Parent Mobile Number and Swimmer Date of Birth to view and print your official receipt."
+      lookupSub: "Enter Parent Mobile Number and Swimmer Date of Birth to view and print your official receipt.",
+      lkDob: "Swimmer Date of Birth",
+      lkBtn: "Find & Show Receipt",
+      pmTitle: "⚠️ 💳 Payment & Receipt Generation Notice",
+      pmAmtLbl: "Total Amount to Pay:",
+      pmWarnTitle: "🚨 CRITICAL REQUIREMENT — PLEASE READ CAREFULLY",
+      pmWarnBody: "After you complete the payment, you <strong>MUST stay on this page for 30 to 60 seconds</strong>. Do NOT close this tab, do NOT refresh, and do NOT press Back.<br>Your Bib Number &amp; official PDF Receipt require <strong>30 to 60 seconds</strong> to generate automatically after payment.",
+      pmStep1: "• <strong>Step 1:</strong> Click button below to pay {AMT} via Razorpay",
+      pmStep2: "• <strong>Step 2:</strong> ⏳ Wait on this website (30 to 60 seconds) while processing",
+      pmStep3: "• <strong>Step 3:</strong> ✅ Confirmed Receipt &amp; Bib # appears on your screen",
+      pmEst: "⏱️ Est. Processing Time: 30 to 60 seconds after payment.",
+      pmProceedMain: "I Understand — Proceed to Pay {AMT} →",
+      pmProceedSub: "Opens secure Razorpay payment gateway",
+      pmCancel: "Cancel & Review Form"
     },
     mr: {
       subtitle: "आमदार विक्रांतदादा पाटील महाजलतरण चषक",
@@ -403,6 +503,7 @@
       date: "📅 मंगळवार, २६ जानेवारी २०२७",
       venue: "📍 रॉयल कॉस्मो क्लब स्विमिंग पूल (बिरमोळे हॉस्पिटलसमोर), पनवेल",
       fee: "💳 प्रवेश शुल्क: ₹१०० / स्पर्धा",
+      feePer: "₹100 प्रति स्पर्धा",
       schedHdr: "स्पर्धेचे वेळापत्रक (२६ जानेवारी २०२७)",
       bring: "<strong>🎒 सोबत काय आणावे:</strong> &nbsp;१. मूळ आधार कार्ड &nbsp;·&nbsp; २. स्विमगिअर &nbsp;·&nbsp; ३. पाण्याची बाटली &nbsp;·&nbsp; ४. पावती",
       ageHdr: "वयोगट आणि जन्मवर्ष (पात्रता)",
@@ -413,8 +514,43 @@
       btnCirc: "📥 अधिकृत परिपत्रक (PDF)",
       back: "← मागे जा",
       formHdr: "स्पर्धक नोंदणी अर्ज",
+      lblName: "स्पर्धकाचे पूर्ण नाव",
+      phName: "पूर्ण नाव टाका",
+      lblDob: "जन्मतारीख (Date of Birth)",
+      lblGender: "लिंग (Gender)",
+      optMale: "मुलगा (Male / Boy)",
+      optFemale: "मुलगी (Female / Girl)",
+      lblSchool: "शाळा / प्रशिक्षक नाव (School / Coach)",
+      phSchool: "उदा. Royal Cosmo / Coach Rahul (किंवा Self)",
+      lblPhone: "पालकांचा मोबाईल नंबर (10 अंकी)",
+      phPhone: "10 अंकी मोबाईल नंबर",
+      lblEmail: "पालकांचा ईमेल (Email)",
+      lblAadhaar: "आधार कार्ड फोटो / PDF",
+      aadhaarHint: "पेमेंटनंतर जलद अपलोडसाठी फोटो आपोआप कॉम्प्रेस होतात.",
+      lblAg: "वयोगट (Age Group)",
+      lblAgHint: "(जन्मवर्षानुसार आपोआप लॉक; खालचे गट बंद राहतील)",
+      agePrompt: "पात्र वयोगट पाहण्यासाठी वर जन्मतारीख टाका.",
+      lblEv: "स्पर्धा निवडा (Select Events)",
+      lblEvHint: "(पात्र वयोगटांमधील एकापेक्षा जास्त स्पर्धा निवडू शकता)",
+      evPrompt: "पात्र स्पर्धा पाहण्यासाठी योग्य जन्मतारीख टाका.",
+      formWaitNote: "<strong>⚠️ महत्त्वाची सूचना:</strong> पेमेंट पूर्ण झाल्यावर, कृपया <strong>३० ते ६० सेकंद याच पेजवर थांबा</strong> जोपर्यंत तुमची <strong>पावती (Receipt) आणि Bib #</strong> तयार होत नाही. पेज बंद किंवा Back करू नका.",
+      payBtnPrefix: "पेमेंट करा",
+      payBtnSuffix: "& नोंदणी करा",
       lookupHdr: "नोंदणी पावती डाउनलोड करा",
-      lookupSub: "पावती मिळवण्यासाठी पालकांचा मोबाईल नंबर आणि स्पर्धकाची जन्मतारीख टाका."
+      lookupSub: "पावती मिळवण्यासाठी पालकांचा मोबाईल नंबर आणि स्पर्धकाची जन्मतारीख टाका.",
+      lkDob: "स्पर्धकाची जन्मतारीख",
+      lkBtn: "पावती शोधा आणि पहा",
+      pmTitle: "⚠️ 💳 पेमेंट आणि पावती (Receipt) सूचना",
+      pmAmtLbl: "भरावयाची एकूण रक्कम:",
+      pmWarnTitle: "🚨 अत्यंत महत्त्वाचे — कृपया काळजीपूर्वक वाचा",
+      pmWarnBody: "पेमेंट पूर्ण झाल्यावर, तुम्हाला <strong>३० ते ६० सेकंद याच पेजवर थांबणे आवश्यक आहे</strong>. टॅब बंद करू नका, रिफ्रेश करू नका आणि Back बटण दाबू नका.<br>तुमचा Bib # आणि अधिकृत PDF पावती तयार होण्यासाठी <strong>३० ते ६० सेकंद</strong> लागतात.",
+      pmStep1: "• <strong>पायरी १:</strong> Razorpay द्वारे {AMT} भरण्यासाठी खालील बटण दाबा",
+      pmStep2: "• <strong>पायरी २:</strong> ⏳ प्रक्रिया पूर्ण होईपर्यंत याच वेबसाईटवर (३० ते ६० सेकंद) थांबा",
+      pmStep3: "• <strong>पायरी ३:</strong> ✅ तुमची अधिकृत पावती (Receipt) आणि Bib # स्क्रीनवर दिसेल",
+      pmEst: "⏱️ अंदाजे वेळ: पेमेंटनंतर ३० ते ६० सेकंद.",
+      pmProceedMain: "मला समजले — {AMT} पेमेंट करा →",
+      pmProceedSub: "सुरक्षित Razorpay पेमेंट गेटवे उघडेल",
+      pmCancel: "रद्द करा आणि अर्ज तपासा"
     },
     hi: {
       subtitle: "विधायक विक्रांतदादा पाटिल महाजलतरण चषक",
@@ -423,6 +559,7 @@
       date: "📅 मंगलवार, 26 जनवरी 2027",
       venue: "📍 रॉयल कॉस्मो क्लब स्विमिंग पूल (बिरमोले हॉस्पिटल के सामने), पनवेल",
       fee: "💳 प्रवेश शुल्क: ₹100 / रेस",
+      feePer: "₹100 प्रति रेस",
       schedHdr: "प्रतियोगिता समय-सारणी (26 जनवरी 2027)",
       bring: "<strong>🎒 साथ में क्या लाएं:</strong> &nbsp;1. मूल आधार कार्ड &nbsp;·&nbsp; 2. स्विमगियर &nbsp;·&nbsp; 3. पानी की बोतल &nbsp;·&nbsp; 4. रसीद",
       ageHdr: "आयु वर्ग और जन्म वर्ष (पात्रता)",
@@ -433,8 +570,43 @@
       btnCirc: "📥 आधिकारिक परिपत्रक (PDF)",
       back: "← वापस जाएं",
       formHdr: "तैराक रजिस्ट्रेशन फॉर्म",
+      lblName: "तैराक का पूरा नाम",
+      phName: "पूरा नाम दर्ज करें",
+      lblDob: "जन्मतिथि (Date of Birth)",
+      lblGender: "लिंग (Gender)",
+      optMale: "लड़का (Male / Boy)",
+      optFemale: "लड़की (Female / Girl)",
+      lblSchool: "स्कूल / कोच का नाम (School / Coach)",
+      phSchool: "उदा. Royal Cosmo / Coach Rahul (या Self)",
+      lblPhone: "माता-पिता का मोबाइल नंबर (10 अंक)",
+      phPhone: "10 अंकों का मोबाइल नंबर",
+      lblEmail: "माता-पिता का ईमेल (Email)",
+      lblAadhaar: "आधार कार्ड फोटो / PDF",
+      aadhaarHint: "पेमेंट के बाद तेज़ अपलोड के लिए फोटो अपने आप कंप्रेस हो जाते हैं।",
+      lblAg: "आयु वर्ग (Age Group)",
+      lblAgHint: "(जन्म वर्ष के अनुसार ऑटो-लॉक; निचले वर्ग बंद रहेंगे)",
+      agePrompt: "पात्र आयु वर्ग देखने के लिए ऊपर जन्मतिथि दर्ज करें।",
+      lblEv: "रेस चुनें (Select Events)",
+      lblEvHint: "(आप पात्र वर्गों में से एक से अधिक रेस चुन सकते हैं)",
+      evPrompt: "पात्र रेस देखने के लिए सही जन्मतिथि दर्ज करें।",
+      formWaitNote: "<strong>⚠️ महत्वपूर्ण सूचना:</strong> पेमेंट पूरा होने के बाद, कृपया <strong>30 से 60 सेकंड तक इसी पेज पर प्रतीक्षा करें</strong> जब तक आपकी <strong>कन्फर्म रसीद (Receipt) और Bib #</strong> तैयार न हो जाए। पेज बंद या Back न करें।",
+      payBtnPrefix: "भुगतान करें",
+      payBtnSuffix: "& रजिस्टर करें",
       lookupHdr: "रसीद डाउनलोड करें",
-      lookupSub: "रसीद देखने और प्रिंट करने के लिए माता-पिता का मोबाइल नंबर और तैराक की जन्मतिथि दर्ज करें।"
+      lookupSub: "रसीद देखने और प्रिंट करने के लिए माता-पिता का मोबाइल नंबर और तैराक की जन्मतिथि दर्ज करें।",
+      lkDob: "तैराक की जन्मतिथि",
+      lkBtn: "रसीद खोजें और देखें",
+      pmTitle: "⚠️ 💳 पेमेंट और रसीद (Receipt) सूचना",
+      pmAmtLbl: "भुगतान की जाने वाली कुल राशि:",
+      pmWarnTitle: "🚨 अत्यंत महत्वपूर्ण — कृपया ध्यान से पढ़ें",
+      pmWarnBody: "पेमेंट पूरा करने के बाद, आपको <strong>30 से 60 सेकंड तक इसी पेज पर रुकना होगा</strong>। इस टैब को बंद न करें, रिफ्रेश न करें और Back बटन न दबाएं।<br>आपका Bib # और आधिकारिक PDF रसीद अपने आप बनने में <strong>30 से 60 सेकंड</strong> लगते हैं।",
+      pmStep1: "• <strong>चरण 1:</strong> Razorpay से {AMT} का भुगतान करने के लिए नीचे बटन दबाएं",
+      pmStep2: "• <strong>चरण 2:</strong> ⏳ प्रोसेसिंग के दौरान इसी वेबसाइट पर (30 से 60 सेकंड) प्रतीक्षा करें",
+      pmStep3: "• <strong>चरण 3:</strong> ✅ आपकी कन्फर्म रसीद और Bib # स्क्रीन पर दिखाई देगी",
+      pmEst: "⏱️ अनुमानित समय: पेमेंट के बाद 30 से 60 सेकंड।",
+      pmProceedMain: "मैं समझ गया — {AMT} पेमेंट करें →",
+      pmProceedSub: "सुरक्षित Razorpay पेमेंट गेटवे खुलेगा",
+      pmCancel: "रद्द करें और फॉर्म जांचें"
     }
   };
 
@@ -574,29 +746,60 @@
   }
 
   function setLang(l, btn) {
+    CURRENT_LANG = l;
     document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
     const targetBtn = btn || document.querySelector(`.lang-btn[onclick*="'${l}'"]`);
     if (targetBtn) targetBtn.classList.add("active");
-    const t = I18N[l];
-    document.getElementById("t-subtitle").textContent = t.subtitle;
-    document.getElementById("t-title").textContent = t.title;
-    document.getElementById("t-inv").textContent = t.inv;
-    document.getElementById("t-date").textContent = t.date;
-    document.getElementById("t-venue").textContent = t.venue;
-    document.getElementById("t-fee").textContent = t.fee;
-    document.getElementById("t-sched-hdr").textContent = t.schedHdr;
-    document.getElementById("t-bring").innerHTML = t.bring;
-    document.getElementById("t-age-hdr").textContent = t.ageHdr;
-    document.getElementById("t-age-sub").textContent = t.ageSub;
-    document.getElementById("t-rules-quick").innerHTML = t.rules;
-    document.getElementById("t-btn-reg").textContent = t.btnReg;
-    document.getElementById("t-btn-lookup").textContent = t.btnLookup;
-    document.getElementById("t-btn-circ").textContent = t.btnCirc;
-    document.getElementById("t-back-1").textContent = t.back;
-    document.getElementById("t-back-2").textContent = t.back;
-    document.getElementById("t-form-hdr").textContent = t.formHdr;
-    document.getElementById("t-lookup-hdr").textContent = t.lookupHdr;
-    document.getElementById("t-lookup-sub").textContent = t.lookupSub;
+    const t = I18N[l] || I18N.en;
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const setHtml = (id, val) => { const el = document.getElementById(id); if (el) el.innerHTML = val; };
+    const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+    setTxt("t-subtitle", t.subtitle);
+    setTxt("t-title", t.title);
+    setTxt("t-inv", t.inv);
+    setTxt("t-date", t.date);
+    setTxt("t-venue", t.venue);
+    setTxt("t-fee", t.fee);
+    setTxt("t-fee-per", t.feePer);
+    setTxt("t-sched-hdr", t.schedHdr);
+    setHtml("t-bring", t.bring);
+    setTxt("t-age-hdr", t.ageHdr);
+    setTxt("t-age-sub", t.ageSub);
+    setHtml("t-rules-quick", t.rules);
+    setTxt("t-btn-reg", t.btnReg);
+    setTxt("t-btn-lookup", t.btnLookup);
+    setTxt("t-btn-circ", t.btnCirc);
+    setTxt("t-back-1", t.back);
+    setTxt("t-back-2", t.back);
+    setTxt("t-form-hdr", t.formHdr);
+    setTxt("t-lbl-name", t.lblName);
+    setPh("fName", t.phName);
+    setTxt("t-lbl-dob", t.lblDob);
+    setTxt("t-lbl-gender", t.lblGender);
+    setTxt("t-opt-male", t.optMale);
+    setTxt("t-opt-female", t.optFemale);
+    setTxt("t-lbl-school", t.lblSchool);
+    setPh("fSchoolCoach", t.phSchool);
+    setTxt("t-lbl-phone", t.lblPhone);
+    setPh("fPhone", t.phPhone);
+    setTxt("t-lbl-email", t.lblEmail);
+    setTxt("t-lbl-aadhaar", t.lblAadhaar);
+    setTxt("t-aadhaar-hint", t.aadhaarHint);
+    setTxt("t-lbl-ag", t.lblAg);
+    setTxt("t-lbl-ag-hint", t.lblAgHint);
+    setTxt("t-lbl-ev", t.lblEv);
+    setTxt("t-lbl-ev-hint", t.lblEvHint);
+    setHtml("t-form-wait-note", t.formWaitNote);
+    setTxt("t-lookup-hdr", t.lookupHdr);
+    setTxt("t-lookup-sub", t.lookupSub);
+    setTxt("t-lk-phone", t.lblPhone);
+    setPh("lPhone", t.phPhone);
+    setTxt("t-lk-dob", t.lkDob);
+    setTxt("lookupBtn", t.lkBtn);
+    if (MIN_AGE_IDX < 0) setTxt("ageLockMsg", t.agePrompt);
+    renderFormEvents();
+    updatePayBtn();
   }
 
   function showView(v) {
@@ -752,7 +955,8 @@
   }
 
   function updatePayBtn() {
-    document.getElementById("payBtn").textContent = `Pay ₹${SELECTED_EVENTS.size * 100} & Register`;
+    const t = I18N[CURRENT_LANG] || I18N.en;
+    document.getElementById("payBtn").textContent = `${t.payBtnPrefix} ₹${SELECTED_EVENTS.size * 100} ${t.payBtnSuffix}`;
   }
 
   function readFileBase64(file) {
@@ -791,6 +995,51 @@
       img.onerror = () => { URL.revokeObjectURL(objUrl); readFileBase64(file).then(resolve); };
       img.src = objUrl;
     });
+  }
+
+
+  function openPaymentNotice() {
+    const fullName = document.getElementById("fName").value.trim();
+    const dob = ddmmyyyyToIso(document.getElementById("fDob").value.trim());
+    const schoolCoach = document.getElementById("fSchoolCoach").value.trim();
+    const parentPhone = document.getElementById("fPhone").value.replace(/\D/g, "");
+    const parentEmail = document.getElementById("fEmail").value.trim();
+    const events = Array.from(SELECTED_EVENTS);
+    const fileInput = document.getElementById("fAadhaar");
+
+    if (MIN_AGE_IDX < 0 || !dob) return alert("Please enter a valid Date of Birth (born 2013 or later).");
+    if (!fullName || !schoolCoach) { highlightNextField(); return alert("Please fill Swimmer Name, Date of Birth, and School / Coach Name."); }
+    if (parentPhone.length !== 10) { highlightNextField(); return alert("Please enter a valid 10-digit Parent Mobile Number."); }
+    if (!parentEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parentEmail)) { highlightNextField(); return alert("Please enter a valid Parent Email address (compulsory)."); }
+    if (!fileInput.files || !fileInput.files.length) { highlightNextField(); return alert("Aadhaar Card Photo / PDF is required."); }
+    if (!events.length) { highlightNextField(); return alert("Please select at least one event."); }
+
+    const t = I18N[CURRENT_LANG] || I18N.en;
+    const amtText = "₹" + (events.length * 100);
+    document.getElementById("pm-title").textContent = t.pmTitle;
+    document.getElementById("pm-amt-lbl").textContent = t.pmAmtLbl;
+    document.getElementById("pm-amt-val").textContent = amtText;
+    document.getElementById("pm-amt-evs").textContent = `${events.length} Selected Event${events.length === 1 ? "" : "s"}: ${events.join(", ")}`;
+    document.getElementById("pm-warn-title").textContent = t.pmWarnTitle;
+    document.getElementById("pm-warn-body").innerHTML = t.pmWarnBody;
+    document.getElementById("pm-step1").innerHTML = t.pmStep1.replace("{AMT}", amtText);
+    document.getElementById("pm-step2").innerHTML = t.pmStep2;
+    document.getElementById("pm-step3").innerHTML = t.pmStep3;
+    document.getElementById("pm-est").textContent = t.pmEst;
+    document.getElementById("pm-proceed-main").textContent = t.pmProceedMain.replace("{AMT}", amtText);
+    document.getElementById("pm-proceed-sub").textContent = t.pmProceedSub;
+    document.getElementById("pm-cancel-btn").textContent = t.pmCancel;
+
+    document.getElementById("payNoticeModal").classList.remove("hidden");
+  }
+
+  function closePaymentNotice() {
+    document.getElementById("payNoticeModal").classList.add("hidden");
+  }
+
+  function confirmAndStartPayment() {
+    closePaymentNotice();
+    startPayment();
   }
 
   async function startPayment() {
