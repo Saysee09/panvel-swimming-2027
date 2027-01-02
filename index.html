@@ -207,7 +207,11 @@
     <div class="wait-card">
       <div class="wait-spinner"></div>
       <div id="waitTitle" class="wait-title">Do NOT close or refresh this page</div>
-      <p id="waitMsg" class="wait-msg">Payment &amp; receipt generation can take a few moments. Please wait until payment succeeds and your confirmed receipt is generated.</p>
+      <p id="waitMsg" class="wait-msg">Payment received! Generating your confirmed receipt &amp; Bib #…</p>
+      <div id="waitTimerBadge" style="margin-top:12px;display:inline-block;background:#e0f2fe;color:#0369a1;font-weight:800;font-size:13.5px;padding:5px 14px;border-radius:999px;">Please wait… 60s</div>
+      <div style="margin-top:10px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+        <div id="waitProgressBar" style="height:100%;width:0%;background:var(--primary);transition:width 1s linear;"></div>
+      </div>
     </div>
   </div>
 
@@ -276,7 +280,7 @@
       <div>
         <label>Date of Birth <span class="req">*</span></label>
         <div class="date-wrap">
-          <input id="fDob" type="text" inputmode="numeric" maxlength="10" placeholder="05-Apr-2022" oninput="maskDateInput(this, function(){autoSelectAgeGroup();highlightNextField();})" onchange="autoSelectAgeGroup();highlightNextField()" required>
+          <input id="fDob" type="text" inputmode="numeric" maxlength="11" placeholder="05-Apr-2022" oninput="maskDateInput(this, function(){autoSelectAgeGroup();highlightNextField();})" onchange="autoSelectAgeGroup();highlightNextField()" required>
           <button type="button" class="date-cal-btn" title="Open Calendar" onclick="openCalPicker('fDobPicker')">📅</button>
           <input id="fDobPicker" type="date" class="date-hidden-picker" onchange="syncFromCalPicker(this, 'fDob', function(){autoSelectAgeGroup();highlightNextField();})">
         </div>
@@ -298,6 +302,9 @@
     <div id="formEventsBox" class="ev-grid"></div>
     <div id="selectedEventsSummary" class="sel-summary hidden"></div>
 
+    <div class="important-box" style="margin:0 0 12px;padding:10px 12px;font-size:12.5px;">
+      <strong>⚠️ Important:</strong> After completing payment, <strong>please wait on this page</strong> (up to 30–60 seconds) until your <strong>confirmed receipt &amp; Bib #</strong> is automatically generated. Do not close or press Back.
+    </div>
     <button id="payBtn" class="btn-ok" style="width:100%;padding:14px;font-size:15px;" onclick="startPayment()">Pay ₹0 &amp; Register</button>
   </div>
 
@@ -313,7 +320,7 @@
       <div>
         <label>Swimmer Date of Birth <span class="req">*</span></label>
         <div class="date-wrap">
-          <input id="lDob" type="text" inputmode="numeric" maxlength="10" placeholder="05-Apr-2022" oninput="maskDateInput(this)" required>
+          <input id="lDob" type="text" inputmode="numeric" maxlength="11" placeholder="05-Apr-2022" oninput="maskDateInput(this)" required>
           <button type="button" class="date-cal-btn" title="Open Calendar" onclick="openCalPicker('lDobPicker')">📅</button>
           <input id="lDobPicker" type="date" class="date-hidden-picker" onchange="syncFromCalPicker(this, 'lDob')">
         </div>
@@ -455,20 +462,33 @@
   }
 
   function maskDateInput(inputEl, cb) {
-    const raw = inputEl.value.trim();
+    let raw = inputEl.value.trim();
     if (/^\d{2}-[A-Za-z]{3}-\d{4}$/.test(raw)) {
       if (typeof cb === "function") cb();
       return;
     }
+    // If user backspaced on a formatted date like "05-Apr-202", convert month name back to MM first
+    const mNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    raw = raw.replace(/-([A-Za-z]{3})(?:-|$)/i, function(_, mon) {
+      const mi = mNames.indexOf(mon.toLowerCase());
+      return mi >= 0 ? ("-" + String(mi + 1).padStart(2, "0") + "-") : "-";
+    });
     let v = raw.replace(/[^0-9]/g, "").slice(0, 8);
     if (v.length > 4) v = v.slice(0, 2) + "-" + v.slice(2, 4) + "-" + v.slice(4);
     else if (v.length > 2) v = v.slice(0, 2) + "-" + v.slice(2);
     if (v.length === 10) {
-      const iso = ddmmyyyyToIso(v);
-      inputEl.value = iso ? isoToDdMonYyyy(iso) : v;
+      const dd = parseInt(v.slice(0, 2), 10);
+      const mm = parseInt(v.slice(3, 5), 10);
+      if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12) {
+        const iso = ddmmyyyyToIso(v);
+        inputEl.value = iso ? isoToDdMonYyyy(iso) : v;
+      } else {
+        inputEl.value = v;
+      }
       if (typeof cb === "function") cb();
     } else {
       inputEl.value = v;
+      if (typeof cb === "function") cb();
     }
   }
 
@@ -506,6 +526,7 @@
   }
 
   let WAIT_ACTIVE = false;
+  let WAIT_INTERVAL = null;
   function setWaitOverlay(show, title, msg) {
     WAIT_ACTIVE = Boolean(show);
     const el = document.getElementById("waitOverlay");
@@ -513,6 +534,27 @@
     if (title) document.getElementById("waitTitle").textContent = title;
     if (msg) document.getElementById("waitMsg").textContent = msg;
     el.classList.toggle("hidden", !show);
+
+    clearInterval(WAIT_INTERVAL);
+    const badge = document.getElementById("waitTimerBadge");
+    const bar = document.getElementById("waitProgressBar");
+    if (show) {
+      let secsLeft = 60;
+      if (badge) badge.textContent = `Generating receipt… ${secsLeft}s`;
+      if (bar) bar.style.width = "3%";
+      WAIT_INTERVAL = setInterval(() => {
+        secsLeft = Math.max(0, secsLeft - 1);
+        const pct = Math.min(95, Math.round(((60 - secsLeft) / 60) * 100));
+        if (bar) bar.style.width = pct + "%";
+        if (badge) {
+          badge.textContent = secsLeft > 0
+            ? `Generating receipt… ${secsLeft}s`
+            : "Almost done… finalizing your receipt";
+        }
+      }, 1000);
+    } else {
+      if (bar) bar.style.width = "0%";
+    }
   }
   window.addEventListener("beforeunload", function(e) {
     if (!WAIT_ACTIVE) return;
@@ -795,7 +837,6 @@
       const keyId = orderData.keyId || orderData.key_id || orderData.key || orderData.razorpayKeyId || orderData.razorpay_key_id;
       if (!orderId || !keyId) throw new Error(orderData.error || `Missing ${!orderId ? "orderId" : "keyId"} from /api/create-order.`);
 
-      alert("Please note: Payment and receipt generation can take some time. After completing payment, please wait until the payment succeeds and your confirmed receipt is generated.");
       const rzp = new Razorpay({
         key: keyId,
         amount: amount * 100,
